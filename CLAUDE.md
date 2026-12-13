@@ -1,11 +1,11 @@
-# PayLite — working rules
+# GenzPay — working rules
 
-PayLite is the owner's personal resume project: a full-stack payments platform (wallet app, merchant dashboard, ledger-backed payments service). It is built step by step and pushed to https://github.com/ItsYash1421/PayLite.
+GenzPay is the owner's personal resume project: a full-stack payments platform (wallet app, merchant dashboard, ledger-backed payments service). The product name is GenzPay; the repository and folder keep the name PayLite. It is built step by step and pushed to https://github.com/ItsYash1421/PayLite.
 
 ## Kept separate from the Work folder
 - This project has nothing to do with `~/Desktop/Work` (HeartCraft). Never write to the Work folder, its Claude memory (`~/.claude/projects/-Users-yashkumarmeena-Desktop-Work/memory/`) or its Obsidian vault (`~/Desktop/Work/Work-Heartcraft-Projects/`).
-- Work code may be read for reference only. Never copy HeartCraft code, data, keys or URLs into PayLite.
-- PayLite's own durable notes go in this repo's `docs/` and in this folder's own Claude memory.
+- Work code may be read for reference only. Never copy HeartCraft code, data, keys or URLs into GenzPay.
+- GenzPay's own durable notes go in this repo's `docs/` and in this folder's own Claude memory.
 
 ## Commits and pushes
 - Small commits, one logical change each (a migration, an entity, a service, a screen). Never one big commit.
@@ -30,9 +30,9 @@ PayLite is the owner's personal resume project: a full-stack payments platform (
 Local services: `docker compose --env-file .env -f infra/docker-compose.yml up -d` gives Postgres on 5433 and Redis on 6380.
 
 ## Backend structure
-Base package `com.paylite`, one package per feature, each with the same layers:
+Base package `com.genzpay`, one package per feature, each with the same layers:
 ```
-com.paylite
+com.genzpay
 ├── common        (errors, idempotency, security, config, money, pagination)
 ├── auth          (signup, login, JWT, roles)
 ├── account       (wallet and merchant accounts)

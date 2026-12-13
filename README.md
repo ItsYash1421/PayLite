@@ -1,4 +1,4 @@
-# PayLite
+# GenzPay
 
 A full-stack payments platform: a wallet app for customers, a dashboard for merchants, and a ledger-backed payments service behind both.
 
