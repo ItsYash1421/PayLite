@@ -1,0 +1,39 @@
+package com.genzpay.common.error;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Request validation failed"),
+    MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "Request body could not be read"),
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication is required"),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Email or password is incorrect"),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "You do not have access to this resource"),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
+    EMAIL_TAKEN(HttpStatus.CONFLICT, "An account with this email already exists"),
+    DUPLICATE_REFERENCE(HttpStatus.CONFLICT, "A journal with this reference already exists"),
+    IDEMPOTENCY_KEY_REQUIRED(HttpStatus.BAD_REQUEST, "Idempotency-Key header is required"),
+    IDEMPOTENCY_KEY_INVALID(HttpStatus.BAD_REQUEST, "Idempotency-Key header must be 1 to 255 characters"),
+    IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_ENTITY, "Idempotency-Key was already used with a different request"),
+    IDEMPOTENCY_IN_PROGRESS(HttpStatus.CONFLICT, "A request with this Idempotency-Key is still being processed"),
+    INSUFFICIENT_FUNDS(HttpStatus.UNPROCESSABLE_ENTITY, "Insufficient balance"),
+    UNBALANCED_JOURNAL(HttpStatus.UNPROCESSABLE_ENTITY, "Journal postings must sum to zero"),
+    INVALID_JOURNAL(HttpStatus.UNPROCESSABLE_ENTITY, "Journal is not valid"),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
+
+    private final HttpStatus status;
+    private final String defaultMessage;
+
+    ErrorCode(HttpStatus status, String defaultMessage) {
+        this.status = status;
+        this.defaultMessage = defaultMessage;
+    }
+
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String defaultMessage() {
+        return defaultMessage;
+    }
+}
