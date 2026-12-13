@@ -1,0 +1,54 @@
+# PayLite
+
+A full-stack payments platform: a wallet app for customers, a dashboard for merchants, and a ledger-backed payments service behind both.
+
+## What it does
+
+- **Wallet app** (React Native): add money, pay a merchant by QR, send and split with friends, transaction history, PIN lock.
+- **Merchant dashboard** (Next.js): live payments, refunds, payment timelines, webhook delivery log, reconciliation, team roles.
+- **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
+
+## Architecture
+
+```
+wallet-app (Expo RN) ─┐
+                      ├──► backend (Spring Boot) ──► PostgreSQL (ledger, payments)
+dashboard (Next.js) ──┘            │            └──► Redis (rate limits, idempotency, live events)
+                                   └──► Razorpay / Stripe (test mode)
+```
+
+## Repository layout
+
+| Folder | What lives there |
+| --- | --- |
+| `backend/` | Spring Boot payments service |
+| `dashboard/` | Next.js merchant dashboard |
+| `wallet-app/` | Expo React Native wallet app |
+| `infra/` | Docker Compose for local Postgres and Redis |
+| `loadtest/` | k6 load tests |
+| `docs/` | Architecture notes and decisions |
+
+## Run locally
+
+```bash
+cp .env.example .env
+docker compose -f infra/docker-compose.yml up -d
+```
+
+Each app has its own README with run steps.
+
+## Roadmap
+
+1. Ledger, wallet accounts and auth
+2. Payments, refunds and gateway webhooks
+3. Merchant dashboard
+4. Wallet app
+5. Outgoing webhooks, reconciliation and roles
+6. Load test, deploy and demo
+
+## Money rules
+
+- Amounts are stored as integer paise, never floating point.
+- Balances are derived from ledger entries; no balance is edited directly.
+- Every write API takes an `Idempotency-Key` header.
+- All payment gateways run in test mode.
