@@ -38,3 +38,9 @@ management:
   endpoint:
     health:
       show-details: never
+
+genzpay:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: ${JWT_TTL:60m}
+    issuer: genzpay
