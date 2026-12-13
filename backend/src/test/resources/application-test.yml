@@ -1,0 +1,7 @@
+genzpay:
+  jwt:
+    secret: integration-test-secret-that-is-long-enough
+logging:
+  level:
+    org.testcontainers: WARN
+    com.github.dockerjava: WARN
