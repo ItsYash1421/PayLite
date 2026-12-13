@@ -44,3 +44,8 @@ genzpay:
     secret: ${JWT_SECRET}
     ttl: ${JWT_TTL:60m}
     issuer: genzpay
+  idempotency:
+    ttl: 24h
+    in-progress-timeout: 60s
+    exempt-paths:
+      - /api/v1/auth/login
