@@ -19,6 +19,10 @@ public enum ErrorCode {
     INSUFFICIENT_FUNDS(HttpStatus.UNPROCESSABLE_ENTITY, "Insufficient balance"),
     UNBALANCED_JOURNAL(HttpStatus.UNPROCESSABLE_ENTITY, "Journal postings must sum to zero"),
     INVALID_JOURNAL(HttpStatus.UNPROCESSABLE_ENTITY, "Journal is not valid"),
+    INVALID_PAYMENT_STATE(HttpStatus.CONFLICT, "Payment is not in a state that allows this"),
+    REFUND_EXCEEDS_PAYMENT(HttpStatus.UNPROCESSABLE_ENTITY, "Refund is larger than the refundable amount"),
+    INVALID_GATEWAY_SIGNATURE(HttpStatus.BAD_REQUEST, "Gateway signature is not valid"),
+    GATEWAY_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "Payment gateway is not reachable"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
 
     private final HttpStatus status;
