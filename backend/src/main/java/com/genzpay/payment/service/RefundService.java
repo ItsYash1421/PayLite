@@ -1,0 +1,59 @@
+package com.genzpay.payment.service;
+
+import com.genzpay.account.domain.Account;
+import com.genzpay.account.service.AccountService;
+import com.genzpay.common.error.ApiException;
+import com.genzpay.common.error.ErrorCode;
+import com.genzpay.common.money.Money;
+import com.genzpay.common.security.AuthenticatedUser;
+import com.genzpay.ledger.domain.JournalDraft;
+import com.genzpay.ledger.domain.JournalType;
+import com.genzpay.ledger.service.LedgerService;
+import com.genzpay.payment.api.RefundRequest;
+import com.genzpay.payment.api.RefundResponse;
+import com.genzpay.payment.domain.Payment;
+import com.genzpay.payment.domain.PaymentKind;
+import com.genzpay.payment.domain.Refund;
+import com.genzpay.payment.repository.PaymentRepository;
+import com.genzpay.payment.repository.RefundRepository;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class RefundService {
+
+    private final PaymentRepository paymentRepository;
+    private final RefundRepository refundRepository;
+    private final AccountService accountService;
+    private final LedgerService ledgerService;
+
+    public RefundService(PaymentRepository paymentRepository, RefundRepository refundRepository,
+            AccountService accountService, LedgerService ledgerService) {
+        this.paymentRepository = paymentRepository;
+        this.refundRepository = refundRepository;
+        this.accountService = accountService;
+        this.ledgerService = ledgerService;
+    }
+
+    @Transactional
+    public RefundResponse refund(AuthenticatedUser merchantUser, UUID paymentId, RefundRequest request) {
+        Payment payment = paymentRepository.findByIdForUpdate(paymentId)
+                .filter(candidate -> candidate.getKind() == PaymentKind.MERCHANT_PAYMENT)
+                .filter(candidate -> candidate.belongsToMerchant(merchantUser.merchantId()))
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Payment not found"));
+        Money amount = Money.ofPaise(request.amountPaise());
+        payment.refund(amount, request.reason());
+        Refund refund = refundRepository.saveAndFlush(
+                new Refund(payment.getId(), amount, request.reason(), merchantUser.userId()));
+        Account settlement = accountService.settlementOf(payment.getMerchantId());
+        Account wallet = accountService.walletOf(payment.getCustomerUserId());
+        ledgerService.post(JournalDraft.builder(JournalType.REFUND, "refund:" + refund.getId())
+                .description("Refund of payment " + payment.getId())
+                .debit(settlement.getId(), amount)
+                .credit(wallet.getId(), amount)
+                .build());
+        paymentRepository.saveAndFlush(payment);
+        return RefundResponse.from(refund);
+    }
+}
