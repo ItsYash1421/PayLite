@@ -87,7 +87,7 @@ public class Payment {
     @Column(nullable = false)
     private long version;
 
-    @OneToMany(mappedBy = "payment", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "payment", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @OrderBy("sequence")
     private List<PaymentEvent> events = new ArrayList<>();
 

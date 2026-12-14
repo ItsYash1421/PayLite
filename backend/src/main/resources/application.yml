@@ -47,6 +47,15 @@ genzpay:
   payments:
     merchant-fee-bps: 200
     max-amount-paise: 10000000
+  gateway:
+    provider: ${GATEWAY_PROVIDER:simulated}
+    razorpay:
+      base-url: https://api.razorpay.com
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+      connect-timeout: 5s
+      read-timeout: 15s
   idempotency:
     ttl: 24h
     in-progress-timeout: 60s
