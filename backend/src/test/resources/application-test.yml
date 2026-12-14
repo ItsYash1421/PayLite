@@ -1,6 +1,12 @@
 genzpay:
   jwt:
     secret: integration-test-secret-that-is-long-enough
+  gateway:
+    provider: simulated
+    razorpay:
+      key-id: rzp_test_genzpay
+      key-secret: test-key-secret
+      webhook-secret: test-webhook-secret
 logging:
   level:
     org.testcontainers: WARN

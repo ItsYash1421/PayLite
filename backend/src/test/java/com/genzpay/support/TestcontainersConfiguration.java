@@ -9,7 +9,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
-@Import(TestUsers.class)
+@Import({TestUsers.class, TestApi.class, GatewaySimulator.class})
 public class TestcontainersConfiguration {
 
     @Bean
