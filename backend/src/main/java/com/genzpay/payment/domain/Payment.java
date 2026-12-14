@@ -48,6 +48,9 @@ public class Payment {
     @Column(name = "refunded_paise", nullable = false)
     private long refundedPaise;
 
+    @Column(name = "fee_refunded_paise", nullable = false)
+    private long feeRefundedPaise;
+
     @Column(nullable = false, length = 3)
     private String currency;
 
@@ -143,7 +146,7 @@ public class Payment {
         this.failureMessage = message;
     }
 
-    public void refund(Money amount, String reason) {
+    public Money refund(Money amount, String reason) {
         if (!status.isRefundable()) {
             throw new ApiException(ErrorCode.INVALID_PAYMENT_STATE, "A " + status + " payment cannot be refunded");
         }
@@ -155,8 +158,14 @@ public class Payment {
                     "Only " + refundable().display() + " can still be refunded");
         }
         refundedPaise = Math.addExact(refundedPaise, amount.paise());
-        PaymentStatus next = refundedPaise == amountPaise ? PaymentStatus.REFUNDED : PaymentStatus.PARTIALLY_REFUNDED;
-        moveTo(next, amount.paise(), reason == null ? "Refunded " + amount.display() : reason);
+        boolean fullyRefunded = refundedPaise == amountPaise;
+        long feeShare = fullyRefunded
+                ? feePaise - feeRefundedPaise
+                : Math.multiplyExact(feePaise, amount.paise()) / amountPaise;
+        feeRefundedPaise = Math.addExact(feeRefundedPaise, feeShare);
+        moveTo(fullyRefunded ? PaymentStatus.REFUNDED : PaymentStatus.PARTIALLY_REFUNDED, amount.paise(),
+                reason == null ? "Refunded " + amount.display() : reason);
+        return Money.ofPaise(feeShare);
     }
 
     public void note(String detail) {
@@ -169,6 +178,10 @@ public class Payment {
 
     public Money fee() {
         return Money.ofPaise(feePaise);
+    }
+
+    public Money feeRefunded() {
+        return Money.ofPaise(feeRefundedPaise);
     }
 
     public Money refunded() {

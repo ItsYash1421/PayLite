@@ -41,6 +41,21 @@ class PaymentTest {
     }
 
     @Test
+    void refundsReverseTheFeeInProportionAndTheLastOneTakesTheRemainder() {
+        Payment payment = Payment.merchantPayment(customer, merchant, Money.ofPaise(1_000), Money.ofPaise(20), null);
+        payment.succeed("Paid from wallet");
+
+        Money first = payment.refund(Money.ofPaise(333), null);
+        Money second = payment.refund(Money.ofPaise(333), null);
+        Money last = payment.refund(Money.ofPaise(334), null);
+
+        assertThat(first).isEqualTo(Money.ofPaise(6));
+        assertThat(second).isEqualTo(Money.ofPaise(6));
+        assertThat(last).isEqualTo(Money.ofPaise(8));
+        assertThat(payment.feeRefunded()).isEqualTo(payment.fee());
+    }
+
+    @Test
     void unsettledPaymentCannotBeRefunded() {
         Payment payment = Payment.merchantPayment(customer, merchant, Money.ofRupees(10), Money.ZERO, null);
 

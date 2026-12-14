@@ -1,6 +1,7 @@
 package com.genzpay.payment.service;
 
 import com.genzpay.account.domain.Account;
+import com.genzpay.account.domain.AccountType;
 import com.genzpay.account.service.AccountService;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
@@ -43,17 +44,27 @@ public class RefundService {
                 .filter(candidate -> candidate.belongsToMerchant(merchantUser.merchantId()))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Payment not found"));
         Money amount = Money.ofPaise(request.amountPaise());
-        payment.refund(amount, request.reason());
+        Money feeReversed = payment.refund(amount, request.reason());
         Refund refund = refundRepository.saveAndFlush(
-                new Refund(payment.getId(), amount, request.reason(), merchantUser.userId()));
-        Account settlement = accountService.settlementOf(payment.getMerchantId());
-        Account wallet = accountService.walletOf(payment.getCustomerUserId());
-        ledgerService.post(JournalDraft.builder(JournalType.REFUND, "refund:" + refund.getId())
-                .description("Refund of payment " + payment.getId())
-                .debit(settlement.getId(), amount)
-                .credit(wallet.getId(), amount)
-                .build());
+                new Refund(payment.getId(), amount, feeReversed, request.reason(), merchantUser.userId()));
+        ledgerService.post(refundJournal(refund, payment, amount, feeReversed));
         paymentRepository.saveAndFlush(payment);
         return RefundResponse.from(refund);
+    }
+
+    private JournalDraft refundJournal(Refund refund, Payment payment, Money amount, Money feeReversed) {
+        Account settlement = accountService.settlementOf(payment.getMerchantId());
+        Account wallet = accountService.walletOf(payment.getCustomerUserId());
+        Money fromMerchant = amount.minus(feeReversed);
+        JournalDraft.Builder journal = JournalDraft.builder(JournalType.REFUND, "refund:" + refund.getId())
+                .description("Refund of payment " + payment.getId())
+                .credit(wallet.getId(), amount);
+        if (fromMerchant.isPositive()) {
+            journal.debit(settlement.getId(), fromMerchant);
+        }
+        if (feeReversed.isPositive()) {
+            journal.debit(accountService.systemAccount(AccountType.FEES).getId(), feeReversed);
+        }
+        return journal.build();
     }
 }

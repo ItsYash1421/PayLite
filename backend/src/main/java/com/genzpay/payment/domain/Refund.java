@@ -27,6 +27,9 @@ public class Refund {
     @Column(name = "amount_paise", nullable = false)
     private long amountPaise;
 
+    @Column(name = "fee_paise", nullable = false)
+    private long feePaise;
+
     @Column(length = 255)
     private String reason;
 
@@ -40,9 +43,10 @@ public class Refund {
     protected Refund() {
     }
 
-    public Refund(UUID paymentId, Money amount, String reason, UUID createdByUserId) {
+    public Refund(UUID paymentId, Money amount, Money feeReversed, String reason, UUID createdByUserId) {
         this.paymentId = paymentId;
         this.amountPaise = amount.paise();
+        this.feePaise = feeReversed.paise();
         this.reason = reason;
         this.createdByUserId = createdByUserId;
     }
@@ -57,6 +61,10 @@ public class Refund {
 
     public Money amount() {
         return Money.ofPaise(amountPaise);
+    }
+
+    public Money feeReversed() {
+        return Money.ofPaise(feePaise);
     }
 
     public String getReason() {
