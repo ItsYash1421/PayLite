@@ -38,6 +38,12 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
+    public Merchant requireMerchant(UUID merchantId) {
+        return merchantRepository.findById(merchantId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Merchant not found"));
+    }
+
+    @Transactional(readOnly = true)
     public Account walletOf(UUID userId) {
         return accountRepository.findByOwnerUserIdAndType(userId, AccountType.CUSTOMER_WALLET)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Wallet not found"));

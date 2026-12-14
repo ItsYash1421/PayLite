@@ -44,6 +44,9 @@ genzpay:
     secret: ${JWT_SECRET}
     ttl: ${JWT_TTL:60m}
     issuer: genzpay
+  payments:
+    merchant-fee-bps: 200
+    max-amount-paise: 10000000
   idempotency:
     ttl: 24h
     in-progress-timeout: 60s

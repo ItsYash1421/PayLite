@@ -3,5 +3,6 @@ package com.genzpay.ledger.domain;
 public enum JournalType {
     WALLET_TOP_UP,
     WALLET_PAYMENT,
+    REFUND,
     ADJUSTMENT
 }
