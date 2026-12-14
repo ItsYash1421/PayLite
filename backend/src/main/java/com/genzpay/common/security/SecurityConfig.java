@@ -18,7 +18,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_POST_PATHS = {"/api/v1/auth/signup", "/api/v1/auth/login"};
+    public static final String[] PUBLIC_POST_PATHS = {"/api/v1/auth/signup", "/api/v1/auth/login",
+            "/api/v1/webhooks/**"};
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,

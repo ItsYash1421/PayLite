@@ -61,3 +61,4 @@ genzpay:
     in-progress-timeout: 60s
     exempt-paths:
       - /api/v1/auth/login
+      - /api/v1/webhooks/razorpay
