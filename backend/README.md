@@ -1,6 +1,6 @@
 # GenzPay backend
 
-Spring Boot payments service: auth, accounts and a double-entry ledger.
+Spring Boot payments service: auth, accounts, a double-entry ledger, payments, refunds and gateway webhooks.
 
 ## Requirements
 
@@ -33,6 +33,9 @@ The service reads `../.env` (or `./.env`) and real environment variables, which 
 | `JWT_SECRET` | HS256 signing key, at least 32 characters |
 | `JWT_TTL` | Token lifetime, default `60m` |
 | `PORT` | HTTP port, default `8080` |
+| `GATEWAY_PROVIDER` | `simulated` (default, no network) or `razorpay` |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay test-mode key; the service refuses to start in `razorpay` mode unless the id starts with `rzp_test_` |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret that signs incoming webhooks (used in both modes) |
 
 ## Try it
 
@@ -53,6 +56,31 @@ curl -s localhost:8080/api/v1/wallet -H "Authorization: Bearer $TOKEN"
 
 A merchant signs up with `"type":"MERCHANT","businessName":"Chai Point"` and gets a settlement account instead of a wallet.
 
+Add ₹1,000 to the wallet. This creates a gateway order:
+
+```bash
+ORDER=$(curl -s -X POST localhost:8080/api/v1/wallet/top-ups -H 'Content-Type: application/json' \
+  -H "Idempotency-Key: $(uuidgen)" -H "Authorization: Bearer $TOKEN" \
+  -d '{"amountPaise":100000}' | jq -r .checkout.orderId)
+```
+
+In `simulated` mode nothing calls out, so play the gateway yourself. Send a `payment.captured` webhook signed with `RAZORPAY_WEBHOOK_SECRET` (`xxx` in `.env.example`):
+
+```bash
+BODY="{\"event\":\"payment.captured\",\"payload\":{\"payment\":{\"entity\":{\"id\":\"pay_local1\",\"amount\":100000,\"order_id\":\"$ORDER\"}}}}"
+curl -s -X POST localhost:8080/api/v1/webhooks/razorpay -H 'Content-Type: application/json' \
+  -H "X-Razorpay-Signature: $(printf '%s' "$BODY" | openssl dgst -sha256 -hmac xxx | awk '{print $NF}')" \
+  -H "X-Razorpay-Event-Id: evt_$(uuidgen)" -d "$BODY"
+```
+
+Pay a merchant from the wallet, using the `merchantId` from the merchant's signup:
+
+```bash
+curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/json' \
+  -H "Idempotency-Key: $(uuidgen)" -H "Authorization: Bearer $TOKEN" \
+  -d '{"merchantId":"<merchant id>","amountPaise":25000,"description":"Chai x5"}'
+```
+
 ## Endpoints
 
 | Method | Path | Who | Notes |
@@ -61,6 +89,15 @@ A merchant signs up with `"type":"MERCHANT","businessName":"Chai Point"` and get
 | POST | `/api/v1/auth/login` | anyone | Returns a bearer token |
 | GET | `/api/v1/auth/me` | signed in | Profile from the token's user |
 | GET | `/api/v1/wallet` | `CUSTOMER` | Wallet balance in paise and as `₹1,00,000.00` |
+| POST | `/api/v1/wallet/top-ups` | `CUSTOMER` | Creates a `PENDING` top-up and a gateway order; returns checkout details |
+| POST | `/api/v1/wallet/top-ups/{id}/confirm` | `CUSTOMER` | Razorpay checkout handler result (`razorpayOrderId`, `razorpayPaymentId`, `razorpaySignature`) |
+| POST | `/api/v1/payments` | `CUSTOMER` | Pays a merchant from the wallet; `SUCCEEDED`, or `FAILED` with `INSUFFICIENT_FUNDS` |
+| GET | `/api/v1/payments`, `/api/v1/payments/{id}` | `CUSTOMER` | Own payments and top-ups, newest first (`page`, `size`); detail has the timeline |
+| GET | `/api/v1/merchant/payments` | merchant roles | Merchant's payments, optional `status` filter, paged |
+| GET | `/api/v1/merchant/payments/{id}` | merchant roles | Payment, timeline and refunds |
+| POST | `/api/v1/merchant/payments/{id}/refunds` | `MERCHANT_ADMIN` | Full or partial refund back to the customer's wallet |
+| GET | `/api/v1/merchant/balance` | merchant roles | Settlement balance |
+| POST | `/api/v1/webhooks/razorpay` | gateway | HMAC-checked with `X-Razorpay-Signature`; no `Idempotency-Key` (deduped by `X-Razorpay-Event-Id`) |
 
 Every error has one shape:
 
@@ -84,12 +121,18 @@ Every error has one shape:
 | `AuthFlowIT` | Signup → login → wallet, roles, duplicate email, field errors, 401/403 bodies |
 | `IdempotencyIT` | Replay returns the first response, key reuse with another body is 422, missing key is 400, 20 parallel retries create one user |
 | `LedgerIT` | 100 parallel spends on a ₹1,000 wallet never overdraw it and the ledger sums to zero; the database itself rejects unbalanced or edited postings |
+| `PaymentStatusTest`, `PaymentTest` | Every allowed and forbidden status transition; timeline events; refund limits; fee reversal shares |
+| `PaymentPolicyTest` | 2% fee rounded down to the paisa; amount limits |
+| `RazorpaySignaturesTest`, `RazorpayGatewayTest` | Checkout and webhook HMACs against `openssl` vectors; order request shape, basic auth and error mapping |
+| `TopUpIT` | Webhook credits once (repeat, new event id, 12 parallel deliveries); bad signature changes nothing; checkout confirm; failure then late capture; wrong amount not credited |
+| `WalletPaymentIT` | Payment splits into merchant and fee; low balance gives a `FAILED` payment; merchant list, filter, timeline; role checks |
+| `RefundIT` | Partial then full refund returns everything; over-refund 422; failed payment 409; 10 parallel refunds of ₹30 on ₹100 let exactly 3 through |
 
 ## Design notes
 
 ### Package layout
 
-`com.genzpay.<feature>.{api, service, domain, repository}` for `auth`, `account` and `ledger`, plus `common` (errors, money, security, idempotency, config).
+`com.genzpay.<feature>.{api, service, domain, repository}` for `auth`, `account`, `ledger`, `payment` and `webhook`, plus `common` (errors, money, security, idempotency, pagination, config). `payment.gateway` holds the gateway adapters.
 
 ### Money
 
@@ -116,3 +159,37 @@ Every error has one shape:
 - A different body with the same key gets 422.
 - A duplicate that arrives while the first is still running gets 409.
 - Keys expire after 24 hours.
+
+### Payments
+
+**Status changes.** A payment's status moves only through `PaymentStatus`, the state machine:
+
+| From | Can move to |
+| --- | --- |
+| `CREATED` | `PENDING`, `SUCCEEDED`, `FAILED` |
+| `PENDING` | `SUCCEEDED`, `FAILED` |
+| `FAILED` | `SUCCEEDED` (a late gateway capture) |
+| `SUCCEEDED`, `PARTIALLY_REFUNDED` | `PARTIALLY_REFUNDED`, `REFUNDED` |
+| `REFUNDED` | nothing |
+
+Every change, and every note such as an amount mismatch, is added to `payment_events`. That table is the timeline the dashboard shows.
+
+**Top-ups.**
+- A top-up creates a gateway order and waits as `PENDING`.
+- The wallet is credited (debit gateway clearing, credit wallet) only when a signed `payment.captured` webhook arrives, or when a valid checkout signature is confirmed.
+- Both paths lock the payment row and skip payments that are already `SUCCEEDED`. Journal reference `payment:<id>` is unique, so a top-up can never be credited twice.
+
+**Wallet payments.**
+- A wallet payment debits the wallet and credits the merchant's settlement with the amount less the fee. The fee (2%, `genzpay.payments.merchant-fee-bps`) goes to the fees account.
+- If the wallet is short, the payment is kept as `FAILED` with `INSUFFICIENT_FUNDS`, so it still appears in history.
+
+**Refunds.**
+- Refunds lock the payment row, so parallel refunds cannot exceed the amount.
+- Money flows back from settlement to the wallet, and the matching share of the fee comes back from the fees account. The last refund takes the remainder, so a full refund returns the whole fee.
+
+**Webhooks.**
+- Webhooks are verified with HMAC-SHA256 over the raw body.
+- Each one is stored in `gateway_events` keyed by the Razorpay event id (insert on conflict do nothing) and applied in the same transaction.
+- A failure rolls everything back, so Razorpay's retry gets another go.
+
+**Gateway modes.** `simulated` makes order ids locally. `razorpay` calls `POST /v1/orders` with test keys; live keys are refused at startup.
