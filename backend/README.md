@@ -81,6 +81,14 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
   -d '{"merchantId":"<merchant id>","amountPaise":25000,"description":"Chai x5"}'
 ```
 
+### With real Razorpay test keys
+
+1. In `.env` set `GATEWAY_PROVIDER=razorpay`, your `rzp_test_` key id and key secret, and any long random `RAZORPAY_WEBHOOK_SECRET`.
+2. Start the service. A top-up now returns a real order id; open Razorpay Checkout with that `orderId` and `keyId`.
+3. In test mode, pay with Netbanking: pick a bank, then click **Success** on Razorpay's test bank page. The test-mode UPI QR cannot be paid from real UPI apps.
+4. Post the checkout handler result (`razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`) to `/api/v1/wallet/top-ups/{id}/confirm`.
+5. To receive webhooks, expose the service publicly (for example `cloudflared tunnel --url http://localhost:8080`). Then add `<public url>/api/v1/webhooks/razorpay` in the Razorpay dashboard under Settings → Webhooks, with the same secret and the events `payment.captured` and `payment.failed`.
+
 ## Endpoints
 
 | Method | Path | Who | Notes |
@@ -176,7 +184,8 @@ Every change, and every note such as an amount mismatch, is added to `payment_ev
 
 **Top-ups.**
 - A top-up creates a gateway order and waits as `PENDING`.
-- The wallet is credited (debit gateway clearing, credit wallet) only when a signed `payment.captured` webhook arrives, or when a valid checkout signature is confirmed.
+- The wallet is credited (debit gateway clearing, credit wallet) only when a signed `payment.captured` webhook arrives, or when a checkout result is confirmed.
+- Confirm checks the checkout signature, then asks Razorpay for the payment. It captures the payment if it is only `authorized`, and credits only a `captured` payment on the same order. A payment left uncaptured would otherwise be refunded by Razorpay automatically.
 - Both paths lock the payment row and skip payments that are already `SUCCEEDED`. Journal reference `payment:<id>` is unique, so a top-up can never be credited twice.
 
 **Wallet payments.**
