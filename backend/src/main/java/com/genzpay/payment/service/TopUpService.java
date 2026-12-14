@@ -18,6 +18,7 @@ import com.genzpay.payment.domain.Payment;
 import com.genzpay.payment.domain.PaymentKind;
 import com.genzpay.payment.domain.PaymentStatus;
 import com.genzpay.payment.gateway.GatewayOrder;
+import com.genzpay.payment.gateway.GatewayPayment;
 import com.genzpay.payment.gateway.PaymentGateway;
 import com.genzpay.payment.gateway.RazorpaySignatures;
 import com.genzpay.payment.repository.PaymentRepository;
@@ -75,20 +76,29 @@ public class TopUpService {
         });
     }
 
-    @Transactional
     public PaymentResponse confirm(UUID customerUserId, UUID paymentId, ConfirmTopUpRequest request) {
-        Payment payment = paymentRepository.findByIdForUpdate(paymentId)
+        String orderId = transactions.execute(status -> paymentRepository.findById(paymentId)
                 .filter(candidate -> candidate.getKind() == PaymentKind.WALLET_TOP_UP)
                 .filter(candidate -> candidate.isOwnedByCustomer(customerUserId))
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Top-up not found"));
-        boolean signed = request.razorpayOrderId().equals(payment.getGatewayOrderId())
+                .map(Payment::getGatewayOrderId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Top-up not found")));
+        boolean signed = request.razorpayOrderId().equals(orderId)
                 && signatures.isValidCheckout(request.razorpayOrderId(), request.razorpayPaymentId(),
                         request.razorpaySignature());
         if (!signed) {
             throw new ApiException(ErrorCode.INVALID_GATEWAY_SIGNATURE);
         }
-        capture(payment, request.razorpayPaymentId(), payment.amount(), "Confirmed by checkout");
-        return PaymentResponse.from(paymentRepository.saveAndFlush(payment));
+        Money expected = transactions.execute(status -> lock(paymentId).amount());
+        GatewayPayment settled = gateway.captureIfAuthorized(request.razorpayPaymentId(), expected);
+        if (!settled.isCaptured() || !settled.belongsTo(orderId)) {
+            throw new ApiException(ErrorCode.PAYMENT_NOT_CAPTURED,
+                    "Gateway payment is " + settled.status() + " and cannot be credited");
+        }
+        return transactions.execute(status -> {
+            Payment payment = lock(paymentId);
+            capture(payment, settled.id(), settled.amount(), "Confirmed by checkout");
+            return PaymentResponse.from(paymentRepository.saveAndFlush(payment));
+        });
     }
 
     @Transactional

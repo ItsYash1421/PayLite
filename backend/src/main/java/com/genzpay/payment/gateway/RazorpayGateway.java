@@ -2,6 +2,7 @@ package com.genzpay.payment.gateway;
 
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.genzpay.common.money.Money;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +16,8 @@ public class RazorpayGateway implements PaymentGateway {
 
     private static final Logger log = LoggerFactory.getLogger(RazorpayGateway.class);
     private static final String ORDERS_PATH = "/v1/orders";
+    private static final String PAYMENT_PATH = "/v1/payments/{id}";
+    private static final String CAPTURE_PATH = "/v1/payments/{id}/capture";
 
     private final RestClient client;
     private final String keyId;
@@ -65,6 +68,32 @@ public class RazorpayGateway implements PaymentGateway {
         }
     }
 
+    @Override
+    public GatewayPayment captureIfAuthorized(String gatewayPaymentId, Money amount) {
+        try {
+            RazorpayPayment payment = client.get().uri(PAYMENT_PATH, gatewayPaymentId).retrieve()
+                    .body(RazorpayPayment.class);
+            if (payment != null && GatewayPayment.AUTHORIZED.equals(payment.status())) {
+                payment = client.post()
+                        .uri(CAPTURE_PATH, gatewayPaymentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(Map.of("amount", amount.paise(), "currency", Money.CURRENCY))
+                        .retrieve()
+                        .body(RazorpayPayment.class);
+            }
+            if (payment == null || payment.id() == null) {
+                throw new ApiException(ErrorCode.GATEWAY_UNAVAILABLE, "Razorpay returned no payment");
+            }
+            return new GatewayPayment(payment.id(), payment.orderId(), payment.amount(), payment.status());
+        } catch (RestClientException ex) {
+            log.warn("Razorpay capture check failed for {}", gatewayPaymentId, ex);
+            throw new ApiException(ErrorCode.GATEWAY_UNAVAILABLE);
+        }
+    }
+
     record RazorpayOrder(String id, String status) {
+    }
+
+    record RazorpayPayment(String id, @JsonProperty("order_id") String orderId, long amount, String status) {
     }
 }

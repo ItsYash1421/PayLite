@@ -31,4 +31,9 @@ public class SimulatedGateway implements PaymentGateway {
         ThreadLocalRandom.current().nextBytes(random);
         return new GatewayOrder(ORDER_PREFIX + HexFormat.of().formatHex(random));
     }
+
+    @Override
+    public GatewayPayment captureIfAuthorized(String gatewayPaymentId, Money amount) {
+        return new GatewayPayment(gatewayPaymentId, null, amount.paise(), GatewayPayment.CAPTURED);
+    }
 }

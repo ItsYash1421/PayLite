@@ -60,11 +60,53 @@ class RazorpayGatewayTest {
     }
 
     @Test
+    void capturedPaymentIsReturnedWithoutAnotherCapture() {
+        server.expect(requestTo("https://api.razorpay.test/v1/payments/pay_1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(payment("captured"), MediaType.APPLICATION_JSON));
+
+        GatewayPayment payment = gateway.captureIfAuthorized("pay_1", Money.ofRupees(500));
+
+        assertThat(payment.isCaptured()).isTrue();
+        assertThat(payment.orderId()).isEqualTo("order_1");
+        assertThat(payment.amount()).isEqualTo(Money.ofRupees(500));
+        server.verify();
+    }
+
+    @Test
+    void authorizedPaymentIsCapturedForTheExpectedAmount() {
+        server.expect(requestTo("https://api.razorpay.test/v1/payments/pay_1"))
+                .andRespond(withSuccess(payment("authorized"), MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://api.razorpay.test/v1/payments/pay_1/capture"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.amount").value(50_000))
+                .andExpect(jsonPath("$.currency").value("INR"))
+                .andRespond(withSuccess(payment("captured"), MediaType.APPLICATION_JSON));
+
+        assertThat(gateway.captureIfAuthorized("pay_1", Money.ofRupees(500)).isCaptured()).isTrue();
+        server.verify();
+    }
+
+    @Test
+    void failedPaymentIsReportedAsIs() {
+        server.expect(requestTo("https://api.razorpay.test/v1/payments/pay_1"))
+                .andRespond(withSuccess(payment("failed"), MediaType.APPLICATION_JSON));
+
+        assertThat(gateway.captureIfAuthorized("pay_1", Money.ofRupees(500)).isCaptured()).isFalse();
+    }
+
+    @Test
     void gatewayErrorBecomesGatewayUnavailable() {
         server.expect(requestTo("https://api.razorpay.test/v1/orders")).andRespond(withServerError());
 
         assertThatThrownBy(() -> gateway.createOrder(UUID.randomUUID(), Money.ofRupees(1)))
                 .isInstanceOf(ApiException.class)
                 .satisfies(ex -> assertThat(((ApiException) ex).code()).isEqualTo(ErrorCode.GATEWAY_UNAVAILABLE));
+    }
+
+    private static String payment(String status) {
+        return """
+                {"id":"pay_1","entity":"payment","amount":50000,"currency":"INR","status":"%s","order_id":"order_1"}
+                """.formatted(status);
     }
 }

@@ -10,4 +10,6 @@ public interface PaymentGateway {
     String publicKeyId();
 
     GatewayOrder createOrder(UUID paymentId, Money amount);
+
+    GatewayPayment captureIfAuthorized(String gatewayPaymentId, Money amount);
 }
