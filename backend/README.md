@@ -87,7 +87,14 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
 2. Start the service. A top-up now returns a real order id; open Razorpay Checkout with that `orderId` and `keyId`.
 3. In test mode, pay with Netbanking: pick a bank, then click **Success** on Razorpay's test bank page. The test-mode UPI QR cannot be paid from real UPI apps.
 4. Post the checkout handler result (`razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`) to `/api/v1/wallet/top-ups/{id}/confirm`.
-5. To receive webhooks, expose the service publicly (for example `cloudflared tunnel --url http://localhost:8080`). Then add `<public url>/api/v1/webhooks/razorpay` in the Razorpay dashboard under Settings → Webhooks, with the same secret and the events `payment.captured` and `payment.failed`.
+5. To receive webhooks, expose the service on your fixed ngrok dev domain (set `NGROK_DOMAIN` in `.env`):
+
+   ```bash
+   ngrok http 8080 --url "https://$NGROK_DOMAIN"
+   ```
+
+   In the Razorpay dashboard, in **Test Mode**, go to Account & Settings → Webhooks. Add `https://<NGROK_DOMAIN>/api/v1/webhooks/razorpay` with the exact `RAZORPAY_WEBHOOK_SECRET` from `.env` (not the API key secret), and the events `payment.captured` and `payment.failed`.
+6. Webhooks with a wrong secret are answered with 400, and Razorpay retries them with growing gaps. Other events (`payment.authorized`, `order.paid`) are stored and acknowledged as `IGNORED`.
 
 ## Endpoints
 
