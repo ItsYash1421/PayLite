@@ -8,6 +8,7 @@ import com.genzpay.payment.api.PaymentEventResponse;
 import com.genzpay.payment.api.PaymentResponse;
 import com.genzpay.payment.api.RefundResponse;
 import com.genzpay.payment.domain.Payment;
+import com.genzpay.payment.domain.PaymentStatus;
 import com.genzpay.payment.repository.PaymentRepository;
 import com.genzpay.payment.repository.RefundRepository;
 import java.util.UUID;
@@ -35,6 +36,17 @@ public class PaymentQueryService {
 
     public PaymentDetailResponse customerPayment(UUID customerUserId, UUID paymentId) {
         return detail(paymentId, payment -> payment.isOwnedByCustomer(customerUserId));
+    }
+
+    public PageResponse<PaymentResponse> merchantPayments(UUID merchantId, PaymentStatus status, Pageable pageable) {
+        var page = status == null
+                ? paymentRepository.findByMerchantId(merchantId, pageable)
+                : paymentRepository.findByMerchantIdAndStatus(merchantId, status, pageable);
+        return PageResponse.of(page, PaymentResponse::from);
+    }
+
+    public PaymentDetailResponse merchantPayment(UUID merchantId, UUID paymentId) {
+        return detail(paymentId, payment -> payment.belongsToMerchant(merchantId));
     }
 
     private PaymentDetailResponse detail(UUID paymentId, Predicate<Payment> visible) {

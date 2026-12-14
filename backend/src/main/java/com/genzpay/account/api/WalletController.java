@@ -24,8 +24,8 @@ public class WalletController {
 
     @GetMapping
     @PreAuthorize("hasRole('CUSTOMER')")
-    public WalletResponse wallet(@AuthenticationPrincipal AuthenticatedUser user) {
+    public BalanceResponse wallet(@AuthenticationPrincipal AuthenticatedUser user) {
         Account wallet = accountService.walletOf(user.userId());
-        return WalletResponse.of(wallet.getId(), ledgerService.balanceOf(wallet));
+        return BalanceResponse.of(wallet, ledgerService.balanceOf(wallet));
     }
 }
