@@ -4,6 +4,7 @@ import {
   Megaphone,
   QrCode,
   ReceiptText,
+  Scale,
   SlidersHorizontal,
   Store,
   Users,
@@ -31,6 +32,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
   { href: "/admin/merchants", label: "Merchants", icon: Store },
   { href: "/admin/payouts", label: "Payouts", icon: WalletCards },
+  { href: "/admin/reconciliation", label: "Reconciliation", icon: Scale },
   { href: "/admin/banners", label: "Home banners", icon: Megaphone },
   { href: "/admin/flags", label: "Feature flags", icon: SlidersHorizontal },
 ];
@@ -40,6 +42,7 @@ const ROOTS = ["/", "/admin"];
 const DETAIL_TITLES: [prefix: string, title: string][] = [
   ["/payments/", "Payment details"],
   ["/admin/merchants/", "Review merchant"],
+  ["/admin/reconciliation/", "Reconciliation run"],
 ];
 
 export function isActive(pathname: string, href: string): boolean {
