@@ -20,4 +20,5 @@ export { Sheet } from "./Sheet";
 export { Skeleton } from "./Skeleton";
 export { Spinner } from "./Spinner";
 export { StatStrip, StatTile } from "./StatTile";
+export { Switch } from "./Switch";
 export { ToastProvider, useToast } from "./Toast";

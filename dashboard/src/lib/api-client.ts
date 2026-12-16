@@ -77,6 +77,18 @@ export const backend = {
       idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
     });
   },
+  put<T>(path: string, body: unknown, options: RequestOptions = {}): Promise<T> {
+    return request<T>("PUT", API_BASE + path, body, {
+      ...options,
+      idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
+    });
+  },
+  delete(path: string, options: RequestOptions = {}): Promise<void> {
+    return request<void>("DELETE", API_BASE + path, undefined, {
+      ...options,
+      idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
+    });
+  },
 };
 
 export const session = {

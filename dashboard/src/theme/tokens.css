@@ -9,6 +9,7 @@
   --gp-fg-muted: #5b6b7f;
   --gp-brand: #002e6e;
   --gp-mark: #002e6e;
+  --gp-on-mark: #ffffff;
   --gp-accent: #00b9f1;
   --gp-accent-strong: #0099cc;
   --gp-accent-soft: #e6f8fe;
@@ -43,6 +44,7 @@
   --gp-fg-muted: #8a97a8;
   --gp-brand: #e8edf4;
   --gp-mark: #0b4aa2;
+  --gp-on-mark: #ffffff;
   --gp-accent: #22c3f5;
   --gp-accent-strong: #5ad3f8;
   --gp-accent-soft: #0d2a38;
@@ -77,6 +79,7 @@
   --color-fg-muted: var(--gp-fg-muted);
   --color-brand: var(--gp-brand);
   --color-mark: var(--gp-mark);
+  --color-on-mark: var(--gp-on-mark);
   --color-accent: var(--gp-accent);
   --color-accent-strong: var(--gp-accent-strong);
   --color-accent-soft: var(--gp-accent-soft);
