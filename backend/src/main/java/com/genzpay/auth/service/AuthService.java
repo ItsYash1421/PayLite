@@ -1,6 +1,5 @@
 package com.genzpay.auth.service;
 
-import com.genzpay.account.domain.Merchant;
 import com.genzpay.account.service.AccountService;
 import com.genzpay.auth.api.AuthResponse;
 import com.genzpay.auth.api.LoginRequest;
@@ -13,6 +12,10 @@ import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import com.genzpay.common.security.IssuedToken;
 import com.genzpay.common.security.JwtService;
+import com.genzpay.merchant.domain.Merchant;
+import com.genzpay.merchant.domain.MerchantEventType;
+import com.genzpay.merchant.service.MerchantAuditLog;
+import com.genzpay.merchant.service.MerchantService;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -27,13 +30,17 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final AccountService accountService;
+    private final MerchantService merchantService;
+    private final MerchantAuditLog auditLog;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, AccountService accountService, PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+    public AuthService(UserRepository userRepository, AccountService accountService, MerchantService merchantService,
+            MerchantAuditLog auditLog, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.accountService = accountService;
+        this.merchantService = merchantService;
+        this.auditLog = auditLog;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -77,8 +84,10 @@ public class AuthService {
         if (businessName == null || businessName.isBlank()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "businessName is required for merchant signups");
         }
-        Merchant merchant = accountService.onboardMerchant(businessName.trim());
-        return persist(User.merchantAdmin(email, passwordHash, fullName, merchant.getId()));
+        Merchant merchant = merchantService.register(businessName.trim());
+        User user = persist(User.merchantAdmin(email, passwordHash, fullName, merchant.getId()));
+        auditLog.record(merchant.getId(), MerchantEventType.SIGNED_UP, user.getId(), null);
+        return user;
     }
 
     private User persist(User user) {

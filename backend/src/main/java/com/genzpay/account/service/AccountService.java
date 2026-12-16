@@ -2,9 +2,7 @@ package com.genzpay.account.service;
 
 import com.genzpay.account.domain.Account;
 import com.genzpay.account.domain.AccountType;
-import com.genzpay.account.domain.Merchant;
 import com.genzpay.account.repository.AccountRepository;
-import com.genzpay.account.repository.MerchantRepository;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import java.util.Collection;
@@ -18,11 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
 
     private final AccountRepository accountRepository;
-    private final MerchantRepository merchantRepository;
 
-    public AccountService(AccountRepository accountRepository, MerchantRepository merchantRepository) {
+    public AccountService(AccountRepository accountRepository) {
         this.accountRepository = accountRepository;
-        this.merchantRepository = merchantRepository;
     }
 
     @Transactional
@@ -31,16 +27,8 @@ public class AccountService {
     }
 
     @Transactional
-    public Merchant onboardMerchant(String name) {
-        Merchant merchant = merchantRepository.save(new Merchant(name));
-        accountRepository.save(Account.merchantSettlement(merchant.getId()));
-        return merchant;
-    }
-
-    @Transactional(readOnly = true)
-    public Merchant requireMerchant(UUID merchantId) {
-        return merchantRepository.findById(merchantId)
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Merchant not found"));
+    public Account openMerchantSettlement(UUID merchantId) {
+        return accountRepository.save(Account.merchantSettlement(merchantId));
     }
 
     @Transactional(readOnly = true)

@@ -9,6 +9,7 @@ import com.genzpay.common.money.Money;
 import com.genzpay.ledger.domain.JournalDraft;
 import com.genzpay.ledger.domain.JournalType;
 import com.genzpay.ledger.service.LedgerService;
+import com.genzpay.merchant.service.MerchantService;
 import com.genzpay.payment.api.CreatePaymentRequest;
 import com.genzpay.payment.api.PaymentResponse;
 import com.genzpay.payment.domain.Payment;
@@ -21,14 +22,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class WalletPaymentService {
 
     private final AccountService accountService;
+    private final MerchantService merchantService;
     private final LedgerService ledgerService;
     private final PaymentRepository paymentRepository;
     private final PaymentPolicy policy;
     private final TransactionTemplate transactions;
 
-    public WalletPaymentService(AccountService accountService, LedgerService ledgerService,
+    public WalletPaymentService(AccountService accountService, MerchantService merchantService,
+            LedgerService ledgerService,
             PaymentRepository paymentRepository, PaymentPolicy policy, TransactionTemplate transactions) {
         this.accountService = accountService;
+        this.merchantService = merchantService;
         this.ledgerService = ledgerService;
         this.paymentRepository = paymentRepository;
         this.policy = policy;
@@ -37,7 +41,7 @@ public class WalletPaymentService {
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
         Money amount = policy.requireAllowedAmount(request.amountPaise());
-        accountService.requireMerchant(request.merchantId());
+        merchantService.requireActive(request.merchantId());
         Account wallet = accountService.walletOf(customerUserId);
         Account settlement = accountService.settlementOf(request.merchantId());
         Account fees = accountService.systemAccount(AccountType.FEES);
