@@ -39,6 +39,8 @@ public enum ErrorCode {
     INVALID_WEBHOOK_URL(HttpStatus.UNPROCESSABLE_ENTITY, "Use a public https URL for webhooks"),
     TOO_MANY_WEBHOOK_ENDPOINTS(HttpStatus.CONFLICT, "This merchant already has the most webhook endpoints allowed"),
     INVALID_DELIVERY_STATE(HttpStatus.CONFLICT, "Webhook delivery is not in a state that allows this"),
+    RECONCILIATION_RUNNING(HttpStatus.CONFLICT, "A reconciliation for this day is already running"),
+    INVALID_MISMATCH_STATE(HttpStatus.CONFLICT, "Mismatch is not in a state that allows this"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
 
     private final HttpStatus status;
