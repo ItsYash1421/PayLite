@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatPercent, initials, paiseToRupeeInput, parseRupeesToPaise, splitPaise } from "./format";
+import {
+  displayDay,
+  formatFullDay,
+  formatPercent,
+  initials,
+  paiseToRupeeInput,
+  parseRupeesToPaise,
+  splitPaise,
+} from "./format";
 
 describe("parseRupeesToPaise", () => {
   it.each([
@@ -42,5 +50,17 @@ describe("initials", () => {
   it("uses first and last words", () => {
     expect(initials("Masala chai large")).toBe("ML");
     expect(initials("coffee")).toBe("CO");
+  });
+});
+
+describe("display days", () => {
+  it("counts days in India time, not UTC", () => {
+    const lateEveningUtc = Date.parse("2026-12-15T20:00:00Z");
+    expect(displayDay(0, lateEveningUtc)).toBe("2026-12-16");
+    expect(displayDay(1, lateEveningUtc)).toBe("2026-12-15");
+  });
+
+  it("writes a day with its year", () => {
+    expect(formatFullDay("2026-12-15")).toBe("15 Dec 2026");
   });
 });

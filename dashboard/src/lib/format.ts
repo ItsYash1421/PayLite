@@ -111,3 +111,15 @@ export function initials(name: string): string {
   const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? "?").slice(0, 2);
   return letters.toUpperCase();
 }
+
+const isoDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: DISPLAY_TIME_ZONE });
+
+const fullDay = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export function displayDay(daysAgo: number = 0, now: number = Date.now()): string {
+  return isoDay.format(new Date(now - daysAgo * 86_400_000));
+}
+
+export function formatFullDay(isoDate: string): string {
+  return fullDay.format(new Date(`${isoDate}T00:00:00Z`));
+}
