@@ -4,12 +4,16 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 
 ## What it does
 
-- **Wallet app** (React Native): add money, pay a merchant by QR, send and split with friends, transaction history, PIN lock.
+- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, payment PIN with lockout, history with timelines, light and dark.
 - **Merchant dashboard** (Next.js): KYC onboarding, live payments, refunds, payment timelines, QR code, bank settlements, team invites, webhook delivery log, reconciliation.
 - **Admin console** (Next.js): the platform admin reviews KYC, approves, rejects or suspends merchants, and watches fees and payouts.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
 
 ![Merchant dashboard](docs/screenshots/dashboard-overview-light.jpg)
+
+| Wallet home | Pay | PIN | Receipt |
+| --- | --- | --- | --- |
+| ![Wallet home](docs/screenshots/wallet-home.jpg) | ![Pay](docs/screenshots/wallet-pay.jpg) | ![PIN sheet](docs/screenshots/wallet-pin-sheet.jpg) | ![Receipt](docs/screenshots/wallet-payment-success.jpg) |
 
 ## Architecture
 
@@ -40,18 +44,21 @@ cp .env.example .env
 docker compose -f infra/docker-compose.yml up -d
 ```
 
-Each app has its own README with run steps: [backend](backend/README.md), [dashboard](dashboard/README.md).
+Each app has its own README with run steps: [backend](backend/README.md), [dashboard](dashboard/README.md), [wallet app](wallet-app/README.md).
 
 To fill the dashboard with demo data, start the backend with `GATEWAY_PROVIDER=simulated` and run `node scripts/seed-demo.mjs`. Add `--live` to keep a demo customer paying every few seconds.
 
 ## Roadmap
 
-1. Ledger, wallet accounts and auth
-2. Payments, refunds and gateway webhooks
-3. Merchant dashboard
-4. Wallet app
-5. Outgoing webhooks, reconciliation and roles
-6. Load test, deploy and demo
+1. Ledger, wallet accounts and auth (done)
+2. Payments, refunds and gateway webhooks (done)
+3. Merchant dashboard (done)
+4. Merchant onboarding, KYC review, QR, team and payouts (done)
+5. Wallet app (done)
+6. Outgoing webhooks and reconciliation
+7. Load test, deploy and demo
+
+Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Money rules
 

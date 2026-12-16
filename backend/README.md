@@ -111,7 +111,7 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
 | GET | `/api/v1/wallet/pin` | `CUSTOMER` | Whether a payment PIN is set, attempts left, and the lock end time if locked |
 | POST | `/api/v1/wallet/pin` | `CUSTOMER` | Sets the 4-digit PIN (`pin`), or changes it with `currentPin`. Repeated or sequential digits are refused (`WEAK_PIN`) |
 | POST | `/api/v1/payments` | `CUSTOMER` | Pays a merchant from the wallet with `pin`; `SUCCEEDED`, or `FAILED` with `INSUFFICIENT_FUNDS`. A wrong PIN is `422 INCORRECT_PIN` with attempts left; the fifth locks it for 15 minutes (`423 PIN_LOCKED`) and nothing is charged |
-| GET | `/api/v1/payments`, `/api/v1/payments/{id}` | `CUSTOMER` | Own payments and top-ups, newest first (`page`, `size`); detail has the timeline |
+| GET | `/api/v1/payments`, `/api/v1/payments/{id}` | `CUSTOMER` | Own payments and top-ups, newest first (`page`, `size`); detail has the timeline. Payments to a shop carry `merchantName`; top-ups and merchant views leave it out |
 | GET | `/api/v1/merchant/payments` | merchant roles | Merchant's payments, optional `status` filter, paged |
 | GET | `/api/v1/merchant/payments/{id}` | merchant roles | Payment, timeline and refunds |
 | POST | `/api/v1/merchant/payments/{id}/refunds` | `MERCHANT_ADMIN` | Full or partial refund back to the customer's wallet |

@@ -1,113 +1,69 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# GenzPay wallet app
 
-# Getting Started
+The customer app: sign up, set a payment PIN, add money through Razorpay's native checkout (test mode), pay a shop by QR, deep link or handle, and see every payment with its timeline. Bare React Native CLI (no Expo), TypeScript strict, iOS and Android.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+| Home | Pay | PIN | Receipt | History |
+| --- | --- | --- | --- | --- |
+| ![Home](../docs/screenshots/wallet-home.jpg) | ![Pay](../docs/screenshots/wallet-pay.jpg) | ![PIN sheet](../docs/screenshots/wallet-pin-sheet.jpg) | ![Receipt](../docs/screenshots/wallet-payment-success.jpg) | ![History](../docs/screenshots/wallet-history.jpg) |
 
-## Step 1: Start Metro
+More in [docs/screenshots](../docs/screenshots), including dark mode, the Razorpay checkout and the error states.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Stack
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+| Concern | Library |
+| --- | --- |
+| Navigation | React Navigation 7 (native stack, bottom tabs), `genzpay://pay` deep links |
+| Server state | TanStack Query 5 |
+| Animation | Reanimated 4 with worklets |
+| Session | `react-native-keychain` (Keychain on iOS, Keystore on Android) |
+| Payments | `react-native-razorpay` native checkout |
+| QR scanning | `react-native-camera-kit` |
+| Icons and type | `react-native-svg`, Inter |
 
-```sh
-# Using npm
+## Run it
+
+The backend has to be running first (see [backend/README.md](../backend/README.md)). Adding money needs the Razorpay test gateway, so start the backend with `GATEWAY_PROVIDER=razorpay` and your `rzp_test_` keys in `.env`. With `simulated` everything else works, and Add money says it isn't available.
+
+```bash
+npm install
+cd ios && bundle install && bundle exec pod install && cd ..
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+In a second terminal:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
-
-```sh
-npx react-native spm update
+```bash
+npm run android
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+- If port 8081 is taken by another Metro, run `npm start -- --port 8088` and `npm run ios -- --port 8088`.
+- The Android emulator reaches the backend at `10.0.2.2:8080`; iOS uses `localhost:8080` (`src/lib/config.ts`).
+- Sign in with a seeded customer (`node scripts/seed-demo.mjs` creates `demo-customer-1@genzpay.test` and more; the password and PIN are in that script) or create a new account in the app.
+- In Razorpay test mode, Netbanking opens a demo bank page where you choose Success or Failure.
+- To try a deep link on the simulator: `xcrun simctl openurl booted "genzpay://pay?pa=<handle>%40genzpay"`.
 
-```sh
-npx react-native spm add --deintegrate
+## Checks
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
 ```
 
-#### Using CocoaPods instead
+## Layout
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
+```
+src/
+├── app/            App.tsx, navigation, deep links
+├── components/ui/  Button, Card, Input, AmountText, Avatar, Badge, Sheet, ListItem,
+│                   EmptyState, Skeleton, Toast, PinPad, QueryView, Screen ...
+├── features/       auth · pin · wallet · pay · top-up · history · profile
+├── lib/            api client, idempotency keeper, formatters, QR parser
+└── theme/          tokens (light and dark), ThemeProvider
 ```
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Flows and diagrams: [sign-in](../docs/architecture/flows/auth-and-session.md), [top-up](../docs/architecture/flows/wallet-top-up.md), [payment](../docs/architecture/flows/wallet-payment.md), [system design](../docs/architecture/system-design.md).
