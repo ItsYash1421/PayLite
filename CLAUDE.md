@@ -74,4 +74,5 @@ src/
 - Builds cleanly; tests for the step pass.
 - Backend money logic has tests, including concurrency and idempotency.
 - Screens checked in the browser or simulator, with a screenshot.
+- Diagrams in `docs/architecture/` updated for what the step changed: system design, data model, ledger, state machines, and a flow diagram for every new or changed flow. Written in Mermaid, rendered once to check they parse.
 - Committed in small commits and pushed.

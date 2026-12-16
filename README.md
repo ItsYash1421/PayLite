@@ -20,6 +20,8 @@ dashboard (Next.js) ──┘            │            └──► Redis (rate
                                    └──► Razorpay / Stripe (test mode)
 ```
 
+Full diagrams: [system design](docs/architecture/system-design.md), [end-to-end flow](docs/architecture/flows/end-to-end.md), and [everything else](docs/architecture/README.md).
+
 ## Repository layout
 
 | Folder | What lives there |
@@ -29,7 +31,7 @@ dashboard (Next.js) ──┘            │            └──► Redis (rate
 | `wallet-app/` | Expo React Native wallet app |
 | `infra/` | Docker Compose for local Postgres and Redis |
 | `loadtest/` | k6 load tests |
-| `docs/` | Architecture notes and decisions |
+| `docs/` | [Architecture diagrams](docs/architecture/README.md): system design, data model, ledger, state machines and every flow |
 
 ## Run locally
 
