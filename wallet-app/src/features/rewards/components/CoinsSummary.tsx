@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, Card } from '../../../components/ui';
-import { formatPaise } from '../../../lib/format';
+import { AppText, PillButton } from '../../../components/ui';
+import { formatRupeesShort } from '../../../lib/format';
 import { useCountUp } from '../../../lib/use-count-up';
 import { radius, space, useTheme } from '../../../theme';
 import { RewardSummary } from '../types';
@@ -14,41 +14,57 @@ export function CoinsSummary({ summary, onRedeem }: Props) {
   const shown = useCountUp(summary.coins);
   const short = Math.max(0, summary.minRedeemCoins - summary.coins);
   const progress = Math.min(1, summary.coins / summary.minRedeemCoins);
+  const redeemValue = formatRupeesShort(summary.minRedeemCoins * summary.coinValuePaise);
   return (
-    <Card style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.mark }]}>
+      <AppText variant="caption" tone="onMarkMuted">
+        Your coins
+      </AppText>
       <View style={styles.row}>
-        <CoinGlyph size={28} />
-        <AppText variant="amount" accessibilityLabel={`${summary.coins} coins`}>
+        <CoinGlyph size={30} />
+        <AppText variant="amount" tone="onMark" accessibilityLabel={`${summary.coins} coins`}>
           {shown.toLocaleString('en-IN')}
         </AppText>
-        <AppText variant="bodyStrong" tone="fgMuted" style={styles.unit}>
-          coins
+        <AppText variant="body" tone="onMarkMuted" style={styles.unit}>
+          coins · worth {summary.coinsValueDisplay}
         </AppText>
       </View>
-      <AppText variant="caption" tone="fgMuted">
-        Worth {summary.coinsValueDisplay} · {summary.minRedeemCoins} coins = {formatPaise(summary.minRedeemCoins * summary.coinValuePaise)}
-      </AppText>
       {short > 0 ? (
-        <View style={styles.progressBlock}>
-          <View style={[styles.track, { backgroundColor: colors.surface2 }]}>
+        <View style={styles.progress}>
+          <View
+            style={[styles.track, { backgroundColor: colors.onMarkSoft }]}
+            accessibilityRole="progressbar"
+            accessibilityValue={{ min: 0, max: summary.minRedeemCoins, now: summary.coins }}>
             <View style={[styles.fill, { backgroundColor: colors.coin, width: `${progress * 100}%` }]} />
           </View>
-          <AppText variant="caption" tone="fgMuted">
-            {short} more coins to redeem. Every payment of ₹10 or more wins a card.
-          </AppText>
+          <View style={styles.legend}>
+            <AppText variant="micro" tone="onMarkMuted">
+              {summary.coins} of {summary.minRedeemCoins}
+            </AppText>
+            <AppText variant="micro" tone="onMarkMuted">
+              {short} more to redeem {redeemValue}
+            </AppText>
+          </View>
         </View>
       ) : (
-        <Button testID="redeem" label={`Redeem ${summary.coinsValueDisplay} to wallet`} icon="wallet" onPress={onRedeem} />
+        <PillButton
+          testID="redeem"
+          tone="light"
+          block
+          label={`Redeem ${summary.coinsValueDisplay} to wallet`}
+          onPress={onRedeem}
+        />
       )}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  unit: { marginTop: space.sm },
-  progressBlock: { gap: space.sm, marginTop: space.xs },
+  card: { borderRadius: radius.lg, padding: space.lg + 2, gap: space.sm + 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2 },
+  unit: { marginTop: space.sm, flexShrink: 1 },
+  progress: { gap: space.sm, marginTop: space.xs },
   track: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: 8, borderRadius: radius.pill },
+  legend: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
 });
