@@ -20,6 +20,7 @@ export { PillButton } from './PillButton';
 export { Keypad, PinDots, usePinEntry } from './PinPad';
 export { Pressable } from './Pressable';
 export { QueryView } from './QueryView';
+export { RangeCalendar } from './RangeCalendar';
 export { Reveal } from './Reveal';
 export { Screen } from './Screen';
 export { Segmented } from './Segmented';
