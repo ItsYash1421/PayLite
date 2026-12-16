@@ -14,6 +14,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
@@ -61,6 +63,11 @@ public class PaymentPinService {
                     () -> pins.save(PaymentPin.create(userId, hash, now)));
         });
         return status(userId);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<ApiException> attempt(UUID userId, String pin) {
+        return check(userId, pin);
     }
 
     public void verify(UUID userId, String pin) {

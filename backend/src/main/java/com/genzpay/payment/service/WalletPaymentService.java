@@ -18,6 +18,7 @@ import com.genzpay.payment.api.PaymentResponse;
 import com.genzpay.payment.domain.Payment;
 import com.genzpay.payment.repository.PaymentRepository;
 import com.genzpay.reward.service.RewardIssuer;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -53,34 +54,47 @@ public class WalletPaymentService {
     }
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
-        flags.require(FeatureFlagKey.SCAN_PAY);
-        Money amount = policy.requireAllowedAmount(request.amountPaise());
-        String merchantName = merchantService.requireActive(request.merchantId()).getName();
-        pinService.verify(customerUserId, request.pin());
-        Account wallet = accountService.walletOf(customerUserId);
-        Account settlement = accountService.settlementOf(request.merchantId());
-        Account fees = accountService.systemAccount(AccountType.FEES);
-        Money fee = policy.merchantFeeFor(amount);
-        UUID paymentId = transactions.execute(status -> paymentRepository.save(
-                Payment.merchantPayment(customerUserId, request.merchantId(), amount, fee, request.description()))
-                .getId());
+        PaymentSetup setup = transactions.execute(status -> setUp(customerUserId, request));
+        setup.refusal().ifPresent(refusal -> {
+            throw refusal;
+        });
         try {
-            return transactions.execute(status -> settle(paymentId, wallet, settlement, fees, merchantName));
+            return transactions.execute(status -> settle(setup));
         } catch (ApiException ex) {
-            return transactions.execute(status -> markFailed(paymentId, ex.code().name(), ex.getMessage(),
-                    merchantName));
+            return transactions.execute(status -> markFailed(setup.paymentId(), ex.code().name(), ex.getMessage(),
+                    setup.merchantName()));
         } catch (RuntimeException ex) {
-            transactions.executeWithoutResult(status -> markFailed(paymentId, ErrorCode.INTERNAL_ERROR.name(),
-                    ErrorCode.INTERNAL_ERROR.defaultMessage(), merchantName));
+            transactions.executeWithoutResult(status -> markFailed(setup.paymentId(), ErrorCode.INTERNAL_ERROR.name(),
+                    ErrorCode.INTERNAL_ERROR.defaultMessage(), setup.merchantName()));
             throw ex;
         }
     }
 
-    private PaymentResponse settle(UUID paymentId, Account wallet, Account settlement, Account fees,
-            String merchantName) {
-        Payment payment = lock(paymentId);
+    private PaymentSetup setUp(UUID customerUserId, CreatePaymentRequest request) {
+        flags.require(FeatureFlagKey.SCAN_PAY);
+        Money amount = policy.requireAllowedAmount(request.amountPaise());
+        String merchantName = merchantService.requireActive(request.merchantId()).getName();
+        Optional<ApiException> refusal = pinService.attempt(customerUserId, request.pin());
+        if (refusal.isPresent()) {
+            return PaymentSetup.refused(refusal.get());
+        }
+        Account wallet = accountService.walletOf(customerUserId);
+        Account settlement = accountService.settlementOf(request.merchantId());
+        Account fees = accountService.systemAccount(AccountType.FEES);
+        Money fee = policy.merchantFeeFor(amount);
+        UUID paymentId = paymentRepository.save(
+                Payment.merchantPayment(customerUserId, request.merchantId(), amount, fee, request.description()))
+                .getId();
+        return PaymentSetup.ready(paymentId, wallet, settlement, fees, merchantName);
+    }
+
+    private PaymentResponse settle(PaymentSetup setup) {
+        Payment payment = lock(setup.paymentId());
+        Account wallet = setup.wallet();
+        Account settlement = setup.settlement();
+        Account fees = setup.fees();
         Money net = payment.amount().minus(payment.fee());
-        JournalDraft.Builder journal = JournalDraft.builder(JournalType.WALLET_PAYMENT, "payment:" + paymentId)
+        JournalDraft.Builder journal = JournalDraft.builder(JournalType.WALLET_PAYMENT, "payment:" + payment.getId())
                 .description("Wallet payment to merchant")
                 .debit(wallet.getId(), payment.amount())
                 .credit(settlement.getId(), net);
@@ -89,7 +103,7 @@ public class WalletPaymentService {
         }
         ledgerService.post(journal.build());
         payment.succeed("Paid from wallet");
-        PaymentResponse response = PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
+        PaymentResponse response = PaymentResponse.from(paymentRepository.saveAndFlush(payment), setup.merchantName());
         webhooks.paymentSettled(payment);
         return rewards.issueForPayment(payment.getCustomerUserId(), payment.getId(), payment.amount())
                 .map(response::withRewardCard)
