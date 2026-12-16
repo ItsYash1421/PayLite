@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { AnimatedRef } from 'react-native-reanimated';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { Palette, space, useTheme } from '../../theme';
@@ -49,7 +49,7 @@ export function Screen({
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors[background] }]}>
       {header}
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.fill} behavior="padding">
         {content}
         {footer ? <View style={styles.footer}>{footer}</View> : null}
       </KeyboardAvoidingView>
