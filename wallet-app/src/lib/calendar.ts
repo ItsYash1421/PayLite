@@ -126,3 +126,10 @@ export function shortRange(range: DayRange, today: Date = new Date()): string {
     ? dayLabel(range.from, withYear)
     : `${dayLabel(range.from, withYear)} – ${dayLabel(range.to, withYear)}`;
 }
+
+export const PICKABLE_DAYS_BACK = 730;
+
+export function pickableDays(today: Date = new Date()): DayLimits {
+  const max = isoDay(today);
+  return { min: shiftDays(max, -PICKABLE_DAYS_BACK), max };
+}

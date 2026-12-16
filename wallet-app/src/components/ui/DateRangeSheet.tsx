@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Sheet } from '../../../components/ui';
-import { DayRange } from '../../../lib/calendar';
-import { space } from '../../../theme';
+import { AppText } from './AppText';
+import { Sheet } from './Sheet';
+import { DayRange } from '../../lib/calendar';
+import { space } from '../../theme';
 import { DateRangePanel } from './DateRangePanel';
 
 type Props = { initial?: DayRange; onClose: (range?: DayRange) => void };

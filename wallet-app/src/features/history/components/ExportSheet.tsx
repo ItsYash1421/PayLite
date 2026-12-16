@@ -1,6 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, Icon, IconName, Pressable, Sheet, useToast } from '../../../components/ui';
+import {
+  AppText,
+  Button,
+  DateRangePanel,
+  Icon,
+  IconName,
+  PeriodChips,
+  Pressable,
+  Sheet,
+  useToast,
+} from '../../../components/ui';
 import { errorMessage } from '../../../lib/api-client';
 import { describeRange } from '../../../lib/calendar';
 import { DownloadedFile, openFile } from '../../../lib/download';
@@ -8,8 +18,6 @@ import { radius, size, space, useTheme } from '../../../theme';
 import { StatementFormat } from '../api';
 import { useStatementDownload } from '../hooks';
 import { keyOf, PeriodChoice, periodOptions, rangeOf } from '../periods';
-import { DateRangePanel } from './DateRangePanel';
-import { PeriodChips } from './PeriodChips';
 
 const FORMATS: { value: StatementFormat; title: string; detail: string; icon: IconName }[] = [
   { value: 'PDF', title: 'PDF statement', detail: 'Balances, totals and every entry, ready to read or share', icon: 'file' },

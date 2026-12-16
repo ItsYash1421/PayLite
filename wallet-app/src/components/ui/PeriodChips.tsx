@@ -1,7 +1,9 @@
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
-import { AppText, Icon, IconName, Pressable } from '../../../components/ui';
-import { radius, space, useTheme } from '../../../theme';
+import { AppText } from './AppText';
+import { Icon, IconName } from './Icon';
+import { Pressable } from './Pressable';
+import { radius, space, useTheme } from '../../theme';
 
 type Props<T extends string> = {
   options: { value: T; label: string; icon?: IconName }[];

@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, RangeCalendar } from '../../../components/ui';
-import { completeRange, DayRange, daysInRange, DraftRange, MAX_RANGE_DAYS, parseDay } from '../../../lib/calendar';
-import { radius, space, useTheme } from '../../../theme';
-import { pickableDays } from '../periods';
+import { AppText } from './AppText';
+import { Button } from './Button';
+import { RangeCalendar } from './RangeCalendar';
+import {
+  completeRange,
+  DayRange,
+  daysInRange,
+  DraftRange,
+  MAX_RANGE_DAYS,
+  parseDay,
+  pickableDays,
+} from '../../lib/calendar';
+import { radius, space, useTheme } from '../../theme';
 
 type Props = {
   initial?: DayRange;

@@ -1,10 +1,8 @@
-import { DayRange, isoDay, shortRange, shiftDays } from '../../lib/calendar';
+import { DayRange, isoDay, shortRange } from '../../lib/calendar';
 
 export type PresetPeriod = 'all' | 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear';
 export type PeriodKey = PresetPeriod | 'custom';
 export type PeriodChoice = { kind: 'preset'; period: PresetPeriod } | { kind: 'custom'; range: DayRange };
-
-export const HISTORY_START_DAYS = 730;
 
 const PRESETS: { value: PresetPeriod; label: string }[] = [
   { value: 'all', label: 'All time' },
@@ -50,9 +48,4 @@ export function periodOptions(choice: PeriodChoice, withAllTime: boolean, today:
 
 export function statementChoiceFor(choice: PeriodChoice): PeriodChoice {
   return choice.kind === 'preset' && choice.period === 'all' ? THIS_MONTH : choice;
-}
-
-export function pickableDays(today: Date = new Date()) {
-  const max = isoDay(today);
-  return { min: shiftDays(max, -HISTORY_START_DAYS), max };
 }

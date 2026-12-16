@@ -8,6 +8,7 @@ import {
   monthGrid,
   monthTitle,
   pickDay,
+  pickableDays,
   shiftDays,
   shiftMonth,
   shortRange,
@@ -99,5 +100,11 @@ describe('calendar', () => {
     expect(shortRange({ from: '2026-12-03', to: '2026-12-10' }, today)).toBe('3 Dec – 10 Dec');
     expect(shortRange({ from: '2025-12-20', to: '2026-01-05' }, today)).toBe('20 Dec 2025 – 5 Jan 2026');
     expect(shortRange({ from: '2026-12-16', to: '2026-12-16' }, today)).toBe('16 Dec');
+  });
+});
+
+describe('pickableDays', () => {
+  it('lets people pick from two years back up to today', () => {
+    expect(pickableDays(new Date(2026, 11, 16))).toEqual({ min: '2024-12-16', max: '2026-12-16' });
   });
 });

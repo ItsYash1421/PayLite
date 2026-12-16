@@ -2,7 +2,6 @@ import {
   ALL_TIME,
   keyOf,
   periodOptions,
-  pickableDays,
   presetRange,
   rangeOf,
   statementChoiceFor,
@@ -61,9 +60,5 @@ describe('history periods', () => {
     expect(statementChoiceFor(ALL_TIME)).toEqual(THIS_MONTH);
     const custom = { kind: 'custom' as const, range: { from: '2026-11-20', to: '2026-12-05' } };
     expect(statementChoiceFor(custom)).toBe(custom);
-  });
-
-  it('lets people pick from two years back up to today', () => {
-    expect(pickableDays(today)).toEqual({ min: '2024-12-16', max: '2026-12-16' });
   });
 });
