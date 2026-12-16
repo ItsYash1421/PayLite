@@ -8,7 +8,7 @@ import type { EndpointInput } from "./types";
 
 const IN_FLIGHT_POLL_MS = 3_000;
 
-const keys = {
+export const webhookKeys = {
   endpoints: ["webhook-endpoints"] as const,
   deliveries: ["webhook-deliveries"] as const,
   delivery: ["webhook-delivery"] as const,
@@ -17,16 +17,16 @@ const keys = {
 function useRefresh() {
   const queryClient = useQueryClient();
   return () =>
-    Promise.all(Object.values(keys).map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    Promise.all(Object.values(webhookKeys).map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
 
 export function useEndpoints() {
-  return useQuery({ queryKey: keys.endpoints, queryFn: ({ signal }) => webhooksApi.endpoints(signal) });
+  return useQuery({ queryKey: webhookKeys.endpoints, queryFn: ({ signal }) => webhooksApi.endpoints(signal) });
 }
 
 export function useDeliveries(status: DeliveryFilter, page: number) {
   return useQuery({
-    queryKey: [...keys.deliveries, status, page],
+    queryKey: [...webhookKeys.deliveries, status, page],
     queryFn: ({ signal }) => webhooksApi.deliveries(status, page, signal),
     placeholderData: keepPreviousData,
     refetchInterval: (query) =>
@@ -36,7 +36,7 @@ export function useDeliveries(status: DeliveryFilter, page: number) {
 
 export function useDelivery(id: string | null) {
   return useQuery({
-    queryKey: [...keys.delivery, id],
+    queryKey: [...webhookKeys.delivery, id],
     queryFn: ({ signal }) => webhooksApi.delivery(id ?? "", signal),
     enabled: id !== null,
     refetchInterval: (query) =>

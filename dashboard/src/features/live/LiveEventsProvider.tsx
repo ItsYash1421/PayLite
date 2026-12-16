@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useToast } from "@/components/ui";
 import { paymentKeys } from "@/features/payments/hooks";
+import { webhookKeys } from "@/features/webhooks/hooks";
 import { formatPaise } from "@/lib/format";
 import { connectMerchantStream } from "./stream";
 import type { LiveStatus, PaymentChanged } from "./types";
@@ -28,6 +29,7 @@ export function LiveEventsProvider({ children }: { children: ReactNode }) {
           queryClient.invalidateQueries({ queryKey: paymentKeys.all });
           queryClient.invalidateQueries({ queryKey: ["overview"] });
           queryClient.invalidateQueries({ queryKey: ["balance"] });
+          queryClient.invalidateQueries({ queryKey: webhookKeys.deliveries });
           if (change.status === "SUCCEEDED" && change.refundedPaise === 0) {
             toast.show({
               tone: "success",
