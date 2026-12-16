@@ -8,6 +8,8 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 - **Merchant dashboard** (Next.js): live payments, refunds, payment timelines, webhook delivery log, reconciliation, team roles.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
 
+![Merchant dashboard](docs/screenshots/dashboard-overview-dark.jpg)
+
 ## Architecture
 
 ```
@@ -35,7 +37,9 @@ cp .env.example .env
 docker compose -f infra/docker-compose.yml up -d
 ```
 
-Each app has its own README with run steps.
+Each app has its own README with run steps: [backend](backend/README.md), [dashboard](dashboard/README.md).
+
+To fill the dashboard with demo data, start the backend with `GATEWAY_PROVIDER=simulated` and run `node scripts/seed-demo.mjs`. Add `--live` to keep a demo customer paying every few seconds.
 
 ## Roadmap
 

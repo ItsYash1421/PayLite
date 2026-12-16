@@ -5,8 +5,8 @@
 | 0 | Repo, rules, local Postgres and Redis | Done |
 | 1 | Backend skeleton, auth, accounts, ledger core with tests | Done |
 | 2 | Payments, refunds, state machine, Razorpay test-mode gateway and webhooks | Done |
-| 3 | Dashboard: design system, login, overview, payments table, payment timeline, live updates | Next |
-| 4 | Wallet app: design system, onboarding and PIN, home, add money, pay by QR, history | Planned |
+| 3 | Dashboard: design system, login, overview, payments table, payment timeline, live updates | Done |
+| 4 | Wallet app: design system, onboarding and PIN, home, add money, pay by QR, history | Next |
 | 5 | Outgoing merchant webhooks with outbox and retries, reconciliation job and page, roles | Planned |
 | 6 | k6 load test, deploy (Neon Postgres), demo video, final README | Planned |
 

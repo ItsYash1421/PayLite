@@ -112,6 +112,8 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
 | GET | `/api/v1/merchant/payments/{id}` | merchant roles | Payment, timeline and refunds |
 | POST | `/api/v1/merchant/payments/{id}/refunds` | `MERCHANT_ADMIN` | Full or partial refund back to the customer's wallet |
 | GET | `/api/v1/merchant/balance` | merchant roles | Settlement balance |
+| GET | `/api/v1/merchant/overview?days=14` | merchant roles | Volume, success rate, refunds, fees and net for the last 1–90 days, plus a zero-filled daily series bucketed in IST |
+| GET | `/api/v1/merchant/events` | merchant roles | Server-sent events: `ready` on connect, then `payment` whenever one of the merchant's payments changes; `:ping` every 20 s |
 | POST | `/api/v1/webhooks/razorpay` | gateway | HMAC-checked with `X-Razorpay-Signature`; no `Idempotency-Key` (deduped by `X-Razorpay-Event-Id`) |
 
 Every error has one shape:
@@ -209,3 +211,11 @@ Every change, and every note such as an amount mismatch, is added to `payment_ev
 - A failure rolls everything back, so Razorpay's retry gets another go.
 
 **Gateway modes.** `simulated` makes order ids locally. `razorpay` calls `POST /v1/orders` with test keys; live keys are refused at startup.
+
+### Live events
+
+- `Payment` carries a JPA entity listener. Whenever a merchant payment is inserted or updated, it publishes a `PaymentChanged` event.
+- After the transaction commits (never before), `MerchantEventRelay` sends the event to the Redis channel `genzpay:merchant-events`.
+- Every instance subscribes to that channel and pushes the event to its own open SSE connections for that merchant. A change made on one instance reaches dashboards connected to any instance.
+- A Redis outage only drops live updates. Payments still commit, and the dashboard refetches when it reconnects.
+- Open streams close when the app shuts down, so graceful shutdown doesn't wait 30 s for them.
