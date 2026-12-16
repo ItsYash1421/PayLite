@@ -12,18 +12,18 @@ type EmptyStateProps = {
 
 export function EmptyState({ icon, title, description, action, tone = "neutral", className }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center px-6 py-14 text-center animate-rise", className)}>
+    <div className={cn("flex flex-col items-center justify-center px-6 py-12 text-center", className)}>
       <span
         className={cn(
-          "mb-4 inline-flex size-14 items-center justify-center rounded-2xl",
-          tone === "danger" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent",
+          "mb-3 inline-flex size-10 items-center justify-center rounded-full",
+          tone === "danger" ? "bg-danger-soft text-danger" : "bg-surface-2 text-fg-muted",
         )}
       >
         {icon}
       </span>
-      <h3 className="text-base font-semibold">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-sm text-fg-muted">{description}</p>}
-      {action && <div className="mt-5">{action}</div>}
+      <h3 className="text-sm font-semibold">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-[13px] text-fg-muted">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

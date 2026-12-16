@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={cn("inline-flex gap-1 overflow-x-auto rounded-pill bg-surface-2 p-1", className)}
+      className={cn("inline-flex max-w-full gap-0.5 overflow-x-auto rounded-control bg-surface-2 p-0.5 [scrollbar-width:none]", className)}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -35,8 +35,10 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "rounded-pill px-4 py-1.5 text-sm font-semibold whitespace-nowrap transition-all duration-200",
-              active ? "bg-surface text-fg shadow-card" : "text-fg-muted hover:text-fg",
+              "rounded-md px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors duration-150",
+              active
+                ? "bg-surface font-semibold text-fg shadow-[0_1px_2px_rgb(11_27_51/0.08)]"
+                : "font-medium text-fg-muted hover:text-fg",
             )}
           >
             {option.label}

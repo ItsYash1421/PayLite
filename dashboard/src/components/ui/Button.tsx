@@ -6,32 +6,48 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-strong shadow-[0_8px_24px_-8px_var(--gp-accent)]",
-  secondary: "bg-surface-2 text-fg hover:bg-line",
+  primary: "bg-accent text-on-accent hover:bg-accent-strong",
+  secondary: "border border-line bg-surface text-fg hover:bg-surface-2",
   ghost: "text-fg-muted hover:bg-surface-2 hover:text-fg",
   danger: "bg-danger text-white hover:opacity-90",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3.5 text-sm gap-1.5",
-  md: "h-11 px-5 text-sm gap-2",
-  lg: "h-13 px-6 text-base gap-2",
+  sm: "h-8 px-3 text-[13px] gap-1.5",
+  md: "h-9 px-4 text-sm gap-2",
+  lg: "h-11 px-5 text-sm gap-2",
 };
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonStyle = {
   variant?: Variant;
   size?: Size;
-  loading?: boolean;
-  icon?: ReactNode;
   block?: boolean;
+  className?: string;
 };
 
+export function buttonClass({ variant = "primary", size = "md", block = false, className }: ButtonStyle = {}): string {
+  return cn(
+    "inline-flex items-center justify-center rounded-control font-semibold whitespace-nowrap transition-colors duration-150",
+    "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+    variants[variant],
+    sizes[size],
+    block && "w-full",
+    className,
+  );
+}
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
+  ButtonStyle & {
+    loading?: boolean;
+    icon?: ReactNode;
+  };
+
 export function Button({
-  variant = "primary",
-  size = "md",
+  variant,
+  size,
   loading = false,
   icon,
-  block = false,
+  block,
   className,
   children,
   disabled,
@@ -42,14 +58,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={cn(
-        "inline-flex items-center justify-center rounded-control font-semibold transition-all duration-200",
-        "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
-        variants[variant],
-        sizes[size],
-        block && "w-full",
-        className,
-      )}
+      className={buttonClass({ variant, size, block, className })}
       {...props}
     >
       {loading ? <Spinner /> : icon}

@@ -23,9 +23,9 @@ const DISMISS_AFTER_MS = 4500;
 const MAX_VISIBLE = 4;
 
 const icons: Record<ToastTone, ReactNode> = {
-  success: <CircleCheck className="size-5 text-success" />,
-  error: <CircleAlert className="size-5 text-danger" />,
-  info: <Info className="size-5 text-accent" />,
+  success: <CircleCheck className="size-4.5 text-success" />,
+  error: <CircleAlert className="size-4.5 text-danger" />,
+  info: <Info className="size-4.5 text-accent-strong" />,
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -50,12 +50,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed top-30 left-1/2 z-[60] lg:top-4 flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2">
+      <div aria-live="polite" className="pointer-events-none fixed top-4 left-1/2 z-[60] flex w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 sm:right-4 sm:left-auto sm:translate-x-0">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex animate-rise items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-pop"
+            className="pointer-events-auto flex animate-pop items-start gap-3 rounded-card border border-line bg-surface p-3.5 shadow-pop"
           >
             {icons[toast.tone]}
             <div className="min-w-0 flex-1">

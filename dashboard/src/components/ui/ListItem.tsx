@@ -16,13 +16,13 @@ export function ListItem({ leading, title, subtitle, trailing, href, className }
     <>
       {leading}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{title}</div>
+        <div className="truncate text-sm font-medium">{title}</div>
         {subtitle && <div className="mt-0.5 truncate text-xs text-fg-muted">{subtitle}</div>}
       </div>
       {trailing && <div className="shrink-0 text-right">{trailing}</div>}
     </>
   );
-  const classes = cn("flex items-center gap-3 rounded-2xl px-3 py-3", className);
+  const classes = cn("flex items-center gap-3 px-5 py-3.5", className);
   if (href) {
     return (
       <Link href={href} className={cn(classes, "transition-colors hover:bg-surface-2")}>

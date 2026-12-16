@@ -35,31 +35,31 @@ export function Sheet({ open, onClose, title, description, children, footer }: S
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button aria-label="Close" className="absolute inset-0 animate-fade bg-overlay backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+      <button aria-label="Close" className="absolute inset-0 animate-fade bg-overlay" onClick={onClose} />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-full w-full max-w-md animate-slide-in flex-col border-l border-line bg-surface shadow-pop"
+        className="relative flex max-h-[90dvh] w-full animate-pop flex-col rounded-t-card bg-surface shadow-pop sm:max-w-md sm:rounded-card"
       >
-        <header className="flex items-start justify-between gap-4 p-6 pb-2">
+        <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-1">
           <div>
-            <h2 id={titleId} className="text-title font-bold font-display">
+            <h2 id={titleId} className="text-title font-semibold">
               {title}
             </h2>
-            {description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
+            {description && <p className="mt-1 text-[13px] text-fg-muted">{description}</p>}
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="rounded-full p-2 text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            className="-mt-1 -mr-2 rounded-control p-1.5 text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
           >
-            <X className="size-5" />
+            <X className="size-4.5" />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
-        {footer && <footer className="border-t border-line p-6">{footer}</footer>}
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer && <footer className="flex justify-end gap-2 border-t border-line px-6 py-4">{footer}</footer>}
       </section>
     </div>,
     document.body,

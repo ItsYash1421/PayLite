@@ -3,11 +3,11 @@ import { splitPaise } from "@/lib/format";
 
 type Size = "sm" | "md" | "lg" | "hero";
 
-const sizes: Record<Size, { whole: string; fraction: string }> = {
-  sm: { whole: "text-sm font-semibold", fraction: "text-xs" },
-  md: { whole: "text-lg font-semibold", fraction: "text-sm" },
-  lg: { whole: "text-3xl font-bold tracking-tight font-display", fraction: "text-lg" },
-  hero: { whole: "text-hero font-bold font-display", fraction: "text-2xl" },
+const sizes: Record<Size, string> = {
+  sm: "text-sm font-semibold",
+  md: "text-base font-semibold",
+  lg: "text-2xl font-semibold tracking-tight",
+  hero: "text-hero font-semibold",
 };
 
 type AmountTextProps = {
@@ -21,11 +21,8 @@ export function AmountText({ paise, size = "md", sign = "auto", className }: Amo
   const { whole, fraction, negative } = splitPaise(paise);
   const prefix = sign === "plus" ? "+" : sign === "minus" || negative ? "−" : "";
   return (
-    <span className={cn("tabular inline-flex items-baseline whitespace-nowrap", className)}>
-      <span className={sizes[size].whole}>
-        {prefix}₹{whole}
-      </span>
-      <span className={cn("font-medium opacity-60", sizes[size].fraction)}>.{fraction}</span>
+    <span className={cn("tabular whitespace-nowrap", sizes[size], className)}>
+      {prefix}₹{whole}.{fraction}
     </span>
   );
 }

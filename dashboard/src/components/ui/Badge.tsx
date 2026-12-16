@@ -5,7 +5,7 @@ export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" 
 
 const tones: Record<BadgeTone, string> = {
   neutral: "bg-surface-2 text-fg-muted",
-  accent: "bg-accent-soft text-accent",
+  accent: "bg-accent-soft text-accent-strong",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
@@ -15,21 +15,20 @@ const tones: Record<BadgeTone, string> = {
 type BadgeProps = {
   tone?: BadgeTone;
   dot?: boolean;
-  pulse?: boolean;
   children: ReactNode;
   className?: string;
 };
 
-export function Badge({ tone = "neutral", dot = false, pulse = false, children, className }: BadgeProps) {
+export function Badge({ tone = "neutral", dot = false, children, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         tones[tone],
         className,
       )}
     >
-      {dot && <span className={cn("size-1.5 rounded-full bg-current", pulse && "animate-pulse-dot")} />}
+      {dot && <span className="size-1.5 rounded-full bg-current" />}
       {children}
     </span>
   );

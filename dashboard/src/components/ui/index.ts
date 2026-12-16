@@ -1,7 +1,7 @@
 export { AmountText } from "./AmountText";
 export { Avatar } from "./Avatar";
 export { Badge, type BadgeTone } from "./Badge";
-export { Button } from "./Button";
+export { Button, buttonClass } from "./Button";
 export { Card, CardHeader } from "./Card";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";

@@ -13,7 +13,7 @@ export function ErrorState({ error, onRetry, className }: ErrorStateProps) {
   return (
     <EmptyState
       tone="danger"
-      icon={<CircleAlert className="size-6" />}
+      icon={<CircleAlert className="size-5" />}
       title="Couldn't load this"
       description={errorMessage(error)}
       className={className}
