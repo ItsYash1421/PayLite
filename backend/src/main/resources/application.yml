@@ -64,6 +64,9 @@ genzpay:
   payouts:
     settle-after: ${PAYOUT_SETTLE_AFTER:PT30S}
     settle-interval: PT10S
+  pin:
+    max-attempts: 5
+    lock-duration: PT15M
   admin:
     email: ${GENZPAY_ADMIN_EMAIL:}
     password: ${GENZPAY_ADMIN_PASSWORD:}
