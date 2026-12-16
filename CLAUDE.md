@@ -54,7 +54,8 @@ com.genzpay
 - Gateways (Razorpay, Stripe) in test mode only.
 
 ## Front-end design direction
-- Premium Gen-Z fintech look, in the spirit of Paytm, POP UPI and Navi: bold large numbers, generous spacing, rounded cards, one strong accent colour, smooth micro-animations, dark mode first-class.
+- Minimal, real-product look in the spirit of Paytm for Business: light-first, white cards with thin borders, navy text, one cyan accent used sparingly, Inter, no gradients, glows or decorative effects. Dark mode supported.
+- Design screens in Figma first, then build them to match.
 - One design-token file per app (colours, spacing, radii, type scale) that every component reads. No hard-coded colours in screens.
 - Shared component kit before screens: Button, Card, Input, AmountText, Avatar, Badge, Sheet, ListItem, EmptyState, Skeleton, Toast.
 - Every screen handles loading, empty and error states.
