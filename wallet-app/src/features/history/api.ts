@@ -1,7 +1,7 @@
 import { api } from '../../lib/api-client';
 import { downloadFile, DownloadedFile } from '../../lib/download';
 import { Page } from '../../lib/types';
-import { DayRange } from './periods';
+import { DayRange } from '../../lib/calendar';
 import { PaymentDetail, PaymentResponse } from './types';
 
 export const HISTORY_PAGE_SIZE = 20;

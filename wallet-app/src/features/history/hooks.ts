@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { downloadStatement, getPayment, HISTORY_PAGE_SIZE, listPayments, RECENT_COUNT, StatementFormat } from './api';
-import { DayRange } from './periods';
+import { DayRange } from '../../lib/calendar';
 
 export const paymentKeys = {
   all: ['payments'] as const,
@@ -18,6 +18,7 @@ export function usePaymentHistory(range?: DayRange) {
     queryKey: paymentKeys.history(range),
     initialPageParam: 0,
     queryFn: ({ pageParam }) => listPayments(pageParam, HISTORY_PAGE_SIZE, range),
+    placeholderData: keepPreviousData,
     getNextPageParam: last => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
   });
 }

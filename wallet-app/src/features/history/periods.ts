@@ -1,9 +1,12 @@
-export type HistoryPeriod = 'all' | 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear';
-export type StatementPeriod = Exclude<HistoryPeriod, 'all'>;
+import { DayRange, isoDay, shortRange, shiftDays } from '../../lib/calendar';
 
-export type DayRange = { from: string; to: string };
+export type PresetPeriod = 'all' | 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear';
+export type PeriodKey = PresetPeriod | 'custom';
+export type PeriodChoice = { kind: 'preset'; period: PresetPeriod } | { kind: 'custom'; range: DayRange };
 
-export const HISTORY_PERIODS: { value: HistoryPeriod; label: string }[] = [
+export const HISTORY_START_DAYS = 730;
+
+const PRESETS: { value: PresetPeriod; label: string }[] = [
   { value: 'all', label: 'All time' },
   { value: 'thisMonth', label: 'This month' },
   { value: 'lastMonth', label: 'Last month' },
@@ -11,17 +14,10 @@ export const HISTORY_PERIODS: { value: HistoryPeriod; label: string }[] = [
   { value: 'thisYear', label: 'This year' },
 ];
 
-export const STATEMENT_PERIODS = HISTORY_PERIODS.filter(
-  (period): period is { value: StatementPeriod; label: string } => period.value !== 'all',
-);
+export const ALL_TIME: PeriodChoice = { kind: 'preset', period: 'all' };
+export const THIS_MONTH: PeriodChoice = { kind: 'preset', period: 'thisMonth' };
 
-export function isoDay(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-export function rangeOf(period: HistoryPeriod, today: Date = new Date()): DayRange | undefined {
+export function presetRange(period: PresetPeriod, today: Date = new Date()): DayRange | undefined {
   const year = today.getFullYear();
   const month = today.getMonth();
   switch (period) {
@@ -38,14 +34,25 @@ export function rangeOf(period: HistoryPeriod, today: Date = new Date()): DayRan
   }
 }
 
-export function statementPeriodFor(period: HistoryPeriod): StatementPeriod {
-  return period === 'all' ? 'thisMonth' : period;
+export function rangeOf(choice: PeriodChoice, today: Date = new Date()): DayRange | undefined {
+  return choice.kind === 'custom' ? choice.range : presetRange(choice.period, today);
 }
 
-export function describeRange(range: DayRange): string {
-  const label = (iso: string) => {
-    const [year, month, day] = iso.split('-').map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  };
-  return range.from === range.to ? label(range.from) : `${label(range.from)} to ${label(range.to)}`;
+export function keyOf(choice: PeriodChoice): PeriodKey {
+  return choice.kind === 'custom' ? 'custom' : choice.period;
+}
+
+export function periodOptions(choice: PeriodChoice, withAllTime: boolean, today: Date = new Date()) {
+  const presets = withAllTime ? PRESETS : PRESETS.filter(preset => preset.value !== 'all');
+  const custom = choice.kind === 'custom' ? shortRange(choice.range, today) : 'Custom';
+  return [{ value: 'custom' as const, label: custom, icon: 'calendar' as const }, ...presets];
+}
+
+export function statementChoiceFor(choice: PeriodChoice): PeriodChoice {
+  return choice.kind === 'preset' && choice.period === 'all' ? THIS_MONTH : choice;
+}
+
+export function pickableDays(today: Date = new Date()) {
+  const max = isoDay(today);
+  return { min: shiftDays(max, -HISTORY_START_DAYS), max };
 }
