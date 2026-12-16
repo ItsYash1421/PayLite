@@ -1,6 +1,7 @@
 package com.genzpay.appconfig.domain;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record BannerContent(
         String title,
@@ -10,6 +11,8 @@ public record BannerContent(
         String ctaLabel,
         BannerTarget ctaTarget,
         String imageUrl,
+        UUID imageId,
+        BannerPlacement placement,
         BannerAudience audience,
         int priority,
         boolean active,

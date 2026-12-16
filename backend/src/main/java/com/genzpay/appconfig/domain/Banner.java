@@ -43,6 +43,13 @@ public class Banner {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @Column(name = "image_id")
+    private UUID imageId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private BannerPlacement placement;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private BannerAudience audience;
@@ -86,6 +93,8 @@ public class Banner {
         this.ctaLabel = content.ctaLabel();
         this.ctaTarget = content.ctaTarget();
         this.imageUrl = content.imageUrl();
+        this.imageId = content.imageId();
+        this.placement = content.placement();
         this.audience = content.audience();
         this.priority = content.priority();
         this.active = content.active();
@@ -129,6 +138,14 @@ public class Banner {
 
     public String getImageUrl() {
         return imageUrl;
+    }
+
+    public UUID getImageId() {
+        return imageId;
+    }
+
+    public BannerPlacement getPlacement() {
+        return placement;
     }
 
     public BannerAudience getAudience() {

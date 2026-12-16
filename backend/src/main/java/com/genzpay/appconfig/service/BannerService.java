@@ -5,12 +5,14 @@ import com.genzpay.appconfig.api.BannerResponse;
 import com.genzpay.appconfig.api.HomeBannerResponse;
 import com.genzpay.appconfig.domain.Banner;
 import com.genzpay.appconfig.domain.BannerContent;
+import com.genzpay.appconfig.domain.BannerPlacement;
 import com.genzpay.appconfig.domain.FeatureFlagKey;
 import com.genzpay.appconfig.repository.BannerRepository;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -19,34 +21,53 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BannerService {
 
-    public static final int MAX_HOME_BANNERS = 6;
+    public static final int MAX_STRIP_BANNERS = 6;
+    public static final int MAX_HERO_BANNERS = 4;
 
     private final BannerRepository repository;
     private final FeatureFlagService flags;
     private final AudienceFactsReader audience;
+    private final BannerImageService images;
     private final Clock clock;
 
     public BannerService(BannerRepository repository, FeatureFlagService flags, AudienceFactsReader audience,
-            Clock clock) {
+            BannerImageService images, Clock clock) {
         this.repository = repository;
         this.flags = flags;
         this.audience = audience;
+        this.images = images;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public List<HomeBannerResponse> forCustomer(UUID userId) {
-        if (!flags.isEnabled(FeatureFlagKey.HOME_BANNERS)) {
+        boolean showHero = flags.isEnabled(FeatureFlagKey.HOME_HERO);
+        boolean showStrip = flags.isEnabled(FeatureFlagKey.HOME_BANNERS);
+        if (!showHero && !showStrip) {
             return List.of();
         }
         Instant now = Instant.now(clock);
         AudienceFacts facts = audience.read(userId);
-        return repository.findByActiveTrueOrderByPriorityDescUpdatedAtDesc().stream()
+        List<Banner> live = repository.findByActiveTrueOrderByPriorityDescUpdatedAtDesc().stream()
                 .filter(banner -> banner.isLiveAt(now))
                 .filter(banner -> facts.matches(banner.getAudience()))
-                .limit(MAX_HOME_BANNERS)
-                .map(HomeBannerResponse::from)
                 .toList();
+        List<HomeBannerResponse> chosen = new ArrayList<>();
+        if (showHero) {
+            pick(live, BannerPlacement.HERO, MAX_HERO_BANNERS, chosen);
+        }
+        if (showStrip) {
+            pick(live, BannerPlacement.STRIP, MAX_STRIP_BANNERS, chosen);
+        }
+        return chosen;
+    }
+
+    private static void pick(List<Banner> live, BannerPlacement placement, int limit, List<HomeBannerResponse> into) {
+        live.stream()
+                .filter(banner -> banner.getPlacement() == placement)
+                .limit(limit)
+                .map(HomeBannerResponse::from)
+                .forEach(into::add);
     }
 
     @Transactional(readOnly = true)
@@ -78,13 +99,23 @@ public class BannerService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Banner not found"));
     }
 
-    private static BannerContent validated(BannerRequest request) {
+    private BannerContent validated(BannerRequest request) {
         if ((request.ctaLabel() == null) != (request.ctaTarget() == null)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "Give both a button label and where it goes, or neither");
         }
         if (request.startsAt() != null && request.endsAt() != null && !request.endsAt().isAfter(request.startsAt())) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "The end time must be after the start time");
         }
-        return request.toContent();
+        if (request.imageId() != null && request.imageUrl() != null) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Use an uploaded image or an image link, not both");
+        }
+        if (request.imageId() != null) {
+            images.requireExists(request.imageId());
+        }
+        BannerContent content = request.toContent();
+        if (content.placement() == BannerPlacement.HERO && content.imageId() == null && content.imageUrl() == null) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "A cover banner needs an image");
+        }
+        return content;
     }
 }
