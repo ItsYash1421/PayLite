@@ -1,45 +1,27 @@
 package com.genzpay.statement.service;
 
-import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FontStyle;
-import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.Map;
-import org.springframework.core.io.ClassPathResource;
+import static com.genzpay.common.pdf.HtmlPdfRenderer.text;
+
+import com.genzpay.common.pdf.HtmlPdfRenderer;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.HtmlUtils;
 
 @Component
 public class StatementPdfRenderer {
 
-    private static final Map<String, Integer> FONTS =
-            Map.of("Inter-Regular.ttf", 400, "Inter-Medium.ttf", 500, "Inter-SemiBold.ttf", 600, "Inter-Bold.ttf", 700);
+    private final String template = HtmlPdfRenderer.template("statement/statement.html");
+    private final HtmlPdfRenderer renderer;
 
-    private final String template = read("statement/statement.html");
-    private final String logo = "data:image/png;base64,"
-            + Base64.getEncoder().encodeToString(bytes("statement/genzpay-mark.png"));
+    public StatementPdfRenderer(HtmlPdfRenderer renderer) {
+        this.renderer = renderer;
+    }
 
     public byte[] render(Statement statement) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        PdfRendererBuilder builder = new PdfRendererBuilder().useFastMode();
-        FONTS.forEach((file, weight) -> builder.useFont(() -> stream("statement/fonts/" + file), "Inter", weight,
-                FontStyle.NORMAL, true));
-        builder.withHtmlContent(html(statement), null).toStream(out);
-        try {
-            builder.run();
-        } catch (IOException ex) {
-            throw new UncheckedIOException(ex);
-        }
-        return out.toByteArray();
+        return renderer.render(html(statement));
     }
 
     String html(Statement statement) {
         return template
-                .replace("{{logo}}", logo)
+                .replace("{{logo}}", renderer.logo())
                 .replace("{{period}}", text(StatementText.period(statement.range())))
                 .replace("{{holderName}}", text(statement.holderName()))
                 .replace("{{holderEmail}}", text(statement.holderEmail()))
@@ -91,29 +73,5 @@ public class StatementPdfRenderer {
     private static String edge(String date, String label, String balance) {
         return "<tr class=\"edge\"><td class=\"date\">" + text(date) + "</td><td>" + label
                 + "</td><td></td><td></td><td></td><td class=\"num balance\">" + balance + "</td></tr>";
-    }
-
-    private static String text(String value) {
-        return value == null ? "" : HtmlUtils.htmlEscape(value, StandardCharsets.UTF_8.name());
-    }
-
-    private static InputStream stream(String path) {
-        try {
-            return new ClassPathResource(path).getInputStream();
-        } catch (IOException ex) {
-            throw new UncheckedIOException(ex);
-        }
-    }
-
-    private static byte[] bytes(String path) {
-        try (InputStream in = stream(path)) {
-            return in.readAllBytes();
-        } catch (IOException ex) {
-            throw new UncheckedIOException(ex);
-        }
-    }
-
-    private static String read(String path) {
-        return new String(bytes(path), StandardCharsets.UTF_8);
     }
 }
