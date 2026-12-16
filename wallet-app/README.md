@@ -10,9 +10,9 @@ The customer app: sign up, set a payment PIN, add money through Razorpay's nativ
 | --- | --- | --- | --- | --- |
 | ![Home without the cover](../docs/screenshots/wallet-home-no-cover.jpg) | ![Image banners under the actions](../docs/screenshots/wallet-home-strips.jpg) | ![Scan and Spends switched off](../docs/screenshots/wallet-flags-off.jpg) | ![Camera permission banner](../docs/screenshots/wallet-camera-off.jpg) | ![PIN sheet](../docs/screenshots/wallet-pin-sheet.jpg) |
 
-| Receipt | History | Pay again | Statement | Statement PDF | Home scrolled |
-| --- | --- | --- | --- | --- | --- |
-| ![Receipt](../docs/screenshots/wallet-payment-success.jpg) | ![History](../docs/screenshots/wallet-history.jpg) | ![Pay again with one shop](../docs/screenshots/wallet-pay-again.jpg) | ![Download statement](../docs/screenshots/wallet-statement-sheet.jpg) | ![Statement PDF](../docs/screenshots/wallet-statement-pdf.jpg) | ![Avatar and coins pinned on scroll](../docs/screenshots/wallet-home-pinned.jpg) |
+| Receipt | History | Pay again | Statement | Statement PDF | Home scrolled | Custom dates |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Receipt](../docs/screenshots/wallet-payment-success.jpg) | ![History](../docs/screenshots/wallet-history.jpg) | ![Pay again with one shop](../docs/screenshots/wallet-pay-again.jpg) | ![Download statement](../docs/screenshots/wallet-statement-sheet.jpg) | ![Statement PDF](../docs/screenshots/wallet-statement-pdf.jpg) | ![Avatar and coins pinned on scroll](../docs/screenshots/wallet-home-pinned.jpg) | ![Custom dates](../docs/screenshots/wallet-date-range.jpg) |
 
 | Launch | Balance hidden | Share receipt | Dark | App icon |
 | --- | --- | --- | --- | --- |

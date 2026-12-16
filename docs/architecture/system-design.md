@@ -109,12 +109,12 @@ flowchart LR
         fagain["pay-again<br/>recent shops"]
         fpay["pay<br/>scan, merchant lookup,<br/>PIN sheet, result"]
         ftop["top-up<br/>Razorpay checkout"]
-        fhist["history<br/>periods, filters, detail,<br/>statement export"]
+        fhist["history<br/>periods, custom dates,<br/>filters, detail,<br/>statement export"]
         fprof["profile"]
     end
     subgraph shared["Shared"]
-        ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>Reveal, QueryView, Toast ..."]
-        lib["lib<br/>api client, file download,<br/>idempotency keeper,<br/>formatters, QR parser,<br/>haptics, count-up"]
+        ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>RangeCalendar, Reveal, QueryView, Toast ..."]
+        lib["lib<br/>api client, file download,<br/>idempotency keeper, calendar,<br/>formatters, QR parser,<br/>haptics, count-up"]
         theme["theme<br/>colour, type and<br/>motion tokens, light and dark"]
     end
 
