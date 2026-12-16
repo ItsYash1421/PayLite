@@ -21,3 +21,16 @@ GATEWAY_PROVIDER=simulated ./mvnw spring-boot:run
 ```
 
 `run.sh` reads `GENZPAY_ADMIN_EMAIL`, `GENZPAY_ADMIN_PASSWORD` and `RAZORPAY_KEY_SECRET` from the repo's `.env`. Change the size with `PAYMENTS`, `CUSTOMERS` and `VUS`, for example `PAYMENTS=1000 ./loadtest/run.sh`. The summary is written to `loadtest/results/summary.json`.
+
+## Results
+
+Run on 16 December 2026 on an Apple M-series laptop (4 performance and 6 efficiency cores) that was also running Postgres, Redis, k6, an Android emulator and an iOS simulator.
+
+| Measure | Result |
+| --- | --- |
+| Payments | 10,000 of 10,000 succeeded, 0 failed |
+| Money check | Customers spent 15,424,363 paise, the merchant received 15,424,363 paise |
+| Throughput | 92 payments a second with 50 virtual users |
+| Latency of a payment | median 420 ms, p95 950 ms, p99 1.24 s |
+
+The ledger stayed exact under load, but the latency thresholds were missed. Every payment checks the customer's PIN with BCrypt, which costs about 70 ms of CPU. At 92 payments a second that alone keeps about six cores busy, so the CPU, not the database or the row locks, sets the ceiling here. A 200-payment run with 10 virtual users had a p95 of 295 ms.

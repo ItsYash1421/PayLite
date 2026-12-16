@@ -15,3 +15,4 @@
 ## Proof targets
 - k6: 10,000 concurrent payments, 0 double charges, ledger sums to zero.
 - Reconciliation: 20 planted mismatches in a settlement file, all 20 caught.
+- Load test: 10,000 wallet payments with 50 virtual users, all succeeded and the ledger balanced to the paisa; 92 payments a second, p95 950 ms, bounded by BCrypt PIN checks on a shared laptop ([details](../loadtest/README.md#results)).
