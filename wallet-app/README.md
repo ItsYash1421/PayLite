@@ -1,14 +1,18 @@
 # GenzPay wallet app
 
-The customer app: sign up, set a payment PIN, add money through Razorpay's native checkout (test mode), pay a shop by QR, deep link or handle, pay again in one tap, win reward cards and turn coins into wallet money, see spends by period as charts, and see every payment with its timeline. Home banners and feature flags come from the backend, so the admin console changes the app without a release. Bare React Native CLI (no Expo), TypeScript strict, iOS and Android.
+The customer app: sign up, set a payment PIN, add money through Razorpay's native checkout (test mode), pay a shop by QR, deep link or handle, pay again in one tap, win reward cards and turn coins into wallet money, see spends by period as charts, and see every payment with its timeline. A full-width illustrated cover and a row of image banners on Home, plus every feature flag, come from the backend, so the admin console changes the app without a release. Bare React Native CLI (no Expo), TypeScript strict, iOS and Android.
 
 | Home | Spends | Reward won | Rewards | Pay |
 | --- | --- | --- | --- | --- |
 | ![Home](../docs/screenshots/wallet-home.jpg) | ![Spends](../docs/screenshots/wallet-spends.jpg) | ![Reward won](../docs/screenshots/wallet-reward-won.jpg) | ![Rewards](../docs/screenshots/wallet-rewards.jpg) | ![Pay](../docs/screenshots/wallet-pay.jpg) |
 
-| Flags off | Camera off | PIN | Receipt | History |
+| Cover off | Image banners | Flags off | Camera off | PIN |
 | --- | --- | --- | --- | --- |
-| ![Scan and Spends switched off](../docs/screenshots/wallet-flags-off.jpg) | ![Camera permission banner](../docs/screenshots/wallet-camera-off.jpg) | ![PIN sheet](../docs/screenshots/wallet-pin-sheet.jpg) | ![Receipt](../docs/screenshots/wallet-payment-success.jpg) | ![History](../docs/screenshots/wallet-history.jpg) |
+| ![Home without the cover](../docs/screenshots/wallet-home-no-cover.jpg) | ![Image banners under the actions](../docs/screenshots/wallet-home-strips.jpg) | ![Scan and Spends switched off](../docs/screenshots/wallet-flags-off.jpg) | ![Camera permission banner](../docs/screenshots/wallet-camera-off.jpg) | ![PIN sheet](../docs/screenshots/wallet-pin-sheet.jpg) |
+
+| Receipt | History |
+| --- | --- |
+| ![Receipt](../docs/screenshots/wallet-payment-success.jpg) | ![History](../docs/screenshots/wallet-history.jpg) |
 
 | Launch | Balance hidden | Share receipt | Dark | App icon |
 | --- | --- | --- | --- | --- |
@@ -27,20 +31,22 @@ More in [docs/screenshots](../docs/screenshots), including dark mode, the Razorp
 | `PAY_AGAIN` | Home shows recent activity instead of Pay again |
 | `REWARDS` | No coins chip, Rewards action or reward cards; new payments win no card |
 | `SPENDS` | No Spends tab |
-| `HOME_BANNERS` | No banner carousel |
+| `HOME_BANNERS` | No banner strip under the quick actions |
+| `HOME_HERO` | No cover; Home starts with a plain header |
 
-Banners carry a title, body, one of the app's drawn artworks (or an https image), a tone, an optional button target, an audience (everyone, no payments yet, has payments, has coins), dates and a priority. A button whose feature is off is hidden.
+Banners are covers (`HERO`) or strips (`STRIP`). Each carries a title, body, an uploaded creative (or an https image, or one of the app's drawn artworks for strips), a tone, an optional target, an audience (everyone, no payments yet, has payments, has coins), dates and a priority. Covers sit full width behind the status bar with the greeting and coins chip on top, and the balance card overlaps their lower edge. Strips are wide image cards with a peek of the next one. Images come from `GET /api/v1/banner-images/{id}` and are cached for a year. A banner whose target feature is off doesn't open anything.
 
 ## Look and motion
 
-Minimal and light-first, with one navy card for the balance and cyan used only for the main action. The logo and its files are in [docs/brand](../docs/brand).
+Minimal and light-first, with one navy card for the balance and cyan used only for the main action. The banner creatives are the one place for rich illustration. The logo and its files are in [docs/brand](../docs/brand).
 
 | Where | What moves |
 | --- | --- |
 | Home | Sections rise in one after another; the balance counts up to its value and counts again when it changes; the eye hides it |
 | Buttons and tiles | Spring down on press and back on release |
 | Tab bar | A pill springs across to the selected tab and its icon pops; Scan sits raised in the middle |
-| Home banners | Swipe or auto-advance every 5 seconds; the dots stretch to show where you are |
+| Home cover | Swipes page by page and auto-advances every 5.5 seconds; each cover zooms in slowly while it shows; images fade in |
+| Home banners | Wide image cards swipe with a peek of the next and auto-advance every 5 seconds; the dots stretch to show where you are |
 | Reward cards | A locked card flips over to show its coins, with a success buzz; the coin total counts up |
 | Spends | Bars grow in one after another; tap a bar for that day or month |
 | PIN | Each dot pops as it fills; keys tap lightly; a wrong PIN shakes with an error buzz |
