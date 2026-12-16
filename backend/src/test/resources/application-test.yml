@@ -9,6 +9,8 @@ genzpay:
     retry-delays: PT1M, PT5M
     request-timeout: 2s
     allow-private-urls: true
+  reconciliation:
+    cron: "-"
   admin:
     email: admin@genzpay.test
     password: admin-password-1

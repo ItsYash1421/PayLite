@@ -81,6 +81,8 @@ genzpay:
     retry-delays: PT1M, PT5M, PT30M, PT2H, PT12H
     max-endpoints: 5
     allow-private-urls: ${WEBHOOKS_ALLOW_PRIVATE_URLS:false}
+  reconciliation:
+    cron: ${RECONCILIATION_CRON:0 30 0 * * *}
   pin:
     max-attempts: 5
     lock-duration: PT15M
