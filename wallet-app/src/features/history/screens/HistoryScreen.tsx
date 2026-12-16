@@ -6,12 +6,14 @@ import { AppText, Card, ChipButton, EmptyState, PageTitle, Segmented, SkeletonRo
 import { errorMessage } from '../../../lib/api-client';
 import { formatTime } from '../../../lib/format';
 import { radius, space, useTheme } from '../../../theme';
+import { describeRange } from '../../../lib/calendar';
+import { DateRangeSheet } from '../components/DateRangeSheet';
 import { ExportSheet } from '../components/ExportSheet';
 import { PaymentRow } from '../components/PaymentRow';
 import { PeriodChips } from '../components/PeriodChips';
 import { groupByDay, HistoryFilter } from '../group';
 import { usePaymentHistory } from '../hooks';
-import { HISTORY_PERIODS, HistoryPeriod, rangeOf, statementPeriodFor } from '../periods';
+import { ALL_TIME, keyOf, PeriodChoice, periodOptions, rangeOf, statementChoiceFor } from '../periods';
 
 const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -22,12 +24,14 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
 export function HistoryScreen() {
   const navigation = useNavigation();
   const { colors } = useTheme();
-  const [period, setPeriod] = useState<HistoryPeriod>('all');
-  const range = useMemo(() => rangeOf(period), [period]);
+  const [choice, setChoice] = useState<PeriodChoice>(ALL_TIME);
+  const range = useMemo(() => rangeOf(choice), [choice]);
   const history = usePaymentHistory(range);
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [exporting, setExporting] = useState(false);
-  const narrowed = filter !== 'all' || period !== 'all';
+  const [pickingDates, setPickingDates] = useState(false);
+  const narrowed = filter !== 'all' || range !== undefined;
+  const total = history.data?.pages[0]?.totalItems;
   const [refreshing, setRefreshing] = useState(false);
   const payments = useMemo(() => history.data?.pages.flatMap(page => page.items) ?? [], [history.data]);
   const sections = useMemo(() => groupByDay(payments, filter), [payments, filter]);
@@ -42,7 +46,7 @@ export function HistoryScreen() {
   };
 
   const body = () => {
-    if (history.isPending) {
+    if (history.isPending && !history.data) {
       return (
         <View style={styles.padded}>
           <Card padded={false}>
@@ -65,6 +69,8 @@ export function HistoryScreen() {
     }
     return (
       <SectionList
+        key={range ? `${range.from}-${range.to}` : 'all'}
+        style={history.isPlaceholderData && styles.stale}
         sections={sections}
         keyExtractor={payment => payment.id}
         stickySectionHeadersEnabled={false}
@@ -96,10 +102,10 @@ export function HistoryScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="history"
-            title={narrowed ? 'Nothing in this view' : 'No payments yet'}
+            title={range && filter === 'all' ? 'Nothing on these dates' : narrowed ? 'Nothing in this view' : 'No payments yet'}
             message={
               narrowed
-                ? 'Try another period or filter, or pull down to refresh.'
+                ? 'Try other dates or another filter, or pull down to refresh.'
                 : 'Payments and money you add show up here.'
             }
           />
@@ -129,11 +135,35 @@ export function HistoryScreen() {
         <Segmented options={FILTERS} value={filter} onChange={setFilter} />
       </View>
       <View style={styles.periods}>
-        <PeriodChips options={HISTORY_PERIODS} value={period} onChange={setPeriod} inset={space.lg} />
+        <PeriodChips
+          options={periodOptions(choice, true)}
+          value={keyOf(choice)}
+          onChange={key => (key === 'custom' ? setPickingDates(true) : setChoice({ kind: 'preset', period: key }))}
+          inset={space.lg}
+        />
+        {range ? (
+          <AppText testID="history-range" variant="micro" tone="fgMuted" style={styles.range}>
+            {describeRange(range)}
+            {filter === 'all' && total !== undefined && total > 0 && !history.isPlaceholderData
+              ? ` · ${total} ${total === 1 ? 'entry' : 'entries'}`
+              : ''}
+          </AppText>
+        ) : null}
       </View>
       {body()}
       {exporting ? (
-        <ExportSheet initialPeriod={statementPeriodFor(period)} onClose={() => setExporting(false)} />
+        <ExportSheet initialChoice={statementChoiceFor(choice)} onClose={() => setExporting(false)} />
+      ) : null}
+      {pickingDates ? (
+        <DateRangeSheet
+          initial={choice.kind === 'custom' ? choice.range : undefined}
+          onClose={picked => {
+            setPickingDates(false);
+            if (picked) {
+              setChoice({ kind: 'custom', range: picked });
+            }
+          }}
+        />
       ) : null}
     </SafeAreaView>
   );
@@ -143,7 +173,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', paddingRight: space.lg },
   filters: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  periods: { paddingBottom: space.xs },
+  periods: { paddingBottom: space.xs, gap: space.sm },
+  range: { paddingHorizontal: space.lg },
+  stale: { opacity: 0.5 },
   padded: { paddingHorizontal: space.lg },
   list: { paddingHorizontal: space.lg, paddingBottom: space.xxl, flexGrow: 1 },
   day: { paddingTop: space.md, paddingBottom: space.sm },
