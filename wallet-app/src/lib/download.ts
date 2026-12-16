@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { authHeaders, failedResponse } from './api-client';
 import { API_BASE_URL } from './config';
@@ -22,7 +21,5 @@ export async function downloadFile(path: string, fileName: string, mime: string)
 }
 
 export function openFile(file: DownloadedFile): Promise<void> {
-  return Platform.OS === 'ios'
-    ? ReactNativeBlobUtil.ios.previewDocument(file.path)
-    : ReactNativeBlobUtil.android.actionViewIntent(file.path, file.mime);
+  return ReactNativeBlobUtil.open.file(file.path, { mime: file.mime });
 }
