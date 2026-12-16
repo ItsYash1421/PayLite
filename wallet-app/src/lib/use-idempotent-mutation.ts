@@ -1,24 +1,27 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef } from 'react';
-import { newIdempotencyKey } from './ids';
+import { useState } from 'react';
+import { createIdempotencyKeeper } from './idempotency-keeper';
 
 type Options<TResult> = {
   onSuccess?: (result: TResult) => unknown;
 };
 
+export function useIdempotencyKeeper() {
+  const [keeper] = useState(createIdempotencyKeeper);
+  return keeper;
+}
+
 export function useIdempotentMutation<TInput, TResult>(
   send: (input: TInput, idempotencyKey: string) => Promise<TResult>,
   { onSuccess }: Options<TResult> = {},
 ) {
-  const idempotencyKey = useRef<string | null>(null);
+  const keeper = useIdempotencyKeeper();
   return useMutation({
-    mutationFn: (input: TInput) => {
-      idempotencyKey.current ??= newIdempotencyKey();
-      return send(input, idempotencyKey.current);
-    },
+    mutationFn: (input: TInput) => send(input, keeper.keyFor(input)),
     onSuccess: result => {
-      idempotencyKey.current = null;
+      keeper.release();
       return onSuccess?.(result);
     },
+    onError: keeper.releaseAfter,
   });
 }
