@@ -1,6 +1,6 @@
 # GenzPay backend
 
-Spring Boot payments service: auth, accounts, a double-entry ledger, payments, refunds, gateway webhooks, merchant onboarding with KYC review, team invites and bank payouts.
+Spring Boot payments service: auth, accounts, a double-entry ledger, payments, refunds, gateway webhooks, merchant onboarding with KYC review, team invites, bank payouts, signed merchant webhooks and nightly reconciliation.
 
 ## Requirements
 
@@ -38,6 +38,8 @@ The service reads `../.env` (or `./.env`) and real environment variables, which 
 | `RAZORPAY_WEBHOOK_SECRET` | Secret that signs incoming webhooks (used in both modes) |
 | `GENZPAY_ADMIN_EMAIL`, `GENZPAY_ADMIN_PASSWORD`, `GENZPAY_ADMIN_NAME` | The platform admin, created on start if both are set and the email is free |
 | `PAYOUT_SETTLE_AFTER` | How long a payout stays `PROCESSING` before the simulated bank pays it, default `PT30S` |
+| `WEBHOOKS_ALLOW_PRIVATE_URLS` | `true` lets merchant webhook endpoints use `http` and local hosts, for trying them on one machine; default `false` |
+| `RECONCILIATION_CRON` | When the nightly reconciliation runs, India time, default `0 30 0 * * *`; `-` turns it off |
 
 ## Try it
 
@@ -134,6 +136,14 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
 | POST | `/api/v1/admin/merchants/{id}/reject`, `/suspend` | `PLATFORM_ADMIN` | Needs `{"reason": "…"}`; the merchant sees the reason |
 | POST | `/api/v1/admin/merchants/{id}/reinstate` | `PLATFORM_ADMIN` | Reactivates a suspended merchant |
 | GET | `/api/v1/admin/payouts` | `PLATFORM_ADMIN` | Every payout, optional `status` filter |
+| GET, POST | `/api/v1/merchant/webhooks/endpoints` | read: merchant roles, add: `MERCHANT_ADMIN` | Up to five endpoints; adding returns the `whsec_…` secret once |
+| PUT | `/api/v1/merchant/webhooks/endpoints/{id}` | `MERCHANT_ADMIN` | Changes URL, event types or `enabled` |
+| POST | `/api/v1/merchant/webhooks/endpoints/{id}/secret`, `/test` | `MERCHANT_ADMIN` | Rolls the secret (returned once), or queues a `webhook.test` event |
+| GET | `/api/v1/merchant/webhooks/deliveries`, `/deliveries/{id}` | merchant roles | Delivery log with optional `status` and `endpointId`; detail has the payload and every attempt |
+| POST | `/api/v1/merchant/webhooks/deliveries/{id}/retry` | `MERCHANT_ADMIN` | Sends a delivery again now |
+| GET | `/api/v1/admin/reconciliation/summary`, `/runs`, `/runs/{id}` | `PLATFORM_ADMIN` | Open mismatches and the last run; runs newest first; one run with its mismatches |
+| POST | `/api/v1/admin/reconciliation/runs` | `PLATFORM_ADMIN` | Runs `{"day": "2026-12-15"}` (yesterday when left out); `409` while that day is running |
+| POST | `/api/v1/admin/reconciliation/mismatches/{id}/resolve` | `PLATFORM_ADMIN` | Needs `{"note": "…"}` |
 | POST | `/api/v1/webhooks/razorpay` | gateway | HMAC-checked with `X-Razorpay-Signature`; no `Idempotency-Key` (deduped by `X-Razorpay-Event-Id`) |
 
 Every error has one shape:
@@ -169,6 +179,9 @@ Every error has one shape:
 | `TeamInviteIT` | Invite, preview, accept once; revoked and reused tokens fail; viewers can read but can't invite or submit KYC; invites stay inside their merchant |
 | `PaymentPinTest`, `PaymentPinIT` | Payments need a PIN; only a bcrypt hash is stored; weak PINs refused; wrong PINs count down, lock, and unlock after the time; changing needs the current PIN; 12 parallel wrong guesses count exactly 5 |
 | `PayoutIT` | Payout moves money to clearing then to the bank with a UTR; insufficient funds; inactive merchant; idempotent replay; 8 parallel withdrawals never overdraw |
+| `WebhookUrlsTest` | Only public `https` endpoint URLs pass: private, loopback, link-local and metadata hosts, credentials and fragments are refused |
+| `MerchantWebhooksIT` | Signed body a receiver can verify; only subscribed, enabled endpoints get events; payout events; retry backoff to `DEAD` and manual resend; unreachable endpoint; a rolled-back payment sends nothing; two dispatchers send each delivery once; endpoint limits; merchants can't see each other's endpoints |
+| `ReconciliationIT` | One run finds each kind of mismatch planted on a day; a clean day finds none; resolving keeps the note and who resolved it; runs default to yesterday and only admins start them; the nightly job checks yesterday; one run per day at a time |
 
 ## Design notes
 
