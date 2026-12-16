@@ -57,7 +57,7 @@ export function connectAuth(bridge: AuthBridge) {
 
 type RequestOptions = {
   idempotencyKey?: string;
-  token?: string;
+  token?: string | null;
 };
 
 export function authHeaders(token: string | null = auth.token()): Record<string, string> {
@@ -85,7 +85,7 @@ async function request<T>(method: string, path: string, body: unknown, options: 
   if (options.idempotencyKey) {
     headers['Idempotency-Key'] = options.idempotencyKey;
   }
-  const token = options.token ?? auth.token();
+  const token = options.token === undefined ? auth.token() : options.token;
   const response = await fetch(API_BASE_URL + path, {
     method,
     headers: { ...headers, ...authHeaders(token) },
