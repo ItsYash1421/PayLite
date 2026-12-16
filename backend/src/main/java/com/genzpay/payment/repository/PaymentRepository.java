@@ -3,6 +3,7 @@ package com.genzpay.payment.repository;
 import com.genzpay.payment.domain.Payment;
 import com.genzpay.payment.domain.PaymentStatus;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -27,4 +28,7 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     Page<Payment> findByMerchantIdAndStatus(UUID merchantId, PaymentStatus status, Pageable pageable);
 
     Page<Payment> findByCustomerUserId(UUID customerUserId, Pageable pageable);
+
+    Page<Payment> findByCustomerUserIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(UUID customerUserId,
+            Instant start, Instant end, Pageable pageable);
 }

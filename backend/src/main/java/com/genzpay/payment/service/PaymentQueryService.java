@@ -3,6 +3,7 @@ package com.genzpay.payment.service;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import com.genzpay.common.pagination.PageResponse;
+import com.genzpay.common.time.DayRange;
 import com.genzpay.merchant.domain.Merchant;
 import com.genzpay.merchant.repository.MerchantRepository;
 import com.genzpay.payment.api.PaymentDetailResponse;
@@ -13,6 +14,7 @@ import com.genzpay.payment.domain.Payment;
 import com.genzpay.payment.domain.PaymentStatus;
 import com.genzpay.payment.repository.PaymentRepository;
 import com.genzpay.payment.repository.RefundRepository;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,15 +34,21 @@ public class PaymentQueryService {
     private final RefundRepository refundRepository;
     private final MerchantRepository merchantRepository;
 
+    private final ZoneId zone;
+
     public PaymentQueryService(PaymentRepository paymentRepository, RefundRepository refundRepository,
-            MerchantRepository merchantRepository) {
+            MerchantRepository merchantRepository, MerchantDashboardProperties dashboard) {
         this.paymentRepository = paymentRepository;
         this.refundRepository = refundRepository;
         this.merchantRepository = merchantRepository;
+        this.zone = dashboard.timezone();
     }
 
-    public PageResponse<PaymentResponse> customerPayments(UUID customerUserId, Pageable pageable) {
-        var page = paymentRepository.findByCustomerUserId(customerUserId, pageable);
+    public PageResponse<PaymentResponse> customerPayments(UUID customerUserId, DayRange range, Pageable pageable) {
+        var page = range == null
+                ? paymentRepository.findByCustomerUserId(customerUserId, pageable)
+                : paymentRepository.findByCustomerUserIdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                        customerUserId, range.start(zone), range.end(zone), pageable);
         Map<UUID, String> names = merchantNames(page.map(Payment::getMerchantId).toList());
         return PageResponse.of(page, payment -> PaymentResponse.from(payment, names.get(payment.getMerchantId())));
     }

@@ -3,9 +3,11 @@ package com.genzpay.payment.api;
 import com.genzpay.common.pagination.PageRequests;
 import com.genzpay.common.pagination.PageResponse;
 import com.genzpay.common.security.AuthenticatedUser;
+import com.genzpay.common.time.DayRange;
 import com.genzpay.payment.service.PaymentQueryService;
 import com.genzpay.payment.service.WalletPaymentService;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,8 +44,11 @@ public class PaymentController {
     @GetMapping
     public PageResponse<PaymentResponse> list(@AuthenticationPrincipal AuthenticatedUser user,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "" + PageRequests.DEFAULT_SIZE) int size) {
-        return queryService.customerPayments(user.userId(), PageRequests.newestFirst(page, size));
+            @RequestParam(defaultValue = "" + PageRequests.DEFAULT_SIZE) int size,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        DayRange range = from == null && to == null ? null : DayRange.of(from, to);
+        return queryService.customerPayments(user.userId(), range, PageRequests.newestFirst(page, size));
     }
 
     @GetMapping("/{paymentId}")
