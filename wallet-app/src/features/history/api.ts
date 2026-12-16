@@ -27,3 +27,11 @@ export function downloadStatement(range: DayRange, format: StatementFormat): Pro
 export function getPayment(paymentId: string): Promise<PaymentDetail> {
   return api.get(`/api/v1/payments/${encodeURIComponent(paymentId)}`);
 }
+
+export function downloadReceipt(paymentId: string): Promise<DownloadedFile> {
+  return downloadFile(
+    `/api/v1/payments/${encodeURIComponent(paymentId)}/receipt`,
+    `genzpay-receipt-${paymentId.slice(0, 8)}.pdf`,
+    'application/pdf',
+  );
+}

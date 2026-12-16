@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
-import { downloadStatement, getPayment, HISTORY_PAGE_SIZE, listPayments, RECENT_COUNT, StatementFormat } from './api';
+import { downloadReceipt, downloadStatement, getPayment, HISTORY_PAGE_SIZE, listPayments, RECENT_COUNT, StatementFormat } from './api';
 import { DayRange } from '../../lib/calendar';
+import { saveFile, shareFile } from '../../lib/download';
 
 export const paymentKeys = {
   all: ['payments'] as const,
@@ -30,5 +31,20 @@ export function usePayment(paymentId: string) {
 export function useStatementDownload() {
   return useMutation({
     mutationFn: ({ range, format }: { range: DayRange; format: StatementFormat }) => downloadStatement(range, format),
+  });
+}
+
+export type ReceiptAction = 'share' | 'save';
+
+export function useReceipt(paymentId: string) {
+  return useMutation({
+    mutationFn: async (action: ReceiptAction): Promise<string | undefined> => {
+      const file = await downloadReceipt(paymentId);
+      if (action === 'share') {
+        await shareFile(file, 'GenzPay payment receipt');
+        return undefined;
+      }
+      return saveFile(file, 'Receipts');
+    },
   });
 }

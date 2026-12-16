@@ -1,21 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { MainScreenProps } from '../../../app/navigation/types';
 import {
   AppText,
   Avatar,
   Badge,
+  Button,
   Card,
   DetailRow,
   Header,
   QueryView,
   Screen,
   Skeleton,
+  useToast,
 } from '../../../components/ui';
+import { errorMessage } from '../../../lib/api-client';
 import { formatDateTime, formatPaise, shortId } from '../../../lib/format';
 import { space } from '../../../theme';
 import { Timeline } from '../components/Timeline';
-import { usePayment } from '../hooks';
+import { ReceiptAction, usePayment, useReceipt } from '../hooks';
 import { counterparty, isTopUp, signedAmount, statusBadge } from '../present';
 import { PaymentDetail } from '../types';
 
@@ -40,11 +43,49 @@ function rows(detail: PaymentDetail): { label: string; value: string }[] {
   return list;
 }
 
+function ReceiptActions({ paymentId }: { paymentId: string }) {
+  const receipt = useReceipt(paymentId);
+  const toast = useToast();
+  const [running, setRunning] = useState<ReceiptAction | null>(null);
+  const run = (action: ReceiptAction) => {
+    setRunning(action);
+    receipt.mutate(action, {
+      onSuccess: place => (place ? toast(`Receipt saved to ${place}`, 'success') : undefined),
+      onError: error => toast(errorMessage(error), 'danger'),
+      onSettled: () => setRunning(null),
+    });
+  };
+  return (
+    <View style={styles.actions}>
+      <Button
+        testID="share-receipt"
+        label="Share"
+        icon="share"
+        variant="secondary"
+        compact
+        loading={running === 'share'}
+        disabled={running !== null}
+        onPress={() => run('share')}
+      />
+      <Button
+        testID="save-receipt"
+        label="Save PDF"
+        icon="download"
+        compact
+        loading={running === 'save'}
+        disabled={running !== null}
+        onPress={() => run('save')}
+      />
+    </View>
+  );
+}
+
 export function PaymentDetailScreen({ navigation, route }: MainScreenProps<'PaymentDetail'>) {
   const query = usePayment(route.params.paymentId);
   return (
     <Screen
       scroll
+      footer={query.data ? <ReceiptActions paymentId={route.params.paymentId} /> : null}
       header={
         <Header title={query.data && isTopUp(query.data.payment) ? 'Added money' : 'Payment'} onBack={navigation.goBack} />
       }>
@@ -91,4 +132,5 @@ const styles = StyleSheet.create({
   stack: { gap: space.lg },
   summary: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl },
   details: { paddingVertical: space.xs },
+  actions: { flexDirection: 'row', gap: space.md },
 });
