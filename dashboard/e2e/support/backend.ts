@@ -105,8 +105,11 @@ export async function createMerchant(request: APIRequestContext): Promise<Accoun
   return merchant;
 }
 
+export const CUSTOMER_PIN = "2580";
+
 export async function createFundedCustomer(request: APIRequestContext, amountPaise: number): Promise<Account> {
   const customer = await signup(request, "CUSTOMER");
+  await call(request, "POST", "/wallet/pin", { token: customer.token, body: { pin: CUSTOMER_PIN } });
   const started = await call<Checkout>(request, "POST", "/wallet/top-ups", {
     token: customer.token,
     body: { amountPaise },
@@ -138,7 +141,7 @@ export async function pay(
 ): Promise<string> {
   const payment = await call<CreatedPayment>(request, "POST", "/payments", {
     token: customer.token,
-    body: { merchantId, amountPaise, description },
+    body: { merchantId, amountPaise, description, pin: CUSTOMER_PIN },
   });
   return payment.id;
 }

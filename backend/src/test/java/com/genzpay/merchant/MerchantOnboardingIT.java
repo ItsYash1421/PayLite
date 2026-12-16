@@ -181,7 +181,8 @@ class MerchantOnboardingIT {
     private ResultActions payFromNewCustomer(UUID merchantId, long amountPaise) throws Exception {
         String customer = users.customer().accessToken();
         gateway.fundWallet(customer, amountPaise);
-        return api.post("/api/v1/payments", customer, Map.of("merchantId", merchantId, "amountPaise", amountPaise));
+        return api.post("/api/v1/payments", customer, Map.of("merchantId", merchantId, "amountPaise", amountPaise,
+                "pin", TestUsers.PIN));
     }
 
     private static Map<String, Object> kycBody(Map<String, String> overrides) {

@@ -2,10 +2,12 @@ package com.genzpay.support;
 
 import com.genzpay.auth.api.AuthResponse;
 import com.genzpay.auth.api.LoginRequest;
+import com.genzpay.auth.api.SetPinRequest;
 import com.genzpay.auth.api.SignupRequest;
 import com.genzpay.auth.api.SignupType;
 import com.genzpay.auth.api.UserResponse;
 import com.genzpay.auth.service.AuthService;
+import com.genzpay.auth.service.PaymentPinService;
 import com.genzpay.common.security.AuthenticatedUser;
 import com.genzpay.merchant.api.SubmitKycRequest;
 import com.genzpay.merchant.domain.BusinessCategory;
@@ -22,16 +24,19 @@ public class TestUsers {
     public static final String ADMIN_EMAIL = "admin@genzpay.test";
     public static final String ADMIN_PASSWORD = "admin-password-1";
     public static final String MERCHANT_OWNER = "Test Admin";
+    public static final String PIN = "2580";
 
     private final AuthService authService;
     private final MerchantProfileService profileService;
     private final AdminMerchantService adminMerchantService;
+    private final PaymentPinService pinService;
 
     public TestUsers(AuthService authService, MerchantProfileService profileService,
-            AdminMerchantService adminMerchantService) {
+            AdminMerchantService adminMerchantService, PaymentPinService pinService) {
         this.authService = authService;
         this.profileService = profileService;
         this.adminMerchantService = adminMerchantService;
+        this.pinService = pinService;
     }
 
     public static String uniqueEmail() {
@@ -49,6 +54,12 @@ public class TestUsers {
     }
 
     public AuthResponse customer() {
+        AuthResponse customer = customerWithoutPin();
+        pinService.set(customer.user().id(), new SetPinRequest(PIN, null));
+        return customer;
+    }
+
+    public AuthResponse customerWithoutPin() {
         return authService.signup(new SignupRequest(uniqueEmail(), PASSWORD, "Test Customer", SignupType.CUSTOMER,
                 null));
     }

@@ -181,7 +181,7 @@ class PayoutIT {
         String customer = users.customer().accessToken();
         gateway.fundWallet(customer, SALE);
         api.post("/api/v1/payments", customer, Map.of("merchantId", merchant.user().merchantId(),
-                        "amountPaise", SALE))
+                        "amountPaise", SALE, "pin", TestUsers.PIN))
                 .andExpect(status().isCreated());
         return merchant;
     }

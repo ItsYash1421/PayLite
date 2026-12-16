@@ -110,7 +110,8 @@ class WalletPaymentIT {
     private ResultActions pay(String token, UUID merchant, long amountPaise)
             throws Exception {
         return api.post("/api/v1/payments", token,
-                Map.of("merchantId", merchant, "amountPaise", amountPaise, "description", "Masala chai"));
+                Map.of("merchantId", merchant, "amountPaise", amountPaise, "description", "Masala chai",
+                        "pin", TestUsers.PIN));
     }
 
     private Long journalSum(String reference) {

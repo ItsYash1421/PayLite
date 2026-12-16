@@ -105,7 +105,8 @@ class MerchantOverviewIT {
 
     private String pay(long amountPaise) throws Exception {
         return api.json(api.post("/api/v1/payments", customer,
-                Map.of("merchantId", merchantId, "amountPaise", amountPaise, "description", "Cold coffee")))
+                Map.of("merchantId", merchantId, "amountPaise", amountPaise, "description", "Cold coffee",
+                        "pin", TestUsers.PIN)))
                 .get("id").asText();
     }
 

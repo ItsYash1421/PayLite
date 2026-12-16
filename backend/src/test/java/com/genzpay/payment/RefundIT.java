@@ -58,7 +58,7 @@ class RefundIT {
         merchant = merchantAuth.accessToken();
         gateway.fundWallet(customer, 10_000);
         paymentId = api.json(api.post("/api/v1/payments", customer,
-                        Map.of("merchantId", merchantAuth.user().merchantId(), "amountPaise", 10_000)))
+                        Map.of("merchantId", merchantAuth.user().merchantId(), "amountPaise", 10_000, "pin", TestUsers.PIN)))
                 .get("id").asText();
     }
 
@@ -93,7 +93,7 @@ class RefundIT {
     @Test
     void failedPaymentCannotBeRefunded() throws Exception {
         String failedId = api.json(api.post("/api/v1/payments", customer,
-                        Map.of("merchantId", merchantAuth.user().merchantId(), "amountPaise", 1)))
+                        Map.of("merchantId", merchantAuth.user().merchantId(), "amountPaise", 1, "pin", TestUsers.PIN)))
                 .get("id").asText();
 
         api.post("/api/v1/merchant/payments/" + failedId + "/refunds", merchant, Map.of("amountPaise", 1))

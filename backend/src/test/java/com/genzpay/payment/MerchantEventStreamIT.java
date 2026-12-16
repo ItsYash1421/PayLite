@@ -74,7 +74,8 @@ class MerchantEventStreamIT {
         await().atMost(Duration.ofSeconds(10)).until(() -> own.has("event:ready") && other.has("event:ready"));
 
         String paymentId = api.json(api.post("/api/v1/payments", customer,
-                Map.of("merchantId", merchantId, "amountPaise", 12_300, "description", "Vada pav"))).get("id").asText();
+                Map.of("merchantId", merchantId, "amountPaise", 12_300, "description", "Vada pav",
+                        "pin", TestUsers.PIN))).get("id").asText();
 
         await().atMost(Duration.ofSeconds(10)).until(() -> own.lines.stream()
                 .anyMatch(line -> line.startsWith("data:") && line.contains(paymentId)

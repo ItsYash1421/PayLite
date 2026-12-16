@@ -38,6 +38,7 @@ const APPLICANTS = [
       accountHolder: "Kunal Joshi", accountNumber: "38110022776", ifsc: "SBIN0001122" },
   },
 ];
+const CUSTOMER_PIN = "2580";
 const CUSTOMER_NAMES = ["Isha Rao", "Kabir Shah", "Meera Iyer", "Rohan Das", "Zoya Khan", "Dev Patel"];
 const MENU = [
   ["Cold coffee", 18_000],
@@ -95,11 +96,18 @@ async function topUp(token, amountPaise, keySecret) {
   if (confirmed.json.status !== "SUCCEEDED") throw new Error(`Top-up failed: ${JSON.stringify(confirmed.json)}`);
 }
 
+async function ensurePin(token) {
+  const pin = await call("GET", "/api/v1/wallet/pin", { token });
+  if (pin.json.set) return;
+  const created = await call("POST", "/api/v1/wallet/pin", { token, body: { pin: CUSTOMER_PIN } });
+  if (created.status !== 200) throw new Error(`Could not set a PIN: ${JSON.stringify(created.json)}`);
+}
+
 async function pay(token, merchantId, [description, amountPaise], jitter = true) {
   const amount = jitter ? amountPaise + Math.round((Math.random() - 0.5) * amountPaise * 0.2) : amountPaise;
   const { status, json } = await call("POST", "/api/v1/payments", {
     token,
-    body: { merchantId, amountPaise: amount, description },
+    body: { merchantId, amountPaise: amount, description, pin: CUSTOMER_PIN },
   });
   if (status !== 201) throw new Error(`Payment was rejected: ${JSON.stringify(json)}`);
   return json;
@@ -186,6 +194,7 @@ async function main() {
       "CUSTOMER",
     );
     await topUp(auth.accessToken, 500_000, keySecret);
+    await ensurePin(auth.accessToken);
     customers.push(auth.accessToken);
   }
 

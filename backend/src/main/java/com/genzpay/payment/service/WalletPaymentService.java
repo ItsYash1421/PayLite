@@ -3,6 +3,7 @@ package com.genzpay.payment.service;
 import com.genzpay.account.domain.Account;
 import com.genzpay.account.domain.AccountType;
 import com.genzpay.account.service.AccountService;
+import com.genzpay.auth.service.PaymentPinService;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import com.genzpay.common.money.Money;
@@ -27,21 +28,24 @@ public class WalletPaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentPolicy policy;
     private final TransactionTemplate transactions;
+    private final PaymentPinService pinService;
 
     public WalletPaymentService(AccountService accountService, MerchantService merchantService,
-            LedgerService ledgerService,
-            PaymentRepository paymentRepository, PaymentPolicy policy, TransactionTemplate transactions) {
+            LedgerService ledgerService, PaymentRepository paymentRepository, PaymentPolicy policy,
+            TransactionTemplate transactions, PaymentPinService pinService) {
         this.accountService = accountService;
         this.merchantService = merchantService;
         this.ledgerService = ledgerService;
         this.paymentRepository = paymentRepository;
         this.policy = policy;
         this.transactions = transactions;
+        this.pinService = pinService;
     }
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
         Money amount = policy.requireAllowedAmount(request.amountPaise());
         merchantService.requireActive(request.merchantId());
+        pinService.verify(customerUserId, request.pin());
         Account wallet = accountService.walletOf(customerUserId);
         Account settlement = accountService.settlementOf(request.merchantId());
         Account fees = accountService.systemAccount(AccountType.FEES);
