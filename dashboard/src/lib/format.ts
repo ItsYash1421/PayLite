@@ -123,3 +123,13 @@ export function displayDay(daysAgo: number = 0, now: number = Date.now()): strin
 export function formatFullDay(isoDate: string): string {
   return fullDay.format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(0)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

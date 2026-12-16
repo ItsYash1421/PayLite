@@ -1,4 +1,5 @@
 import {
+  CloudDownload,
   Landmark,
   LayoutGrid,
   Megaphone,
@@ -35,6 +36,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/reconciliation", label: "Reconciliation", icon: Scale },
   { href: "/admin/banners", label: "Home banners", icon: Megaphone },
   { href: "/admin/flags", label: "Feature flags", icon: SlidersHorizontal },
+  { href: "/admin/app-updates", label: "App updates", icon: CloudDownload },
 ];
 
 const ROOTS = ["/", "/admin"];
