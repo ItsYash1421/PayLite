@@ -142,7 +142,7 @@ flowchart LR
     payout["payout<br/>withdrawals, settler"]
     webhook["webhook<br/>Razorpay events"]
     admin["admin<br/>platform overview"]
-    appconfig["appconfig<br/>feature flags, banners,<br/>banner images, audience facts"]
+    appconfig["appconfig<br/>feature flags, banners, banner slots,<br/>banner images, audience facts"]
     reward["reward<br/>cards, coins,<br/>redemptions"]
     spend["spend<br/>spends by period,<br/>pay again"]
     common["common<br/>errors, idempotency,<br/>security, money, paging"]

@@ -30,6 +30,7 @@ erDiagram
     users ||--o{ banners : "publishes"
     users ||--o{ banner_images : "uploads"
     banner_images ||--o{ banners : "pictured in"
+    users ||--o{ banner_slots : "last changed"
 
     merchants {
         uuid id PK
@@ -182,6 +183,14 @@ erDiagram
         bytea bytes
         uuid created_by_user_id FK
     }
+    banner_slots {
+        varchar placement PK "HERO or STRIP"
+        varchar layout "CAROUSEL or SINGLE"
+        int auto_advance_seconds "0 to 30, 0 is swipe only"
+        int max_banners "1 to 10"
+        timestamptz updated_at
+        uuid updated_by_user_id FK
+    }
     reward_cards {
         uuid id PK
         uuid user_id FK
@@ -216,4 +225,5 @@ erDiagram
 - `reward_cards`: one card per payment; coins above zero; `REVEALED` needs `revealed_at`, `VOID` needs `voided_at`.
 - `banners`: title and body length caps, `https` images only, `ends_at` after `starts_at`, known art, tone, target, audience and placement values; a `HERO` banner must point at an uploaded image.
 - `banner_images`: PNG or JPEG only, at most 1 MB and 4096 px a side, unique name and unique SHA-256.
+- `banner_slots`: one row per placement, a known layout, auto-advance between 0 and 30 seconds, between 1 and 10 banners.
 - A customer's coin balance is derived, never stored: revealed card coins minus redeemed coins.
