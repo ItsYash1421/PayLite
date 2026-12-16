@@ -2,13 +2,16 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText, Card, EmptyState, PageTitle, Segmented, SkeletonRows } from '../../../components/ui';
+import { AppText, Card, ChipButton, EmptyState, PageTitle, Segmented, SkeletonRows } from '../../../components/ui';
 import { errorMessage } from '../../../lib/api-client';
 import { formatTime } from '../../../lib/format';
 import { radius, space, useTheme } from '../../../theme';
+import { ExportSheet } from '../components/ExportSheet';
 import { PaymentRow } from '../components/PaymentRow';
+import { PeriodChips } from '../components/PeriodChips';
 import { groupByDay, HistoryFilter } from '../group';
 import { usePaymentHistory } from '../hooks';
+import { HISTORY_PERIODS, HistoryPeriod, rangeOf, statementPeriodFor } from '../periods';
 
 const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -19,8 +22,12 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
 export function HistoryScreen() {
   const navigation = useNavigation();
   const { colors } = useTheme();
-  const history = usePaymentHistory();
+  const [period, setPeriod] = useState<HistoryPeriod>('all');
+  const range = useMemo(() => rangeOf(period), [period]);
+  const history = usePaymentHistory(range);
   const [filter, setFilter] = useState<HistoryFilter>('all');
+  const [exporting, setExporting] = useState(false);
+  const narrowed = filter !== 'all' || period !== 'all';
   const [refreshing, setRefreshing] = useState(false);
   const payments = useMemo(() => history.data?.pages.flatMap(page => page.items) ?? [], [history.data]);
   const sections = useMemo(() => groupByDay(payments, filter), [payments, filter]);
@@ -89,11 +96,11 @@ export function HistoryScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="history"
-            title={filter === 'all' ? 'No payments yet' : 'Nothing here yet'}
+            title={narrowed ? 'Nothing in this view' : 'No payments yet'}
             message={
-              filter === 'all'
-                ? 'Payments and money you add show up here.'
-                : 'Try another filter, or pull down to refresh.'
+              narrowed
+                ? 'Try another period or filter, or pull down to refresh.'
+                : 'Payments and money you add show up here.'
             }
           />
         }
@@ -106,18 +113,37 @@ export function HistoryScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.fill, { backgroundColor: colors.bg }]}>
-      <PageTitle>History</PageTitle>
+      <View style={styles.titleRow}>
+        <View style={styles.fill}>
+          <PageTitle>History</PageTitle>
+        </View>
+        <ChipButton
+          testID="open-export"
+          icon="download"
+          label="Statement"
+          accessibilityLabel="Download statement"
+          onPress={() => setExporting(true)}
+        />
+      </View>
       <View style={styles.filters}>
         <Segmented options={FILTERS} value={filter} onChange={setFilter} />
       </View>
+      <View style={styles.periods}>
+        <PeriodChips options={HISTORY_PERIODS} value={period} onChange={setPeriod} inset={space.lg} />
+      </View>
       {body()}
+      {exporting ? (
+        <ExportSheet initialPeriod={statementPeriodFor(period)} onClose={() => setExporting(false)} />
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', paddingRight: space.lg },
   filters: { paddingHorizontal: space.lg, paddingBottom: space.sm },
+  periods: { paddingBottom: space.xs },
   padded: { paddingHorizontal: space.lg },
   list: { paddingHorizontal: space.lg, paddingBottom: space.xxl, flexGrow: 1 },
   day: { paddingTop: space.md, paddingBottom: space.sm },
