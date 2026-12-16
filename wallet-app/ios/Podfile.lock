@@ -2143,6 +2143,30 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - RNReactNativeHapticFeedback (3.0.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-FabricImage
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNReanimated (4.8.1):
     - hermes-engine
     - RCTRequired
@@ -2522,6 +2546,7 @@ DEPENDENCIES:
   - ReactNativeCameraKit (from `../node_modules/react-native-camera-kit`)
   - ReactNativeDependencies (from `../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec`)
   - RNKeychain (from `../node_modules/react-native-keychain`)
+  - RNReactNativeHapticFeedback (from `../node_modules/react-native-haptic-feedback`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNSVG (from `../node_modules/react-native-svg`)
@@ -2712,6 +2737,8 @@ EXTERNAL SOURCES:
     :podspec: "../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec"
   RNKeychain:
     :path: "../node_modules/react-native-keychain"
+  RNReactNativeHapticFeedback:
+    :path: "../node_modules/react-native-haptic-feedback"
   RNReanimated:
     :path: "../node_modules/react-native-reanimated"
   RNScreens:
@@ -2816,6 +2843,7 @@ SPEC CHECKSUMS:
   ReactNativeCameraKit: 3b865b532dff53e1f5f23a11527750f7f9242b10
   ReactNativeDependencies: 890532ff89b1599792ad71429ec6a2b4f47a5907
   RNKeychain: df60a54b024b77a5eee67aeb2d2a2d5817b516a7
+  RNReactNativeHapticFeedback: 70faf51bbeac06075a1d466239fb563f150c5de4
   RNReanimated: ecfc4365e3a1fa93715eaab1a222532fa646a844
   RNScreens: e3f237337e7a16bf6bf1ab02323207b8a82d3688
   RNSVG: 8a159b4b930e2b0f466dfc1d52fa5c38963c5eb6
@@ -2825,4 +2853,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: bed2cb30dd6de6a1caf4d74b054a510352b82170
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.17.0

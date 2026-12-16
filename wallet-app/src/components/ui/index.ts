@@ -17,6 +17,7 @@ export { PageTitle } from './PageTitle';
 export { Keypad, PinDots, usePinEntry } from './PinPad';
 export { Pressable } from './Pressable';
 export { QueryView } from './QueryView';
+export { Reveal } from './Reveal';
 export { Screen } from './Screen';
 export { Segmented } from './Segmented';
 export { Sheet } from './Sheet';

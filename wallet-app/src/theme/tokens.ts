@@ -8,16 +8,19 @@ export type Palette = {
   brand: string;
   mark: string;
   onMark: string;
+  onMarkMuted: string;
   accent: string;
   accentStrong: string;
   accentSoft: string;
   onAccent: string;
   success: string;
   successSoft: string;
+  onSuccess: string;
   warning: string;
   warningSoft: string;
   danger: string;
   dangerSoft: string;
+  onDanger: string;
   overlay: string;
   scanner: string;
   onScanner: string;
@@ -33,16 +36,19 @@ export const lightPalette: Palette = {
   brand: '#002e6e',
   mark: '#002e6e',
   onMark: '#ffffff',
+  onMarkMuted: 'rgba(255, 255, 255, 0.72)',
   accent: '#00b9f1',
   accentStrong: '#0099cc',
   accentSoft: '#e6f8fe',
   onAccent: '#ffffff',
   success: '#12a150',
   successSoft: '#e7f6ee',
+  onSuccess: '#ffffff',
   warning: '#b54708',
   warningSoft: '#fef4e6',
   danger: '#d92d20',
   dangerSoft: '#fdecea',
+  onDanger: '#ffffff',
   overlay: 'rgba(11, 27, 51, 0.32)',
   scanner: '#0b1b33',
   onScanner: '#ffffff',
@@ -58,16 +64,19 @@ export const darkPalette: Palette = {
   brand: '#e8edf4',
   mark: '#0b4aa2',
   onMark: '#ffffff',
+  onMarkMuted: 'rgba(255, 255, 255, 0.72)',
   accent: '#22c3f5',
   accentStrong: '#5ad3f8',
   accentSoft: '#0d2a38',
   onAccent: '#04121c',
   success: '#3ccb7f',
   successSoft: '#0e2a1c',
+  onSuccess: '#04140b',
   warning: '#f5a524',
   warningSoft: '#2c2010',
   danger: '#f97066',
   dangerSoft: '#331815',
+  onDanger: '#1a0705',
   overlay: 'rgba(0, 0, 0, 0.55)',
   scanner: '#05080d',
   onScanner: '#ffffff',
@@ -125,4 +134,13 @@ export const size = {
   iconSmall: 20,
   pinDot: 16,
   tabBar: 56,
+} as const;
+
+export const motion = {
+  press: { damping: 18, stiffness: 420, mass: 0.6 },
+  settle: { damping: 18, stiffness: 190, mass: 0.8 },
+  pop: { damping: 11, stiffness: 240, mass: 0.7 },
+  stagger: 60,
+  enter: 320,
+  countUp: 700,
 } as const;
