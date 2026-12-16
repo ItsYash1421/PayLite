@@ -17,8 +17,4 @@ out/
 dist/
 coverage/
 
-wallet-app/.expo/
-wallet-app/ios/
-wallet-app/android/
-
 loadtest/results/
