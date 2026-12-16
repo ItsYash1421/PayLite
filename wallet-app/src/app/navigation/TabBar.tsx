@@ -13,6 +13,8 @@ const RAISED = 60;
 const RAISED_RING = 5;
 const RAISED_LIFT = 22;
 
+export const RAISED_TAB_OVERHANG = RAISED_LIFT + space.sm;
+
 type TabButtonProps = {
   label: string;
   icon: IconName;
@@ -128,7 +130,7 @@ const styles = StyleSheet.create({
     borderWidth: RAISED_RING,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -RAISED_LIFT - space.sm,
+    marginTop: -RAISED_TAB_OVERHANG,
   },
   raisedLabel: { marginTop: -space.xxs },
 });

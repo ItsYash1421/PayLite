@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { RAISED_TAB_OVERHANG } from '../../../app/navigation/TabBar';
 import { useMainNavigation } from '../../../app/navigation/use-main-navigation';
 import { AppText, Avatar, Card, Icon, ListItem, PageTitle } from '../../../components/ui';
 import { space, useTheme } from '../../../theme';
@@ -77,7 +78,7 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  body: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.lg, gap: space.lg },
+  body: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.lg + RAISED_TAB_OVERHANG, gap: space.lg },
   account: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   who: { flex: 1, gap: space.xxs },
   spacer: { flex: 1 },
