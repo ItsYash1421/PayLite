@@ -14,9 +14,9 @@ The customer app: sign up, set a payment PIN, add money through Razorpay's nativ
 | --- | --- | --- | --- | --- | --- | --- |
 | ![Receipt](../docs/screenshots/wallet-payment-success.jpg) | ![History](../docs/screenshots/wallet-history.jpg) | ![Pay again with one shop](../docs/screenshots/wallet-pay-again.jpg) | ![Download statement](../docs/screenshots/wallet-statement-sheet.jpg) | ![Statement PDF](../docs/screenshots/wallet-statement-pdf.jpg) | ![Avatar and coins pinned on scroll](../docs/screenshots/wallet-home-pinned.jpg) | ![Custom dates](../docs/screenshots/wallet-date-range.jpg) |
 
-| Launch | Balance hidden | Share receipt | Dark | App icon |
-| --- | --- | --- | --- | --- |
-| ![Launch](../docs/screenshots/wallet-launch.jpg) | ![Balance hidden](../docs/screenshots/wallet-balance-hidden.jpg) | ![Share receipt](../docs/screenshots/wallet-share-receipt.jpg) | ![Home dark](../docs/screenshots/wallet-home-dark.jpg) | ![App icon](../docs/screenshots/wallet-app-icon.jpg) |
+| Launch | Balance hidden | Share receipt | Dark | App icon | Android dates | Android statement |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Launch](../docs/screenshots/wallet-launch.jpg) | ![Balance hidden](../docs/screenshots/wallet-balance-hidden.jpg) | ![Share receipt](../docs/screenshots/wallet-share-receipt.jpg) | ![Home dark](../docs/screenshots/wallet-home-dark.jpg) | ![App icon](../docs/screenshots/wallet-app-icon.jpg) | ![History by custom dates on Android](../docs/screenshots/wallet-android-history-range.jpg) | ![Statement PDF on Android](../docs/screenshots/wallet-android-statement.jpg) |
 
 More in [docs/screenshots](../docs/screenshots), including dark mode, the Razorpay checkout and the error states.
 
@@ -89,7 +89,7 @@ npm run ios
 npm run android
 ```
 
-- If port 8081 is taken by another Metro, run `npm start -- --port 8088` and `npm run ios -- --port 8088`.
+- If port 8081 is taken by another Metro, run `npm start -- --port 8088` and `npm run ios -- --port 8088` (`npm run android -- --port 8088` on Android).
 - The Android emulator reaches the backend at `10.0.2.2:8080`; iOS uses `localhost:8080` (`src/lib/config.ts`).
 - Sign in with a seeded customer (`node scripts/seed-demo.mjs` creates `demo-customer-1@genzpay.test` and more; the password and PIN are in that script) or create a new account in the app.
 - In Razorpay test mode, Netbanking opens a demo bank page where you choose Success or Failure.
