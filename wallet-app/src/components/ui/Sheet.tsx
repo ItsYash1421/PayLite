@@ -1,5 +1,5 @@
-import React from 'react';
-import { Modal, Pressable as RNPressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Modal, Platform, Pressable as RNPressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { motion, radius, space, useTheme } from '../../theme';
@@ -9,13 +9,27 @@ type Props = {
   onClose: () => void;
   children: React.ReactNode;
   dismissable?: boolean;
+  onDismissed?: () => void;
 };
 
-export function Sheet({ visible, onClose, children, dismissable = true }: Props) {
+export function Sheet({ visible, onClose, children, dismissable = true, onDismissed }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (wasVisible.current && !visible && Platform.OS !== 'ios') {
+      onDismissed?.();
+    }
+    wasVisible.current = visible;
+  }, [visible, onDismissed]);
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={dismissable ? onClose : () => undefined} statusBarTranslucent>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={dismissable ? onClose : () => undefined}
+      onDismiss={onDismissed}
+      statusBarTranslucent>
       <View style={styles.root}>
         <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(150)} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
           <RNPressable
