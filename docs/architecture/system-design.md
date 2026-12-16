@@ -108,9 +108,9 @@ flowchart LR
         fprof["profile"]
     end
     subgraph shared["Shared"]
-        ui["components/ui<br/>Button, Card, Sheet, PinPad,<br/>QueryView, Toast ..."]
-        lib["lib<br/>api client, idempotency keeper,<br/>formatters, QR parser"]
-        theme["theme<br/>tokens, light and dark"]
+        ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>Reveal, QueryView, Toast ..."]
+        lib["lib<br/>api client, idempotency keeper,<br/>formatters, QR parser,<br/>haptics, count-up"]
+        theme["theme<br/>colour, type and<br/>motion tokens, light and dark"]
     end
 
     root --> nav --> features
@@ -118,6 +118,8 @@ flowchart LR
     features --> lib
     ui --> theme
 ```
+
+Motion comes from one place too: spring settings in `theme` (`press`, `settle`, `pop`), the `Reveal` wrapper for staggered entrances, and `lib/haptics` for taps, selections, success and errors. Screens never pick their own timings.
 
 Every POST carries an `Idempotency-Key`. One keeper in `lib` decides when a key is reused: only when the same input is retried after a network failure. Once the server has answered, even with an error, the next attempt gets a new key.
 

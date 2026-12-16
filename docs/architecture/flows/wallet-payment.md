@@ -78,12 +78,17 @@ sequenceDiagram
     A->>S: POST /payments (Idempotency-Key)
     alt 422 INCORRECT_PIN
         S-->>A: attempts left
-        A-->>C: shake the dots, "Incorrect PIN. N attempts left"
+        A-->>C: shake the dots with an error buzz, "Incorrect PIN. N attempts left"
     else 423 PIN_LOCKED
         A-->>C: keypad off, "Try again in N minutes"
     else payment answered
         S-->>A: SUCCEEDED or FAILED
-        A-->>C: receipt with balance left, or the reason and "Add money"
+        A-->>C: green disc springs in, check draws, amount counts up, success buzz
+        A-->>C: receipt with balance left, or a red cross with the reason and "Add money"
+        opt Share receipt
+            C->>A: tap Share receipt
+            A-->>C: system share sheet with amount, shop, time and transaction ID
+        end
     end
 ```
 
