@@ -5,6 +5,7 @@ import { Palette, space, useTheme } from '../../theme';
 
 type Props = {
   children: React.ReactNode;
+  header?: React.ReactNode;
   background?: keyof Palette;
   scroll?: boolean;
   refreshing?: boolean;
@@ -16,6 +17,7 @@ type Props = {
 
 export function Screen({
   children,
+  header,
   background = 'bg',
   scroll,
   refreshing = false,
@@ -41,6 +43,7 @@ export function Screen({
   );
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors[background] }]}>
+      {header}
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {content}
         {footer ? <View style={styles.footer}>{footer}</View> : null}

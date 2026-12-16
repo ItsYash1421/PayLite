@@ -43,8 +43,11 @@ function rows(detail: PaymentDetail): { label: string; value: string }[] {
 export function PaymentDetailScreen({ navigation, route }: MainScreenProps<'PaymentDetail'>) {
   const query = usePayment(route.params.paymentId);
   return (
-    <Screen scroll edges={['top', 'bottom']}>
-      <Header title={query.data && isTopUp(query.data.payment) ? 'Added money' : 'Payment'} onBack={navigation.goBack} />
+    <Screen
+      scroll
+      header={
+        <Header title={query.data && isTopUp(query.data.payment) ? 'Added money' : 'Payment'} onBack={navigation.goBack} />
+      }>
       <QueryView
         query={query}
         loading={
