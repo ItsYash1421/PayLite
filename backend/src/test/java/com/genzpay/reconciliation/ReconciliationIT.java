@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +59,10 @@ class ReconciliationIT {
 
     @Autowired
     private NamedParameterJdbcTemplate named;
+
+    private final List<UUID> unbalancedJournals = new ArrayList<>();
+
+    private final List<String> payoutsMarkedPaid = new ArrayList<>();
 
     @Autowired
     private TransactionTemplate transactions;
@@ -117,6 +122,7 @@ class ReconciliationIT {
         gateway.remember(new GatewayPayment((String) shortRow.get("gateway_payment_id"),
                 (String) shortRow.get("gateway_order_id"), 2_400, GatewayPayment.CAPTURED));
         jdbc.update("update payouts set status = 'PAID', paid_at = now(), utr = 'UTR0001' where id = ?::uuid", payout);
+        payoutsMarkedPaid.add(payout);
         jdbc.update("""
                 insert into payments (id, kind, status, amount_paise, fee_paise, customer_user_id, merchant_id)
                 values (?::uuid, 'MERCHANT_PAYMENT', 'SUCCEEDED', 700, 14, ?, ?)
@@ -239,9 +245,34 @@ class ReconciliationIT {
                 """, String.class, customer.user().id());
     }
 
+    @AfterEach
+    void settlePayoutsMarkedPaidByHand() {
+        payoutsMarkedPaid.forEach(id -> jdbc.update(
+                "update payouts set status = 'PROCESSING', paid_at = null, utr = null where id = ?::uuid", id));
+        if (!payoutsMarkedPaid.isEmpty()) {
+            settler.settleDue();
+        }
+        payoutsMarkedPaid.clear();
+    }
+
+    @AfterEach
+    void removeUnbalancedJournals() {
+        if (unbalancedJournals.isEmpty()) {
+            return;
+        }
+        transactions.executeWithoutResult(status -> {
+            jdbc.execute("set local session_replication_role = replica");
+            MapSqlParameterSource ids = new MapSqlParameterSource("ids", unbalancedJournals);
+            named.update("delete from postings where journal_id in (:ids)", ids);
+            named.update("delete from journal_entries where id in (:ids)", ids);
+        });
+        unbalancedJournals.clear();
+    }
+
     private void insertUnbalancedJournal(String reference) {
         UUID account = jdbc.queryForObject("select id from accounts limit 1", UUID.class);
         UUID journal = UUID.randomUUID();
+        unbalancedJournals.add(journal);
         transactions.executeWithoutResult(status -> {
             jdbc.execute("set local session_replication_role = replica");
             jdbc.update("insert into journal_entries (id, type, reference) values (?, 'WALLET_PAYMENT', ?)",
