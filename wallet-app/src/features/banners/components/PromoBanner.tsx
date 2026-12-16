@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText, Icon, Pressable } from '../../../components/ui';
 import { radius, space, useTheme } from '../../../theme';
 import { BannerTone } from '../../app-config/types';
@@ -12,14 +12,13 @@ type Props = {
   art: ArtName;
   tone: BannerTone;
   ctaLabel?: string;
-  imageUrl?: string;
   onPress?: () => void;
   testID?: string;
 };
 
 const ART_SIZE = 72;
 
-export function PromoBanner({ title, body, art, tone, ctaLabel, imageUrl, onPress, testID }: Props) {
+export function PromoBanner({ title, body, art, tone, ctaLabel, onPress, testID }: Props) {
   const { colors } = useTheme();
   const style = BANNER_TONES[tone];
   const content = (
@@ -40,11 +39,7 @@ export function PromoBanner({ title, body, art, tone, ctaLabel, imageUrl, onPres
           </View>
         ) : null}
       </View>
-      {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={styles.image} accessibilityIgnoresInvertColors />
-      ) : (
-        <BannerArt art={art} tone={style} size={ART_SIZE} />
-      )}
+      <BannerArt art={art} tone={style} size={ART_SIZE} />
     </View>
   );
   if (!onPress) {
@@ -68,5 +63,4 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: space.xxs },
   title: { fontSize: 15 },
   cta: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, marginTop: space.xs + 2 },
-  image: { width: ART_SIZE, height: ART_SIZE, borderRadius: 20 },
 });

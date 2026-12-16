@@ -4,11 +4,13 @@ import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 import { useReducedMotion } from 'react-native-reanimated';
 import { motion, radius, space, useTheme } from '../../../theme';
 import { HomeBanner } from '../../app-config/types';
+import { ImageBannerCard } from './ImageBannerCard';
 import { PromoBanner } from './PromoBanner';
 
 const AUTO_ADVANCE_MS = 5000;
 const DOT = 6;
 const DOT_ACTIVE = 18;
+const PEEK = 28;
 
 type Props = {
   banners: HomeBanner[];
@@ -28,7 +30,7 @@ export function BannerCarousel({ banners, showCta, onOpen }: Props) {
   const list = useRef<FlatList<HomeBanner>>(null);
   const [index, setIndex] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const slide = width - space.lg * 2;
+  const slide = width - space.lg * 2 - (banners.length > 1 ? PEEK : 0);
   const step = slide + space.md;
 
   useEffect(() => {
@@ -60,23 +62,26 @@ export function BannerCarousel({ banners, showCta, onOpen }: Props) {
         decelerationRate="fast"
         disableIntervalMomentum
         style={styles.track}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, banners.length > 1 && { paddingRight: space.lg + PEEK }]}
         onScrollBeginDrag={() => setDragging(true)}
         onMomentumScrollEnd={settle}
-        renderItem={({ item }) => (
-          <View style={{ width: slide }}>
-            <PromoBanner
-              testID={`banner-${item.id}`}
-              title={item.title}
-              body={item.body}
-              art={item.art}
-              tone={item.tone}
-              imageUrl={item.imageUrl}
-              ctaLabel={showCta(item) ? item.ctaLabel : undefined}
-              onPress={showCta(item) ? () => onOpen(item) : undefined}
-            />
-          </View>
-        )}
+        renderItem={({ item }) =>
+          item.imageUrl ? (
+            <ImageBannerCard banner={item} width={slide} onPress={showCta(item) ? () => onOpen(item) : undefined} />
+          ) : (
+            <View style={{ width: slide }}>
+              <PromoBanner
+                testID={`banner-${item.id}`}
+                title={item.title}
+                body={item.body}
+                art={item.art}
+                tone={item.tone}
+                ctaLabel={showCta(item) ? item.ctaLabel : undefined}
+                onPress={showCta(item) ? () => onOpen(item) : undefined}
+              />
+            </View>
+          )
+        }
       />
       {banners.length > 1 ? (
         <View style={styles.dots}>
