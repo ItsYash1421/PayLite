@@ -11,17 +11,22 @@ import com.genzpay.support.IntegrationTest;
 import com.genzpay.support.TestApi;
 import com.genzpay.support.TestUsers;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class StatementIT {
@@ -36,6 +41,12 @@ class StatementIT {
 
     @Autowired
     private GatewaySimulator gateway;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private TransactionTemplate transactions;
 
     private AuthResponse customer;
     private String token;
@@ -162,6 +173,64 @@ class StatementIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Give both from and to dates"));
         api.get("/api/v1/payments", token).andExpect(jsonPath("$.items.length()").value(2));
+    }
+
+    @Test
+    void customDatesFollowIndianDaysToTheSecond() throws Exception {
+        gateway.fundWallet(token, 100_000);
+        String topUp = jdbc.queryForObject("select id from payments where customer_user_id = ?", String.class,
+                customer.user().id());
+        String lastSecond = pay(chai, 10_000);
+        String nextMidnight = pay(chai, 5_000);
+        pay(books, 3_000);
+        LocalDate start = today.minusDays(40);
+        LocalDate end = today.minusDays(10);
+        moveTo(topUp, start.atStartOfDay(INDIA).toInstant());
+        moveTo(lastSecond, end.plusDays(1).atStartOfDay(INDIA).toInstant().minusSeconds(1));
+        moveTo(nextMidnight, end.plusDays(1).atStartOfDay(INDIA).toInstant());
+
+        List<String> first = rows(api.get(statement(start, end, "CSV"), token)
+                .andReturn().getResponse().getContentAsByteArray());
+        List<String> second = rows(api.get(statement(end.plusDays(1), today, "CSV"), token)
+                .andReturn().getResponse().getContentAsByteArray());
+
+        assertThat(first).extracting(row -> cells(row, 0, 1, 2, 5, 6, 7)).containsExactly(
+                "Date|Time|Type|Money in (INR)|Money out (INR)|Balance (INR)",
+                start + "||Opening balance|||0.00",
+                start + "|00:00|Money added|1000.00||1000.00",
+                end + "|23:59|Payment||100.00|900.00",
+                end + "||Closing balance|1000.00|100.00|900.00");
+        assertThat(second).extracting(row -> cells(row, 0, 1, 2, 7)).containsExactly(
+                "Date|Time|Type|Balance (INR)",
+                end.plusDays(1) + "||Opening balance|900.00",
+                end.plusDays(1) + "|00:00|Payment|850.00",
+                today + "|" + cells(second.get(3), 1) + "|Payment|820.00",
+                today + "||Closing balance|820.00");
+
+        api.get(history(start, end), token).andExpect(jsonPath("$.totalItems").value(2));
+        api.get(history(end, end), token)
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(lastSecond));
+        api.get(history(end.plusDays(1), end.plusDays(1)), token)
+                .andExpect(jsonPath("$.items[0].id").value(nextMidnight));
+        api.get(history(start.minusDays(1), start.minusDays(1)), token)
+                .andExpect(jsonPath("$.totalItems").value(0));
+        api.get(history(start, today), token).andExpect(jsonPath("$.totalItems").value(4));
+    }
+
+    private void moveTo(String paymentId, Instant at) {
+        Timestamp time = Timestamp.from(at);
+        transactions.executeWithoutResult(status -> {
+            jdbc.execute("set local session_replication_role = replica");
+            jdbc.update("update payments set created_at = ? where id = ?", time, UUID.fromString(paymentId));
+            jdbc.update("update journal_entries set created_at = ? where reference = ?", time, "payment:" + paymentId);
+            jdbc.update("update postings set created_at = ? where journal_id in "
+                    + "(select id from journal_entries where reference = ?)", time, "payment:" + paymentId);
+        });
+    }
+
+    private static String history(LocalDate from, LocalDate to) {
+        return "/api/v1/payments?from=" + from + "&to=" + to;
     }
 
     private String pay(AuthResponse merchant, long amountPaise) throws Exception {
