@@ -3,6 +3,8 @@ package com.genzpay.payment.service;
 import com.genzpay.account.domain.Account;
 import com.genzpay.account.domain.AccountType;
 import com.genzpay.account.service.AccountService;
+import com.genzpay.appconfig.domain.FeatureFlagKey;
+import com.genzpay.appconfig.service.FeatureFlagService;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import com.genzpay.common.money.Money;
@@ -40,10 +42,11 @@ public class TopUpService {
     private final PaymentGateway gateway;
     private final RazorpaySignatures signatures;
     private final TransactionTemplate transactions;
+    private final FeatureFlagService flags;
 
     public TopUpService(AccountService accountService, LedgerService ledgerService,
             PaymentRepository paymentRepository, PaymentPolicy policy, PaymentGateway gateway,
-            RazorpaySignatures signatures, TransactionTemplate transactions) {
+            RazorpaySignatures signatures, TransactionTemplate transactions, FeatureFlagService flags) {
         this.accountService = accountService;
         this.ledgerService = ledgerService;
         this.paymentRepository = paymentRepository;
@@ -51,9 +54,11 @@ public class TopUpService {
         this.gateway = gateway;
         this.signatures = signatures;
         this.transactions = transactions;
+        this.flags = flags;
     }
 
     public TopUpResponse create(UUID customerUserId, TopUpRequest request) {
+        flags.require(FeatureFlagKey.ADD_MONEY);
         Money amount = policy.requireAllowedAmount(request.amountPaise());
         accountService.walletOf(customerUserId);
         UUID paymentId = transactions.execute(status -> paymentRepository.save(

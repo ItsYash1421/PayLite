@@ -1,6 +1,8 @@
 package com.genzpay.payment.service;
 
 import com.genzpay.account.domain.Account;
+import com.genzpay.appconfig.domain.FeatureFlagKey;
+import com.genzpay.appconfig.service.FeatureFlagService;
 import com.genzpay.account.domain.AccountType;
 import com.genzpay.account.service.AccountService;
 import com.genzpay.auth.service.PaymentPinService;
@@ -29,10 +31,11 @@ public class WalletPaymentService {
     private final PaymentPolicy policy;
     private final TransactionTemplate transactions;
     private final PaymentPinService pinService;
+    private final FeatureFlagService flags;
 
     public WalletPaymentService(AccountService accountService, MerchantService merchantService,
             LedgerService ledgerService, PaymentRepository paymentRepository, PaymentPolicy policy,
-            TransactionTemplate transactions, PaymentPinService pinService) {
+            TransactionTemplate transactions, PaymentPinService pinService, FeatureFlagService flags) {
         this.accountService = accountService;
         this.merchantService = merchantService;
         this.ledgerService = ledgerService;
@@ -40,9 +43,11 @@ public class WalletPaymentService {
         this.policy = policy;
         this.transactions = transactions;
         this.pinService = pinService;
+        this.flags = flags;
     }
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
+        flags.require(FeatureFlagKey.SCAN_PAY);
         Money amount = policy.requireAllowedAmount(request.amountPaise());
         String merchantName = merchantService.requireActive(request.merchantId()).getName();
         pinService.verify(customerUserId, request.pin());
