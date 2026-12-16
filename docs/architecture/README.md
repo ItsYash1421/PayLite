@@ -8,7 +8,7 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | [System design](system-design.md) | Apps, wallet app structure, backend modules, Postgres, Redis, Razorpay; request path; live events; roles |
 | [Data model](data-model.md) | Every table and how they link |
 | [Ledger](ledger.md) | Accounts, and the journal each money movement posts |
-| [State machines](state-machines.md) | Payment, merchant, payout, invite and reward card statuses |
+| [State machines](state-machines.md) | Payment, merchant, payout, invite, reward card, webhook delivery and reconciliation run statuses |
 
 ## Flows
 | Flow | Shows |
@@ -26,6 +26,8 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | [Spends and pay again](flows/spends.md) | Spends by period or custom dates with categories and shops, and the Pay again row |
 | [Payment receipt](flows/payment-receipt.md) | A PDF receipt from payment details, shared or saved on the phone |
 | [History and statements](flows/statement-export.md) | History by period, and the wallet statement as a designed PDF or a CSV |
+| [Merchant webhooks](flows/merchant-webhooks.md) | Events written with the money change, signed sends, backoff retries, endpoint settings |
+| [Reconciliation](flows/reconciliation.md) | The nightly check of records against the ledger and the gateway, and resolving mismatches |
 
 ## Status
 | Part | State |
@@ -33,4 +35,5 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | Backend, merchant dashboard, admin console | Built (steps 1 to 4) |
 | Wallet app | Built (step 5), React Native CLI for iOS and Android |
 | Feature flags, home banners, rewards, spends | Built (step 6) |
-| Outgoing merchant webhooks, reconciliation | Planned (step 7) |
+| Outgoing merchant webhooks, reconciliation | Built (step 7) |
+| Load test, deploy, demo | Planned (step 8) |
