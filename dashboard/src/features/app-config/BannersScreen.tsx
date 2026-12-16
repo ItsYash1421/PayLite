@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, Card, EmptyState, QueryView, useToast } from "@/components/ui";
 import { PageHeader } from "@/features/shell/PageHeader";
 import { BannerRow } from "./components/BannerRow";
+import { BannerSlotsCard } from "./components/BannerSlotsCard";
 import { BannerSheet } from "./components/BannerSheet";
 import { DeleteBannerSheet } from "./components/DeleteBannerSheet";
 import { useBanners } from "./hooks";
@@ -29,7 +30,8 @@ export function BannersScreen() {
           </Button>
         }
       />
-      <Card padded={false}>
+      <BannerSlotsCard />
+      <Card padded={false} className="mt-5">
         <QueryView
           query={banners}
           isEmpty={(items) => items.length === 0}
