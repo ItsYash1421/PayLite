@@ -1,10 +1,10 @@
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
-import { AppText, Pressable } from '../../../components/ui';
+import { AppText, Icon, IconName, Pressable } from '../../../components/ui';
 import { radius, space, useTheme } from '../../../theme';
 
 type Props<T extends string> = {
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; icon?: IconName }[];
   value: T;
   onChange: (value: T) => void;
   inset?: number;
@@ -33,6 +33,7 @@ export function PeriodChips<T extends string>({ options, value, onChange, inset 
                 ? { backgroundColor: colors.brand, borderColor: colors.brand }
                 : { backgroundColor: colors.surface, borderColor: colors.line },
             ]}>
+            {option.icon ? <Icon name={option.icon} tone={selected ? 'bg' : 'fgMuted'} size={16} /> : null}
             <AppText variant="captionStrong" tone={selected ? 'bg' : 'fg'}>
               {option.label}
             </AppText>
@@ -45,5 +46,9 @@ export function PeriodChips<T extends string>({ options, value, onChange, inset 
 
 const styles = StyleSheet.create({
   row: { gap: space.sm },
-  chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm - 1 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm - 1 },
 });
