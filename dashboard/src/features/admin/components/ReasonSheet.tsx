@@ -12,6 +12,8 @@ type ReasonSheetProps = {
   description: string;
   confirmLabel: string;
   placeholder: string;
+  fieldLabel?: string;
+  tone?: "primary" | "danger";
   pending: boolean;
   error: unknown;
   onConfirm: (reason: string) => void;
@@ -21,6 +23,7 @@ type ReasonSheetProps = {
 export function ReasonSheet(props: ReasonSheetProps) {
   const [reason, setReason] = useState("");
   const { open, title, description, confirmLabel, placeholder, pending, error, onConfirm, onClose } = props;
+  const { fieldLabel = "Reason", tone = "danger" } = props;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +43,7 @@ export function ReasonSheet(props: ReasonSheetProps) {
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" form="reason-form" variant="danger" loading={pending} disabled={!reason.trim()}>
+          <Button type="submit" form="reason-form" variant={tone} loading={pending} disabled={!reason.trim()}>
             {confirmLabel}
           </Button>
         </>
@@ -48,7 +51,7 @@ export function ReasonSheet(props: ReasonSheetProps) {
     >
       <form id="reason-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Input
-          label="Reason"
+          label={fieldLabel}
           value={reason}
           maxLength={MAX_REASON}
           placeholder={placeholder}
