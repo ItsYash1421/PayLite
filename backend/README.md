@@ -108,7 +108,9 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
 | GET | `/api/v1/wallet` | `CUSTOMER` | Wallet balance in paise and as `₹1,00,000.00` |
 | POST | `/api/v1/wallet/top-ups` | `CUSTOMER` | Creates a `PENDING` top-up and a gateway order; returns checkout details |
 | POST | `/api/v1/wallet/top-ups/{id}/confirm` | `CUSTOMER` | Razorpay checkout handler result (`razorpayOrderId`, `razorpayPaymentId`, `razorpaySignature`) |
-| POST | `/api/v1/payments` | `CUSTOMER` | Pays a merchant from the wallet; `SUCCEEDED`, or `FAILED` with `INSUFFICIENT_FUNDS` |
+| GET | `/api/v1/wallet/pin` | `CUSTOMER` | Whether a payment PIN is set, attempts left, and the lock end time if locked |
+| POST | `/api/v1/wallet/pin` | `CUSTOMER` | Sets the 4-digit PIN (`pin`), or changes it with `currentPin`. Repeated or sequential digits are refused (`WEAK_PIN`) |
+| POST | `/api/v1/payments` | `CUSTOMER` | Pays a merchant from the wallet with `pin`; `SUCCEEDED`, or `FAILED` with `INSUFFICIENT_FUNDS`. A wrong PIN is `422 INCORRECT_PIN` with attempts left; the fifth locks it for 15 minutes (`423 PIN_LOCKED`) and nothing is charged |
 | GET | `/api/v1/payments`, `/api/v1/payments/{id}` | `CUSTOMER` | Own payments and top-ups, newest first (`page`, `size`); detail has the timeline |
 | GET | `/api/v1/merchant/payments` | merchant roles | Merchant's payments, optional `status` filter, paged |
 | GET | `/api/v1/merchant/payments/{id}` | merchant roles | Payment, timeline and refunds |
@@ -165,6 +167,7 @@ Every error has one shape:
 | `PlatformAdminIT` | The admin is created from settings once; only `PLATFORM_ADMIN` reaches `/admin` |
 | `MerchantTest`, `MerchantOnboardingIT` | Every lifecycle transition; KYC checks; approve gives a handle and QR; reject and resubmit; suspended merchants can't take payments; audit history |
 | `TeamInviteIT` | Invite, preview, accept once; revoked and reused tokens fail; viewers can read but can't invite or submit KYC; invites stay inside their merchant |
+| `PaymentPinTest`, `PaymentPinIT` | Payments need a PIN; only a bcrypt hash is stored; weak PINs refused; wrong PINs count down, lock, and unlock after the time; changing needs the current PIN; 12 parallel wrong guesses count exactly 5 |
 | `PayoutIT` | Payout moves money to clearing then to the bank with a UTR; insufficient funds; inactive merchant; idempotent replay; 8 parallel withdrawals never overdraw |
 
 ## Design notes
@@ -183,6 +186,10 @@ PENDING_KYC ──submit KYC──► UNDER_REVIEW ──approve──► ACTIVE
 - Only `ACTIVE` merchants can take payments (`409 MERCHANT_NOT_ACTIVE`) or withdraw.
 - The review page runs automatic checks: the PAN's fourth letter matches the business type, the GSTIN contains the PAN, the bank account holder matches the business or owner, and the IFSC belongs to a known bank.
 - The platform admin is one account bootstrapped from `GENZPAY_ADMIN_*`. Merchants can't sign up as admins.
+
+### Payment PIN
+
+The PIN is checked before a payment is created, in its own transaction, so a wrong attempt is counted even though the request fails. The `payment_pins` row is locked while checking, which makes parallel guesses count one by one. Settings: `genzpay.pin.max-attempts` (5) and `genzpay.pin.lock-duration` (15 minutes).
 
 ### Payouts
 

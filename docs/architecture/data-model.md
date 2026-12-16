@@ -1,6 +1,6 @@
 # Data model
 
-All tables come from Flyway migrations `V1` to `V12` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
+All tables come from Flyway migrations `V1` to `V13` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
 
 ```mermaid
 erDiagram
@@ -12,6 +12,7 @@ erDiagram
     merchants ||--o{ payouts : "withdraws"
     merchants ||--o{ payments : "receives"
     users ||--o{ accounts : "owns wallet"
+    users ||--o| payment_pins : "spends with"
     users ||--o{ payments : "pays"
     users ||--o{ refunds : "issues"
     users ||--o{ payouts : "requests"
@@ -132,6 +133,12 @@ erDiagram
         varchar type
         text payload
         varchar outcome
+    }
+    payment_pins {
+        uuid user_id PK
+        varchar pin_hash "bcrypt, never the PIN"
+        int failed_attempts
+        timestamptz locked_until
     }
     idempotency_keys {
         varchar owner PK
