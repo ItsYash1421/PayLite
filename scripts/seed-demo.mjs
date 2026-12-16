@@ -94,6 +94,7 @@ async function topUp(token, amountPaise, keySecret) {
     body: { razorpayOrderId: checkout.orderId, razorpayPaymentId: gatewayPaymentId, razorpaySignature: signature },
   });
   if (confirmed.json.status !== "SUCCEEDED") throw new Error(`Top-up failed: ${JSON.stringify(confirmed.json)}`);
+  return payment.id;
 }
 
 async function ensurePin(token) {
@@ -162,17 +163,33 @@ async function seedReviewQueue(password) {
   }
 }
 
-function backdate(merchantId, ages) {
+function backdate(ages) {
   const values = ages.map(([id, minutes]) => `('${id}'::uuid, ${minutes})`).join(",");
   const sql = `
-    with shift(id, minutes) as (values ${values})
-    , p as (update payments set created_at = created_at - make_interval(mins => shift.minutes),
-                                updated_at = updated_at - make_interval(mins => shift.minutes)
-            from shift where payments.id = shift.id and payments.merchant_id = '${merchantId}' returning payments.id)
-    , e as (update payment_events set created_at = payment_events.created_at - make_interval(mins => shift.minutes)
-            from shift where payment_events.payment_id = shift.id returning 1)
+    begin;
+    set local session_replication_role = replica;
+    create temp table shift on commit drop as
+      select v.id, v.minutes from (values ${values}) as v(id, minutes)
+      join payments on payments.id = v.id;
+    create temp table moved_journals on commit drop as
+      select journal_entries.id, shift.minutes from journal_entries
+      join shift on journal_entries.reference = 'payment:' || shift.id
+      union all
+      select journal_entries.id, shift.minutes from journal_entries
+      join refunds on journal_entries.reference = 'refund:' || refunds.id
+      join shift on refunds.payment_id = shift.id;
+    update payments set created_at = created_at - make_interval(mins => shift.minutes),
+                        updated_at = updated_at - make_interval(mins => shift.minutes)
+    from shift where payments.id = shift.id;
+    update payment_events set created_at = payment_events.created_at - make_interval(mins => shift.minutes)
+    from shift where payment_events.payment_id = shift.id;
     update refunds set created_at = refunds.created_at - make_interval(mins => shift.minutes)
-    from shift where refunds.payment_id = shift.id;`;
+    from shift where refunds.payment_id = shift.id;
+    update journal_entries set created_at = journal_entries.created_at - make_interval(mins => moved_journals.minutes)
+    from moved_journals where journal_entries.id = moved_journals.id;
+    update postings set created_at = postings.created_at - make_interval(mins => moved_journals.minutes)
+    from moved_journals where postings.journal_id = moved_journals.id;
+    commit;`;
   psql(sql);
 }
 
@@ -188,18 +205,19 @@ async function main() {
     .totalItems;
 
   const customers = [];
+  const topUps = [];
   for (const [index, fullName] of CUSTOMER_NAMES.entries()) {
     const auth = await signupOrLogin(
       { email: `demo-customer-${index + 1}@genzpay.test`, password: MERCHANT.password, fullName },
       "CUSTOMER",
     );
-    await topUp(auth.accessToken, 500_000, keySecret);
+    topUps.push(await topUp(auth.accessToken, 500_000, keySecret));
     await ensurePin(auth.accessToken);
     customers.push(auth.accessToken);
   }
 
   if (alreadySeeded === 0) {
-    const ages = [];
+    const ages = topUps.map((id) => [id, (SPREAD_DAYS + 1) * 24 * 60]);
     for (let i = 0; i < 42; i++) {
       const payment = await pay(pick(customers), merchantId, pick(MENU));
       const day = Math.floor(Math.pow(Math.random(), 0.8) * SPREAD_DAYS);
@@ -218,9 +236,9 @@ async function main() {
     });
     const failed = await pay(customers[0], merchantId, ["Office party catering", 2_500_000], false);
     ages.push([failed.id, 3 * 24 * 60]);
-    backdate(merchantId, ages);
+    backdate(ages);
     await call("POST", "/api/v1/merchant/payouts", { token: merchant.accessToken, body: { amountPaise: 500_000 } });
-    console.log(`Seeded ${ages.length} payments over ${SPREAD_DAYS} days.`);
+    console.log(`Seeded ${ages.length - topUps.length} payments over ${SPREAD_DAYS} days.`);
   } else {
     console.log(`Merchant already has ${alreadySeeded} payments; topped up demo wallets only.`);
   }
