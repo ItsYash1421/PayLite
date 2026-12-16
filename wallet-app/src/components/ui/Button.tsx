@@ -42,8 +42,8 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
         {
           backgroundColor: colors[look.fill],
           borderColor: look.border ? colors[look.border] : colors[look.fill],
-          opacity: disabled && !loading ? 0.45 : 1,
         },
+        disabled && !loading && styles.disabled,
       ]}>
       {loading ? (
         <ActivityIndicator color={colors[look.text]} />
@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   compact: { minHeight: 44, flex: 1 },
+  disabled: { opacity: 0.45 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   label: { fontSize: 16 },
 });

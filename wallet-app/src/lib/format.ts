@@ -121,6 +121,3 @@ export function shortId(id: string): string {
   return id.slice(0, 8);
 }
 
-export function minutesUntil(iso: string, now: number = Date.now()): number {
-  return Math.max(1, Math.ceil((new Date(iso).getTime() - now) / 60_000));
-}

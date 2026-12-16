@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { PIN_LENGTH } from '../../lib/config';
@@ -33,10 +33,7 @@ export function PinDots({ filled, shakeKey = 0 }: DotsProps) {
           key={index}
           style={[
             styles.dot,
-            {
-              borderColor: index < filled ? colors.fg : colors.line,
-              backgroundColor: index < filled ? colors.fg : 'transparent',
-            },
+            index < filled ? { borderColor: colors.fg, backgroundColor: colors.fg } : { borderColor: colors.line },
           ]}
         />
       ))}
@@ -88,21 +85,31 @@ export function Keypad({ onDigit, onDelete, disabled }: KeypadProps) {
 }
 
 export function usePinEntry(onComplete: (pin: string) => void) {
-  const [pin, setPin] = React.useState('');
-  const append = (digit: string) => {
-    setPin(current => {
-      if (current.length >= PIN_LENGTH) {
-        return current;
+  const [pin, setPin] = useState('');
+  const pinRef = useRef('');
+  const completeRef = useRef(onComplete);
+  useLayoutEffect(() => {
+    completeRef.current = onComplete;
+  });
+  const update = useCallback((value: string) => {
+    pinRef.current = value;
+    setPin(value);
+  }, []);
+  const append = useCallback(
+    (digit: string) => {
+      if (pinRef.current.length >= PIN_LENGTH) {
+        return;
       }
-      const next = current + digit;
+      const next = pinRef.current + digit;
+      update(next);
       if (next.length === PIN_LENGTH) {
-        setTimeout(() => onComplete(next), 120);
+        setTimeout(() => completeRef.current(next), 120);
       }
-      return next;
-    });
-  };
-  const remove = () => setPin(current => current.slice(0, -1));
-  const clear = () => setPin('');
+    },
+    [update],
+  );
+  const remove = useCallback(() => update(pinRef.current.slice(0, -1)), [update]);
+  const clear = useCallback(() => update(''), [update]);
   return { pin, append, remove, clear };
 }
 

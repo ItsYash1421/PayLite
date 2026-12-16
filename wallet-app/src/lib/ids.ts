@@ -1,9 +1,14 @@
 const HEX = '0123456789abcdef';
+const VARIANT = '89ab';
+
+function randomFrom(characters: string): string {
+  return characters[Math.floor(Math.random() * characters.length)];
+}
+
+function randomHex(length: number): string {
+  return Array.from({ length }, () => randomFrom(HEX)).join('');
+}
 
 export function newIdempotencyKey(): string {
-  const bytes = Array.from({ length: 16 }, () => Math.floor(Math.random() * 256));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = bytes.map(byte => HEX[byte >> 4] + HEX[byte & 0x0f]).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  return `${randomHex(8)}-${randomHex(4)}-4${randomHex(3)}-${randomFrom(VARIANT)}${randomHex(3)}-${randomHex(12)}`;
 }

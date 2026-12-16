@@ -34,7 +34,7 @@ export function ListItem({
 }: Props) {
   const { colors } = useTheme();
   const body = (
-    <View style={[styles.row, divider && { borderBottomColor: colors.line, borderBottomWidth: 1 }]}>
+    <View style={[styles.row, divider && [styles.divider, { borderBottomColor: colors.line }]]}>
       {leading}
       <View style={styles.text}>
         <AppText variant="bodyStrong" tone={titleTone} numberOfLines={1}>
@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     minHeight: 64,
   },
+  divider: { borderBottomWidth: 1 },
   text: { flex: 1, gap: space.xxs },
   value: { fontSize: 15 },
 });
