@@ -32,7 +32,7 @@ function RewardNudge({ locked, onOpen }: { locked: number; onOpen: () => void })
     <PromoBanner
       testID="reward-nudge"
       title={locked === 1 ? 'A reward card is waiting' : `${locked} reward cards are waiting`}
-      body="Reveal them to see how many coins you won."
+      body={locked === 1 ? 'Reveal it to see how many coins you won.' : 'Reveal them to see how many coins you won.'}
       art="GIFT"
       tone="AMBER"
       ctaLabel="Reveal now"
@@ -80,7 +80,7 @@ export function HomeScreen() {
   const strip = flags.HOME_BANNERS ? bannersIn(config.data, 'STRIP') : [];
   const hasHero = heroes.length > 0;
   const { scrollRef, scrollY, pinned } = usePinnedOnScroll(HEADER_HEIGHT + space.sm);
-  useStatusBarStyle(hasHero && !pinned ? 'light' : 'auto');
+  useStatusBarStyle(hasHero && !pinned ? 'light' : null);
   const canOpen = (banner: HomeBanner) => Boolean(banner.ctaTarget) && targetAvailable(banner.ctaTarget, flags);
   const open = (banner: HomeBanner) => banner.ctaTarget && openTarget(banner.ctaTarget);
   const actions: QuickAction[] = [
