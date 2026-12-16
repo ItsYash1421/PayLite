@@ -1,10 +1,10 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
-import { Icon, IconName } from '../../components/ui';
+import { IconName } from '../../components/ui';
 import { HistoryScreen } from '../../features/history/screens/HistoryScreen';
 import { ProfileScreen } from '../../features/profile/screens/ProfileScreen';
 import { HomeScreen } from '../../features/wallet/screens/HomeScreen';
-import { fontFamily, size, useTheme } from '../../theme';
+import { TabBar } from './TabBar';
 import { TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -20,24 +20,13 @@ function ScanPlaceholder() {
   return null;
 }
 
-function tabIcon(name: keyof TabParamList) {
-  return ({ focused }: { focused: boolean }) => (
-    <Icon name={ICONS[name]} tone={focused ? 'accentStrong' : 'fgMuted'} size={size.icon} />
-  );
+function renderTabBar(props: BottomTabBarProps) {
+  return <TabBar {...props} icons={ICONS} />;
 }
 
 export function MainTabs() {
-  const { colors } = useTheme();
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.accentStrong,
-        tabBarInactiveTintColor: colors.fgMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
-        tabBarLabelStyle: { fontFamily: fontFamily.medium, fontSize: 11 },
-        tabBarIcon: tabIcon(route.name),
-      })}>
+    <Tab.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false }}>
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen
         name="ScanTab"
