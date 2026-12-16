@@ -1,7 +1,7 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef } from "react";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIdempotentMutation } from "@/lib/use-idempotent-mutation";
 import { paymentsApi } from "./api";
 import type { StatusFilter } from "./status";
 import type { RefundInput } from "./types";
@@ -29,19 +29,15 @@ export function usePayment(id: string) {
 
 export function useRefund(paymentId: string) {
   const queryClient = useQueryClient();
-  const idempotencyKey = useRef<string | null>(null);
-  return useMutation({
-    mutationFn: (input: RefundInput) => {
-      idempotencyKey.current ??= crypto.randomUUID();
-      return paymentsApi.refund(paymentId, input, idempotencyKey.current);
+  return useIdempotentMutation(
+    (input: RefundInput, idempotencyKey: string) => paymentsApi.refund(paymentId, input, idempotencyKey),
+    {
+      onSuccess: () =>
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: paymentKeys.all }),
+          queryClient.invalidateQueries({ queryKey: ["overview"] }),
+          queryClient.invalidateQueries({ queryKey: ["balance"] }),
+        ]),
     },
-    onSuccess: () => {
-      idempotencyKey.current = null;
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: paymentKeys.all }),
-        queryClient.invalidateQueries({ queryKey: ["overview"] }),
-        queryClient.invalidateQueries({ queryKey: ["balance"] }),
-      ]);
-    },
-  });
+  );
 }
