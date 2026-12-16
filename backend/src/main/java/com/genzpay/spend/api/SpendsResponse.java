@@ -6,6 +6,7 @@ import java.util.List;
 
 public record SpendsResponse(
         SpendPeriod period,
+        String bucketUnit,
         String timezone,
         LocalDate from,
         LocalDate to,

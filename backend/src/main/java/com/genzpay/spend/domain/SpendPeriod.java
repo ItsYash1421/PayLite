@@ -5,7 +5,8 @@ import java.time.LocalDate;
 public enum SpendPeriod {
     WEEK("day", 7),
     MONTH("day", 30),
-    YEAR("month", 12);
+    YEAR("month", 12),
+    CUSTOM("day", 0);
 
     private final String bucketUnit;
     private final int bucketCount;
@@ -25,10 +26,6 @@ public enum SpendPeriod {
 
     public LocalDate firstBucket(LocalDate today) {
         return this == YEAR ? today.withDayOfMonth(1).minusMonths(bucketCount - 1L) : today.minusDays(bucketCount - 1L);
-    }
-
-    public LocalDate nextBucket(LocalDate bucket) {
-        return this == YEAR ? bucket.plusMonths(1) : bucket.plusDays(1);
     }
 
     public LocalDate previousStart(LocalDate start) {

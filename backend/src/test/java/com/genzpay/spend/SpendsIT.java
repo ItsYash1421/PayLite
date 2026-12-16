@@ -10,6 +10,13 @@ import com.genzpay.support.GatewaySimulator;
 import com.genzpay.support.IntegrationTest;
 import com.genzpay.support.TestApi;
 import com.genzpay.support.TestUsers;
+import java.sql.Timestamp;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -20,6 +27,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class SpendsIT {
+
+    private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
     @Autowired
     private TestApi api;
@@ -122,6 +131,77 @@ class SpendsIT {
     }
 
     @Test
+    void customDatesBucketByDayAndCompareWithTheDaysBefore() throws Exception {
+        LocalDate today = LocalDate.now(INDIA);
+        pay(chai, 3_000);
+        moveTo(pay(books, 7_000), today.minusDays(4));
+        moveTo(pay(chai, 5_000), today.minusDays(12));
+
+        api.get(custom(today.minusDays(6), today), customer)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.period").value("CUSTOM"))
+                .andExpect(jsonPath("$.bucketUnit").value("DAY"))
+                .andExpect(jsonPath("$.from").value(today.minusDays(6).toString()))
+                .andExpect(jsonPath("$.to").value(today.toString()))
+                .andExpect(jsonPath("$.buckets.length()").value(7))
+                .andExpect(jsonPath("$.buckets[2].start").value(today.minusDays(4).toString()))
+                .andExpect(jsonPath("$.buckets[2].totalPaise").value(7_000))
+                .andExpect(jsonPath("$.totalPaise").value(10_000))
+                .andExpect(jsonPath("$.paymentCount").value(2))
+                .andExpect(jsonPath("$.previousTotalPaise").value(5_000));
+        api.get(custom(today.minusDays(12), today.minusDays(12)), customer)
+                .andExpect(jsonPath("$.buckets.length()").value(1))
+                .andExpect(jsonPath("$.totalPaise").value(5_000))
+                .andExpect(jsonPath("$.topShops[0].merchantId").value(chai.user().merchantId().toString()));
+    }
+
+    @Test
+    void longCustomRangesBucketByMonth() throws Exception {
+        LocalDate today = LocalDate.now(INDIA);
+        LocalDate from = today.minusDays(200);
+        pay(chai, 3_000);
+        moveTo(pay(chai, 4_000), from);
+        moveTo(pay(chai, 6_000), from.minusDays(1));
+        long months = ChronoUnit.MONTHS.between(from.withDayOfMonth(1), today.withDayOfMonth(1)) + 1;
+
+        api.get(custom(from, today), customer)
+                .andExpect(jsonPath("$.bucketUnit").value("MONTH"))
+                .andExpect(jsonPath("$.buckets.length()").value(months))
+                .andExpect(jsonPath("$.buckets[0].start").value(from.withDayOfMonth(1).toString()))
+                .andExpect(jsonPath("$.buckets[0].totalPaise").value(4_000))
+                .andExpect(jsonPath("$.totalPaise").value(7_000))
+                .andExpect(jsonPath("$.previousTotalPaise").value(6_000));
+        api.get(custom(today.minusDays(30), today), customer).andExpect(jsonPath("$.bucketUnit").value("DAY"));
+        api.get(custom(today.minusDays(91), today), customer).andExpect(jsonPath("$.bucketUnit").value("WEEK"));
+        api.get(custom(today.minusDays(92), today), customer).andExpect(jsonPath("$.bucketUnit").value("MONTH"));
+    }
+
+    @Test
+    void middleRangesBucketByWeekFromMonday() throws Exception {
+        LocalDate today = LocalDate.now(INDIA);
+        LocalDate from = today.minusDays(40);
+        LocalDate monday = from.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        moveTo(pay(chai, 4_000), from);
+        pay(chai, 1_000);
+
+        api.get(custom(from, today), customer)
+                .andExpect(jsonPath("$.bucketUnit").value("WEEK"))
+                .andExpect(jsonPath("$.buckets[0].start").value(monday.toString()))
+                .andExpect(jsonPath("$.buckets[0].totalPaise").value(4_000))
+                .andExpect(jsonPath("$.buckets.length()").value(ChronoUnit.WEEKS.between(monday, today) + 1))
+                .andExpect(jsonPath("$.totalPaise").value(5_000));
+    }
+
+    @Test
+    void customDatesAreChecked() throws Exception {
+        LocalDate today = LocalDate.now(INDIA);
+        api.get("/api/v1/spends?from=" + today, customer).andExpect(status().isBadRequest());
+        api.get(custom(today, today.minusDays(1)), customer).andExpect(status().isBadRequest());
+        api.get(custom(today.minusDays(366), today), customer).andExpect(status().isBadRequest());
+        api.get("/api/v1/spends?period=CUSTOM", customer).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void badPeriodIsRejected() throws Exception {
         api.get("/api/v1/spends?period=DECADE", customer).andExpect(status().isBadRequest());
     }
@@ -139,5 +219,14 @@ class SpendsIT {
     private String pay(AuthResponse merchant, long amountPaise) throws Exception {
         return api.json(api.post("/api/v1/payments", customer, Map.of("merchantId", merchant.user().merchantId(),
                 "amountPaise", amountPaise, "pin", TestUsers.PIN))).get("id").asText();
+    }
+
+    private void moveTo(String paymentId, LocalDate day) {
+        jdbc.update("update payments set created_at = ? where id = ?",
+                Timestamp.from(day.atTime(LocalTime.NOON).atZone(INDIA).toInstant()), UUID.fromString(paymentId));
+    }
+
+    private static String custom(LocalDate from, LocalDate to) {
+        return "/api/v1/spends?from=" + from + "&to=" + to;
     }
 }

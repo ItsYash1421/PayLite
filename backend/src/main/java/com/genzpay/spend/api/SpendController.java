@@ -1,8 +1,10 @@
 package com.genzpay.spend.api;
 
 import com.genzpay.common.security.AuthenticatedUser;
+import com.genzpay.common.time.DayRange;
 import com.genzpay.spend.domain.SpendPeriod;
 import com.genzpay.spend.service.SpendService;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,8 +24,12 @@ public class SpendController {
 
     @GetMapping("/api/v1/spends")
     public SpendsResponse spends(@AuthenticationPrincipal AuthenticatedUser user,
-            @RequestParam(defaultValue = "WEEK") SpendPeriod period) {
-        return spends.spends(user.userId(), period);
+            @RequestParam(defaultValue = "WEEK") SpendPeriod period,
+            @RequestParam(required = false) LocalDate from, @RequestParam(required = false) LocalDate to) {
+        if (from == null && to == null) {
+            return spends.spends(user.userId(), period);
+        }
+        return spends.spends(user.userId(), DayRange.of(from, to));
     }
 
     @GetMapping("/api/v1/payees")
