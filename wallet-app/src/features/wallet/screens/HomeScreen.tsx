@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMainNavigation } from '../../../app/navigation/use-main-navigation';
+import { useStatusBarStyle } from '../../../app/navigation/use-status-bar-style';
 import { AppText, Avatar, Reveal, Screen } from '../../../components/ui';
 import { greeting } from '../../../lib/format';
 import { space } from '../../../theme';
@@ -9,15 +11,18 @@ import { useAppConfig, useFlags } from '../../app-config/hooks';
 import { HomeBanner } from '../../app-config/types';
 import { useSignedInUser } from '../../auth/SessionProvider';
 import { BannerCarousel } from '../../banners/components/BannerCarousel';
+import { HeroCarousel } from '../../banners/components/HeroCarousel';
 import { PromoBanner } from '../../banners/components/PromoBanner';
 import { useBannerAction } from '../../banners/use-banner-action';
 import { PayAgain } from '../../pay-again/components/PayAgain';
 import { CoinsChip } from '../../rewards/components/CoinsChip';
 import { useRewardSummary } from '../../rewards/hooks';
 import { BalanceCard } from '../components/BalanceCard';
-import { QuickAction, QuickActions } from '../components/QuickActions';
+import { QuickActions, QuickAction } from '../components/QuickActions';
 import { RecentActivity } from '../components/RecentActivity';
 import { useRefreshMoney } from '../hooks';
+
+const HERO_OVERLAP = 40;
 
 function RewardNudge({ locked, onOpen }: { locked: number; onOpen: () => void }) {
   return (
@@ -33,6 +38,25 @@ function RewardNudge({ locked, onOpen }: { locked: number; onOpen: () => void })
   );
 }
 
+type HeaderProps = { name: string; onHero: boolean; showCoins: boolean; onOpenRewards: () => void };
+
+function HomeHeader({ name, onHero, showCoins, onOpenRewards }: HeaderProps) {
+  return (
+    <View style={styles.header}>
+      <Avatar name={name} tone="brand" />
+      <View style={styles.hello}>
+        <AppText variant="caption" tone={onHero ? 'onMarkMuted' : 'fgMuted'}>
+          {greeting()}
+        </AppText>
+        <AppText variant="headline" tone={onHero ? 'onMark' : 'fg'} numberOfLines={1}>
+          {name}
+        </AppText>
+      </View>
+      {showCoins ? <CoinsChip onPress={onOpenRewards} onHero={onHero} /> : null}
+    </View>
+  );
+}
+
 export function HomeScreen() {
   const navigation = useMainNavigation();
   const user = useSignedInUser();
@@ -40,6 +64,7 @@ export function HomeScreen() {
   const config = useAppConfig();
   const openTarget = useBannerAction();
   const refreshMoney = useRefreshMoney();
+  const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
     setRefreshing(true);
@@ -48,8 +73,13 @@ export function HomeScreen() {
   const rewards = useRewardSummary(flags.REWARDS);
   const lockedCards = flags.REWARDS ? rewards.data?.lockedCards ?? 0 : 0;
   const openRewards = () => navigation.navigate('Rewards', {});
-  const banners = flags.HOME_BANNERS ? config.data?.banners ?? [] : [];
-  const showCta = (banner: HomeBanner) => Boolean(banner.ctaLabel) && targetAvailable(banner.ctaTarget, flags);
+  const banners = config.data?.banners ?? [];
+  const heroes = flags.HOME_HERO ? banners.filter(banner => banner.placement === 'HERO') : [];
+  const strip = flags.HOME_BANNERS ? banners.filter(banner => banner.placement !== 'HERO') : [];
+  const hasHero = heroes.length > 0;
+  useStatusBarStyle(hasHero ? 'light' : 'auto');
+  const canOpen = (banner: HomeBanner) => Boolean(banner.ctaTarget) && targetAvailable(banner.ctaTarget, flags);
+  const open = (banner: HomeBanner) => banner.ctaTarget && openTarget(banner.ctaTarget);
   const actions: QuickAction[] = [
     ...(flags.SCAN_PAY
       ? [{ key: 'scan-and-pay', label: 'Scan & pay', icon: 'scan' as const, primary: true, onPress: () => navigation.navigate('Scan') }]
@@ -60,60 +90,65 @@ export function HomeScreen() {
     ...(flags.REWARDS ? [{ key: 'rewards', label: 'Rewards', icon: 'gift' as const, onPress: openRewards }] : []),
     { key: 'passbook', label: 'Passbook', icon: 'history', onPress: () => navigation.navigate('Tabs', { screen: 'History' }) },
   ];
+  const header = (
+    <HomeHeader name={user.fullName} onHero={hasHero} showCoins={flags.REWARDS} onOpenRewards={openRewards} />
+  );
   return (
-    <Screen scroll edges={['top']} refreshing={refreshing} onRefresh={refresh}>
-      <Reveal index={0} style={styles.greeting}>
-        <Avatar name={user.fullName} tone="brand" />
-        <View style={styles.hello}>
-          <AppText variant="caption" tone="fgMuted">
-            {greeting()}
-          </AppText>
-          <AppText variant="headline" numberOfLines={1}>
-            {user.fullName}
-          </AppText>
+    <Screen scroll edges={[]} padded={false} refreshing={refreshing} onRefresh={refresh}>
+      {hasHero ? (
+        <View>
+          <HeroCarousel banners={heroes} canOpen={canOpen} onOpen={open} dotsInset={HERO_OVERLAP + space.sm + 2} />
+          <View pointerEvents="box-none" style={[styles.overHero, { top: insets.top + space.xs }]}>
+            {header}
+          </View>
         </View>
-        {flags.REWARDS ? <CoinsChip onPress={openRewards} /> : null}
-      </Reveal>
-      <Reveal index={1}>
-        <BalanceCard />
-      </Reveal>
-      <Reveal index={2}>
-        <QuickActions actions={actions} />
-      </Reveal>
-      {lockedCards > 0 ? (
-        <Reveal index={3}>
-          <RewardNudge locked={lockedCards} onOpen={openRewards} />
+      ) : (
+        <Reveal index={0} style={[styles.plainHeader, { paddingTop: insets.top + space.sm }]}>
+          {header}
         </Reveal>
-      ) : null}
-      {banners.length > 0 ? (
-        <Reveal index={4}>
-          <BannerCarousel
-            banners={banners}
-            showCta={showCta}
-            onOpen={banner => banner.ctaTarget && openTarget(banner.ctaTarget)}
-          />
+      )}
+      <View style={[styles.body, hasHero && styles.overlap]}>
+        <Reveal index={1}>
+          <BalanceCard />
         </Reveal>
-      ) : null}
-      <Reveal index={5}>
-        {flags.PAY_AGAIN && flags.SCAN_PAY ? (
-          <PayAgain
-            canScan={flags.SCAN_PAY}
-            onScan={() => navigation.navigate('Scan')}
-            onPay={payee => navigation.navigate('Pay', { pa: payee.handle, pn: payee.name })}
-          />
-        ) : (
-          <RecentActivity
-            onOpen={paymentId => navigation.navigate('PaymentDetail', { paymentId })}
-            onSeeAll={() => navigation.navigate('Tabs', { screen: 'History' })}
-            onAddMoney={() => navigation.navigate('AddMoney')}
-          />
-        )}
-      </Reveal>
+        <Reveal index={2}>
+          <QuickActions actions={actions} />
+        </Reveal>
+        {lockedCards > 0 ? (
+          <Reveal index={3}>
+            <RewardNudge locked={lockedCards} onOpen={openRewards} />
+          </Reveal>
+        ) : null}
+        {strip.length > 0 ? (
+          <Reveal index={4}>
+            <BannerCarousel banners={strip} showCta={canOpen} onOpen={open} />
+          </Reveal>
+        ) : null}
+        <Reveal index={5}>
+          {flags.PAY_AGAIN && flags.SCAN_PAY ? (
+            <PayAgain
+              canScan={flags.SCAN_PAY}
+              onScan={() => navigation.navigate('Scan')}
+              onPay={payee => navigation.navigate('Pay', { pa: payee.handle, pn: payee.name })}
+            />
+          ) : (
+            <RecentActivity
+              onOpen={paymentId => navigation.navigate('PaymentDetail', { paymentId })}
+              onSeeAll={() => navigation.navigate('Tabs', { screen: 'History' })}
+              onAddMoney={() => navigation.navigate('AddMoney')}
+            />
+          )}
+        </Reveal>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  greeting: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xs },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   hello: { flex: 1 },
+  overHero: { position: 'absolute', left: space.lg, right: space.lg },
+  plainHeader: { paddingHorizontal: space.lg + space.xs },
+  body: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxl, gap: space.lg },
+  overlap: { marginTop: -HERO_OVERLAP, paddingTop: 0 },
 });
