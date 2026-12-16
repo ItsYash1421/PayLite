@@ -30,6 +30,13 @@ public class TestApi {
                 .content(objectMapper.writeValueAsString(body)));
     }
 
+    public ResultActions postBytes(String path, String token, byte[] body, MediaType type) throws Exception {
+        return mvc.perform(authorised(MockMvcRequestBuilders.post(path), token)
+                .header(IdempotencyFilter.KEY_HEADER, UUID.randomUUID().toString())
+                .contentType(type)
+                .content(body));
+    }
+
     public ResultActions put(String path, String token, Object body) throws Exception {
         return mvc.perform(authorised(MockMvcRequestBuilders.put(path), token)
                 .header(IdempotencyFilter.KEY_HEADER, UUID.randomUUID().toString())

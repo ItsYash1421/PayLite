@@ -60,8 +60,8 @@ class AppConfigIT {
 
         assertThat(config.get("flags").get("SCAN_PAY").asBoolean()).isTrue();
         assertThat(config.get("flags").get("REWARDS").asBoolean()).isTrue();
-        assertThat(config.get("flags").size()).isEqualTo(6);
-        assertThat(titles(config)).contains("Make your first payment").doesNotContain("Know where it goes");
+        assertThat(config.get("flags").size()).isEqualTo(7);
+        assertThat(titles(config)).contains("Pay your first shop").doesNotContain("Know where it goes");
     }
 
     @Test
@@ -73,7 +73,7 @@ class AppConfigIT {
 
         JsonNode config = api.json(api.get("/api/v1/app/config", customer));
 
-        assertThat(titles(config)).contains("Know where it goes").doesNotContain("Make your first payment");
+        assertThat(titles(config)).contains("Know where it goes").doesNotContain("Pay your first shop");
     }
 
     @Test
@@ -124,14 +124,14 @@ class AppConfigIT {
     }
 
     @Test
-    void turningOffHomeBannersEmptiesTheList() throws Exception {
+    void turningOffHomeBannersEmptiesTheStrip() throws Exception {
         api.put("/api/v1/admin/flags/HOME_BANNERS", admin, Map.of("enabled", false))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.enabled").value(false));
 
         JsonNode config = api.json(api.get("/api/v1/app/config", customer));
 
-        assertThat(config.get("banners").size()).isZero();
+        config.get("banners").forEach(banner -> assertThat(banner.get("placement").asText()).isEqualTo("HERO"));
         assertThat(config.get("flags").get("HOME_BANNERS").asBoolean()).isFalse();
     }
 
@@ -164,7 +164,7 @@ class AppConfigIT {
         api.post("/api/v1/admin/banners", customer, banner("Sneaky", null, null)).andExpect(status().isForbidden());
         api.get("/api/v1/admin/flags", admin)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6));
+                .andExpect(jsonPath("$.length()").value(7));
     }
 
     private static Map<String, Object> banner(String title, Instant startsAt, Instant endsAt) {
