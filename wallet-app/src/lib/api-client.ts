@@ -60,6 +60,23 @@ type RequestOptions = {
   token?: string;
 };
 
+export function authHeaders(token: string | null = auth.token()): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export function failedResponse(status: number, bodyText: string, signedIn = true): ApiError {
+  if (status === 401 && signedIn) {
+    auth.onUnauthorized();
+  }
+  let body: ErrorBody = {};
+  try {
+    body = JSON.parse(bodyText) as ErrorBody;
+  } catch {
+    body = {};
+  }
+  return new ApiError(status, body);
+}
+
 async function request<T>(method: string, path: string, body: unknown, options: RequestOptions): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) {
@@ -69,20 +86,13 @@ async function request<T>(method: string, path: string, body: unknown, options: 
     headers['Idempotency-Key'] = options.idempotencyKey;
   }
   const token = options.token ?? auth.token();
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
   const response = await fetch(API_BASE_URL + path, {
     method,
-    headers,
+    headers: { ...headers, ...authHeaders(token) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (response.status === 401 && token) {
-    auth.onUnauthorized();
-  }
   if (!response.ok) {
-    const errorBody = (await response.json().catch(() => ({}))) as ErrorBody;
-    throw new ApiError(response.status, errorBody);
+    throw failedResponse(response.status, await response.text().catch(() => ''), Boolean(token));
   }
   if (response.status === 204) {
     return undefined as T;
