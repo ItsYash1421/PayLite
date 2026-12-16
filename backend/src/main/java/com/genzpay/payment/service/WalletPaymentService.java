@@ -44,7 +44,7 @@ public class WalletPaymentService {
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
         Money amount = policy.requireAllowedAmount(request.amountPaise());
-        merchantService.requireActive(request.merchantId());
+        String merchantName = merchantService.requireActive(request.merchantId()).getName();
         pinService.verify(customerUserId, request.pin());
         Account wallet = accountService.walletOf(customerUserId);
         Account settlement = accountService.settlementOf(request.merchantId());
@@ -54,17 +54,19 @@ public class WalletPaymentService {
                 Payment.merchantPayment(customerUserId, request.merchantId(), amount, fee, request.description()))
                 .getId());
         try {
-            return transactions.execute(status -> settle(paymentId, wallet, settlement, fees));
+            return transactions.execute(status -> settle(paymentId, wallet, settlement, fees, merchantName));
         } catch (ApiException ex) {
-            return transactions.execute(status -> markFailed(paymentId, ex.code().name(), ex.getMessage()));
+            return transactions.execute(status -> markFailed(paymentId, ex.code().name(), ex.getMessage(),
+                    merchantName));
         } catch (RuntimeException ex) {
             transactions.executeWithoutResult(status -> markFailed(paymentId, ErrorCode.INTERNAL_ERROR.name(),
-                    ErrorCode.INTERNAL_ERROR.defaultMessage()));
+                    ErrorCode.INTERNAL_ERROR.defaultMessage(), merchantName));
             throw ex;
         }
     }
 
-    private PaymentResponse settle(UUID paymentId, Account wallet, Account settlement, Account fees) {
+    private PaymentResponse settle(UUID paymentId, Account wallet, Account settlement, Account fees,
+            String merchantName) {
         Payment payment = lock(paymentId);
         Money net = payment.amount().minus(payment.fee());
         JournalDraft.Builder journal = JournalDraft.builder(JournalType.WALLET_PAYMENT, "payment:" + paymentId)
@@ -76,13 +78,13 @@ public class WalletPaymentService {
         }
         ledgerService.post(journal.build());
         payment.succeed("Paid from wallet");
-        return PaymentResponse.from(paymentRepository.saveAndFlush(payment));
+        return PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
     }
 
-    private PaymentResponse markFailed(UUID paymentId, String code, String message) {
+    private PaymentResponse markFailed(UUID paymentId, String code, String message, String merchantName) {
         Payment payment = lock(paymentId);
         payment.fail(code, message);
-        return PaymentResponse.from(paymentRepository.saveAndFlush(payment));
+        return PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
     }
 
     private Payment lock(UUID paymentId) {

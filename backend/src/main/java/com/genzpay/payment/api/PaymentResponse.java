@@ -25,9 +25,14 @@ public record PaymentResponse(
         String failureCode,
         String failureMessage,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        String merchantName) {
 
     public static PaymentResponse from(Payment payment) {
+        return from(payment, null);
+    }
+
+    public static PaymentResponse from(Payment payment, String merchantName) {
         return new PaymentResponse(
                 payment.getId(),
                 payment.getKind(),
@@ -47,6 +52,7 @@ public record PaymentResponse(
                 payment.getFailureCode(),
                 payment.getFailureMessage(),
                 payment.getCreatedAt(),
-                payment.getUpdatedAt());
+                payment.getUpdatedAt(),
+                merchantName);
     }
 }

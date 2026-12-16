@@ -76,6 +76,23 @@ class WalletPaymentIT {
     }
 
     @Test
+    void customerSeesWhoTheyPaid() throws Exception {
+        String paymentId = api.json(pay(customer, merchantId, 2_500)
+                .andExpect(jsonPath("$.merchantName").isNotEmpty())).get("id").asText();
+        String merchantName = jdbc.queryForObject("select name from merchants where id = ?", String.class,
+                merchantId);
+
+        api.get("/api/v1/payments", customer)
+                .andExpect(jsonPath("$.items[0].merchantName").value(merchantName))
+                .andExpect(jsonPath("$.items[1].kind").value("WALLET_TOP_UP"))
+                .andExpect(jsonPath("$.items[1].merchantName").doesNotExist());
+        api.get("/api/v1/payments/" + paymentId, customer)
+                .andExpect(jsonPath("$.payment.merchantName").value(merchantName));
+        api.get("/api/v1/merchant/payments/" + paymentId, merchant)
+                .andExpect(jsonPath("$.payment.merchantName").doesNotExist());
+    }
+
+    @Test
     void merchantSeesTheirPaymentsAndTheTimeline() throws Exception {
         String paymentId = api.json(pay(customer, merchantId, 2_500)).get("id").asText();
         pay(customer, merchantId, 999_999).andExpect(jsonPath("$.status").value("FAILED"));
