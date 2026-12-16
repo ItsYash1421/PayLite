@@ -1,6 +1,6 @@
 # GenzPay wallet app
 
-The customer app: sign up, set a payment PIN, add money through Razorpay's native checkout (test mode), pay a shop by QR, deep link or handle, pay again in one tap, win reward cards and turn coins into wallet money, see spends by period as charts, and see every payment with its timeline. A full-width illustrated cover and a row of image banners on Home, whether each shows one banner or a carousel, and every feature flag come from the backend, so the admin console changes the app without a release. Bare React Native CLI (no Expo), TypeScript strict, iOS and Android.
+The customer app: sign up, set a payment PIN, add money through Razorpay's native checkout (test mode), pay a shop by QR, deep link or handle, pay again in one tap, win reward cards and turn coins into wallet money, see spends by period or by any dates as charts, see every payment with its timeline, and share or save a PDF receipt for any payment. A full-width illustrated cover and a row of image banners on Home, whether each shows one banner or a carousel, and every feature flag come from the backend, so the admin console changes the app without a release. Bare React Native CLI (no Expo), TypeScript strict, iOS and Android.
 
 | Home | Spends | Reward won | Rewards | Pay |
 | --- | --- | --- | --- | --- |
@@ -17,6 +17,10 @@ The customer app: sign up, set a payment PIN, add money through Razorpay's nativ
 | Launch | Balance hidden | Share receipt | Dark | App icon | Android dates | Android statement |
 | --- | --- | --- | --- | --- | --- | --- |
 | ![Launch](../docs/screenshots/wallet-launch.jpg) | ![Balance hidden](../docs/screenshots/wallet-balance-hidden.jpg) | ![Share receipt](../docs/screenshots/wallet-share-receipt.jpg) | ![Home dark](../docs/screenshots/wallet-home-dark.jpg) | ![App icon](../docs/screenshots/wallet-app-icon.jpg) | ![History by custom dates on Android](../docs/screenshots/wallet-android-history-range.jpg) | ![Statement PDF on Android](../docs/screenshots/wallet-android-statement.jpg) |
+
+| Share a receipt | Receipt PDF | Receipt saved on Android | Spends by custom dates | Android spends |
+| --- | --- | --- | --- | --- |
+| ![Share sheet with the receipt PDF](../docs/screenshots/wallet-receipt-share.jpg) | ![Payment receipt PDF](../docs/screenshots/wallet-receipt-pdf.jpg) | ![Receipt saved to Downloads on Android](../docs/screenshots/wallet-android-receipt-saved.jpg) | ![Spends by week for custom dates](../docs/screenshots/wallet-spends-custom.jpg) | ![Spends for custom dates on Android](../docs/screenshots/wallet-android-spends-custom.jpg) |
 
 More in [docs/screenshots](../docs/screenshots), including dark mode, the Razorpay checkout and the error states.
 
