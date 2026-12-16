@@ -4,6 +4,7 @@ import { Camera, CameraApi } from 'react-native-camera-kit';
 import { MainScreenProps } from '../../../app/navigation/types';
 import { AppText, Button, Card, Header, Icon, Input, Pressable, Screen, useToast } from '../../../components/ui';
 import { normalizeAddress, parsePayQr } from '../../../lib/qr';
+import { useKeyboardShown } from '../../../lib/use-keyboard-shown';
 import { radius, space, useTheme } from '../../../theme';
 import { BannerArt } from '../../banners/components/BannerArt';
 import { BANNER_TONES } from '../../banners/tones';
@@ -16,20 +17,23 @@ type CameraAccess = 'checking' | 'allowed' | 'blocked';
 function useCameraAccess(camera: React.RefObject<CameraApi | null>): CameraAccess {
   const [access, setAccess] = useState<CameraAccess>(Platform.OS === 'ios' ? 'allowed' : 'checking');
   useEffect(() => {
-    const check = async () => {
+    const check = async (ask: boolean) => {
       if (Platform.OS === 'android') {
-        const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
-        setAccess(result === PermissionsAndroid.RESULTS.GRANTED ? 'allowed' : 'blocked');
+        const permission = PermissionsAndroid.PERMISSIONS.CAMERA;
+        const granted = ask
+          ? (await PermissionsAndroid.request(permission)) === PermissionsAndroid.RESULTS.GRANTED
+          : await PermissionsAndroid.check(permission);
+        setAccess(granted ? 'allowed' : 'blocked');
         return;
       }
       const status: boolean | number | undefined = await camera.current?.checkDeviceCameraAuthorizationStatus();
       setAccess(status === false ? 'blocked' : 'allowed');
     };
-    const run = () => {
-      check().catch(() => undefined);
+    const run = (ask: boolean) => {
+      check(ask).catch(() => undefined);
     };
-    const timer = setTimeout(run, 300);
-    const subscription = AppState.addEventListener('change', state => state === 'active' && run());
+    const timer = setTimeout(() => run(true), 300);
+    const subscription = AppState.addEventListener('change', state => state === 'active' && run(false));
     return () => {
       clearTimeout(timer);
       subscription.remove();
@@ -58,6 +62,7 @@ function ScanContent({ navigation }: MainScreenProps<'Scan'>) {
   const toast = useToast();
   const camera = useRef<CameraApi>(null);
   const access = useCameraAccess(camera);
+  const typing = useKeyboardShown();
   const [torch, setTorch] = useState(false);
   const [handle, setHandle] = useState('');
   const [handleError, setHandleError] = useState<string | null>(null);
@@ -95,7 +100,7 @@ function ScanContent({ navigation }: MainScreenProps<'Scan'>) {
   return (
     <Screen background="scanner" padded={false}>
       <Header title="Scan & pay" tone="onScanner" onBack={navigation.goBack} />
-      <View style={styles.body}>
+      <View style={[styles.body, typing && styles.hidden]}>
         <AppText variant="bodyStrong" tone="onScanner" align="center">
           Point your camera at a GenzPay QR
         </AppText>
@@ -164,6 +169,7 @@ function ScanContent({ navigation }: MainScreenProps<'Scan'>) {
 
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingHorizontal: space.xxl },
+  hidden: { opacity: 0, overflow: 'hidden', pointerEvents: 'none' },
   viewfinder: { width: 260, height: 260, borderRadius: radius.lg, borderWidth: 3, overflow: 'hidden' },
   denied: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.lg },
   deniedCopy: { opacity: 0.8 },
