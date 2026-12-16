@@ -154,7 +154,8 @@ export async function refund(request: APIRequestContext, merchant: Account, paym
 }
 
 export type HomeBanner = { id: string; title: string; placement: "HERO" | "STRIP"; imageUrl?: string };
-export type AppConfig = { flags: Record<string, boolean>; banners: HomeBanner[] };
+export type HomeSlot = { layout: "CAROUSEL" | "SINGLE"; autoAdvanceSeconds: number };
+export type AppConfig = { flags: Record<string, boolean>; banners: HomeBanner[]; slots: Record<string, HomeSlot> };
 
 export function createCustomer(request: APIRequestContext): Promise<Account> {
   return signup(request, "CUSTOMER");
