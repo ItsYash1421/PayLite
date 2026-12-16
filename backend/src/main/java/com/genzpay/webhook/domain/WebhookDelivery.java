@@ -1,5 +1,6 @@
 package com.genzpay.webhook.domain;
 
+import com.genzpay.common.persistence.AssignedIdEntity;
 import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import com.genzpay.common.events.WebhookEventType;
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "webhook_deliveries")
-public class WebhookDelivery {
+public class WebhookDelivery extends AssignedIdEntity {
 
     @Id
     private UUID id;
@@ -115,6 +116,7 @@ public class WebhookDelivery {
         status = next;
     }
 
+    @Override
     public UUID getId() {
         return id;
     }

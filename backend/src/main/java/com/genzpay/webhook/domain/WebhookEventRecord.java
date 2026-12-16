@@ -1,5 +1,6 @@
 package com.genzpay.webhook.domain;
 
+import com.genzpay.common.persistence.AssignedIdEntity;
 import com.genzpay.common.events.WebhookEventType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,7 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "webhook_events")
-public class WebhookEventRecord {
+public class WebhookEventRecord extends AssignedIdEntity {
 
     @Id
     private UUID id;
@@ -41,6 +42,7 @@ public class WebhookEventRecord {
         this.createdAt = createdAt;
     }
 
+    @Override
     public UUID getId() {
         return id;
     }
