@@ -26,7 +26,7 @@ test("rejects a wrong password without putting it in the URL", async ({ page, sh
   expect(page.url()).not.toContain(wrongPassword);
 });
 
-test("a new merchant signs up, sees empty states and signs out", async ({ page }) => {
+test("a new merchant signs up, lands on KYC and signs out", async ({ page }) => {
   const merchant = newCredentials("merchant");
   await page.goto("/signup");
   await page.getByLabel("Business name").fill(merchant.businessName);
@@ -36,9 +36,7 @@ test("a new merchant signs up, sees empty states and signs out", async ({ page }
   await page.getByRole("button", { name: "Create merchant account" }).click();
 
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Settlement balance" })).toContainText("₹0.00");
-  await expect(page.getByRole("region", { name: "Recent payments" })).toContainText("Nothing here yet");
+  await expect(page.getByText("Complete KYC to start accepting payments")).toBeVisible();
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Payments" }).click();
   await expect(page.getByText("No payments yet")).toBeVisible();

@@ -58,8 +58,51 @@ async function signup(request: APIRequestContext, type: "MERCHANT" | "CUSTOMER")
   return { ...credentials, token: auth.accessToken, merchantId: auth.user.merchantId };
 }
 
-export function createMerchant(request: APIRequestContext): Promise<Account> {
+export const KYC_DETAILS = {
+  legalName: "E2E Chai Company",
+  businessType: "PROPRIETORSHIP",
+  category: "FOOD_AND_BEVERAGES",
+  city: "Pune",
+  pan: "ABCPK1234L",
+  accountHolder: "Nisha Kapoor",
+  accountNumber: "500100123456",
+  ifsc: "HDFC0001234",
+};
+
+export function adminCredentials() {
+  return { email: setting("GENZPAY_ADMIN_EMAIL"), password: setting("GENZPAY_ADMIN_PASSWORD") };
+}
+
+async function adminToken(request: APIRequestContext): Promise<string> {
+  const auth = await call<AuthResponse>(request, "POST", "/auth/login", { body: adminCredentials() });
+  return auth.accessToken;
+}
+
+export function createPendingMerchant(request: APIRequestContext): Promise<Account> {
   return signup(request, "MERCHANT");
+}
+
+export async function submitKyc(request: APIRequestContext, merchant: Account) {
+  await call(request, "POST", "/merchant/kyc", { token: merchant.token, body: KYC_DETAILS });
+}
+
+export async function approve(request: APIRequestContext, merchantId: string) {
+  await call(request, "POST", `/admin/merchants/${merchantId}/approve`, { token: await adminToken(request) });
+}
+
+export async function createApplicant(request: APIRequestContext): Promise<Account> {
+  const merchant = await createPendingMerchant(request);
+  await submitKyc(request, merchant);
+  return merchant;
+}
+
+export async function createMerchant(request: APIRequestContext): Promise<Account> {
+  const merchant = await createApplicant(request);
+  if (!merchant.merchantId) {
+    throw new Error("Merchant signup returned no merchant id");
+  }
+  await approve(request, merchant.merchantId);
+  return merchant;
 }
 
 export async function createFundedCustomer(request: APIRequestContext, amountPaise: number): Promise<Account> {

@@ -9,12 +9,12 @@ export type Shop = {
   refund: (paymentId: string, amountPaise: number) => Promise<void>;
 };
 
-export async function signIn(page: Page, account: Pick<Account, "email" | "password">) {
+export async function signIn(page: Page, account: Pick<Account, "email" | "password">, home: string = "/") {
   await page.goto("/login");
   await page.getByLabel("Work email").fill(account.email);
   await page.getByLabel("Password").fill(account.password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(home);
 }
 
 export const test = base.extend<{ shop: Shop; signedIn: Page }>({
