@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 import { API_URL, setting } from "./env";
 
@@ -171,4 +171,39 @@ export function stripTitles(config: AppConfig): string[] {
 
 export function backendUrl(path: string): string {
   return API_URL + path;
+}
+
+export type PublishedRelease = { id: string; label: number; runtimeVersion: string; message: string };
+
+export async function publishAppRelease(
+  request: APIRequestContext,
+  release: { runtimeVersion: string; message: string },
+): Promise<PublishedRelease> {
+  const token = await adminToken(request);
+  const bundle = Buffer.from(`e2e bundle ${randomUUID()}`);
+  const sha256 = createHash("sha256").update(bundle).digest("hex");
+  const upload = await request.fetch(`${API_URL}/api/v1/admin/app-update-blobs/${sha256}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/octet-stream",
+      "Idempotency-Key": randomUUID(),
+    },
+    data: bundle,
+  });
+  if (!upload.ok()) {
+    throw new Error(`Uploading the bundle returned ${upload.status()}: ${await upload.text()}`);
+  }
+  const draft = await call<{ id: string }>(request, "POST", "/admin/app-releases", {
+    token,
+    body: {
+      platform: "IOS",
+      runtimeVersion: release.runtimeVersion,
+      message: release.message,
+      mandatory: false,
+      entryPath: "main.jsbundle",
+      files: [{ path: "main.jsbundle", sha256, sizeBytes: bundle.length }],
+    },
+  });
+  return call<PublishedRelease>(request, "POST", `/admin/app-releases/${draft.id}/publish`, { token, body: {} });
 }
