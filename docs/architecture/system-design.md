@@ -109,12 +109,12 @@ flowchart LR
         fagain["pay-again<br/>recent shops"]
         fpay["pay<br/>scan, merchant lookup,<br/>PIN sheet, result"]
         ftop["top-up<br/>Razorpay checkout"]
-        fhist["history<br/>list, filters, detail"]
+        fhist["history<br/>periods, filters, detail,<br/>statement export"]
         fprof["profile"]
     end
     subgraph shared["Shared"]
         ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>Reveal, QueryView, Toast ..."]
-        lib["lib<br/>api client, idempotency keeper,<br/>formatters, QR parser,<br/>haptics, count-up"]
+        lib["lib<br/>api client, file download,<br/>idempotency keeper,<br/>formatters, QR parser,<br/>haptics, count-up"]
         theme["theme<br/>colour, type and<br/>motion tokens, light and dark"]
     end
 
@@ -145,6 +145,7 @@ flowchart LR
     appconfig["appconfig<br/>feature flags, banners, banner slots,<br/>banner images, audience facts"]
     reward["reward<br/>cards, coins,<br/>redemptions"]
     spend["spend<br/>spends by period,<br/>pay again"]
+    statement["statement<br/>wallet statement,<br/>CSV and PDF"]
     common["common<br/>errors, idempotency,<br/>security, money, paging"]
 
     auth --> merchant
@@ -168,7 +169,13 @@ flowchart LR
     reward --> ledger
     reward --> account
     spend --> appconfig
+    statement --> ledger
+    statement --> account
+    statement --> payment
+    statement --> auth
 ```
+
+Statements are read from the ledger and drawn as PDF by openhtmltopdf from an XHTML template with the Inter fonts embedded, so the file looks the same on every device.
 
 Every module depends on `common`. Each one has the same layers: `api` (controllers and DTOs), `service`, `domain` (entities and enums) and `repository`.
 

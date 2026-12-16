@@ -24,6 +24,7 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | [Feature flags and home banners](flows/app-config-and-banners.md) | Admin changes flags and banners, phones pick them up with no release |
 | [Rewards](flows/rewards.md) | Winning a reward card, revealing it, redeeming coins into the wallet |
 | [Spends and pay again](flows/spends.md) | Spends by period with categories and shops, and the Pay again row |
+| [History and statements](flows/statement-export.md) | History by period, and the wallet statement as a designed PDF or a CSV |
 
 ## Status
 | Part | State |

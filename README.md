@@ -4,7 +4,7 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 
 ## What it does
 
-- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, pay again in one tap, reward cards that flip to reveal coins, spends by week, month and year as charts, an illustrated home cover and image banners plus feature flags served by the backend, payment PIN with lockout, history with timelines, springy motion and haptics, light and dark.
+- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, pay again in one tap, reward cards that flip to reveal coins, spends by week, month and year as charts, an illustrated home cover and image banners plus feature flags served by the backend, payment PIN with lockout, history by period with timelines, wallet statements as a designed PDF or CSV, springy motion and haptics, light and dark.
 - **Merchant dashboard** (Next.js): KYC onboarding, live payments, refunds, payment timelines, QR code, bank settlements, team invites, webhook delivery log, reconciliation.
 - **Admin console** (Next.js): the platform admin reviews KYC, approves, rejects or suspends merchants, watches fees and payouts, uploads banner creatives, publishes home covers and strips to the app and sets each as one banner or a carousel, and switches features on and off.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
