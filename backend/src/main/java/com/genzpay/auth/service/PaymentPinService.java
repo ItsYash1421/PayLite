@@ -11,7 +11,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -21,15 +20,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class PaymentPinService {
 
     private final PaymentPinRepository pins;
-    private final PasswordEncoder passwordEncoder;
+    private final PinHasher hasher;
     private final PinProperties properties;
     private final Clock clock;
     private final TransactionTemplate ownTransaction;
 
-    public PaymentPinService(PaymentPinRepository pins, PasswordEncoder passwordEncoder, PinProperties properties,
+    public PaymentPinService(PaymentPinRepository pins, PinHasher hasher, PinProperties properties,
             Clock clock, PlatformTransactionManager transactionManager) {
         this.pins = pins;
-        this.passwordEncoder = passwordEncoder;
+        this.hasher = hasher;
         this.properties = properties;
         this.clock = clock;
         this.ownTransaction = new TransactionTemplate(transactionManager);
@@ -54,7 +53,7 @@ public class PaymentPinService {
             }
             verify(userId, request.currentPin());
         }
-        String hash = passwordEncoder.encode(request.pin());
+        String hash = hasher.hash(request.pin());
         ownTransaction.executeWithoutResult(status -> {
             Instant now = clock.instant();
             pins.findByUserIdForUpdate(userId).ifPresentOrElse(
@@ -81,8 +80,12 @@ public class PaymentPinService {
         if (pin.isLockedAt(now)) {
             return Optional.of(locked(pin, now));
         }
-        if (candidate != null && passwordEncoder.matches(candidate, pin.getPinHash())) {
-            pin.recordSuccess(now);
+        if (hasher.matches(candidate, pin.getPinHash())) {
+            if (hasher.needsUpgrade(pin.getPinHash())) {
+                pin.replaceHash(hasher.hash(candidate), now);
+            } else {
+                pin.recordSuccess(now);
+            }
             return Optional.empty();
         }
         int attemptsLeft = pin.recordFailure(properties.maxAttempts(), properties.lockDuration(), now);

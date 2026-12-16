@@ -86,6 +86,7 @@ genzpay:
   pin:
     max-attempts: 5
     lock-duration: PT15M
+    pepper: ${PIN_PEPPER}
   admin:
     email: ${GENZPAY_ADMIN_EMAIL:}
     password: ${GENZPAY_ADMIN_PASSWORD:}
