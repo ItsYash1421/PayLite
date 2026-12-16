@@ -142,7 +142,8 @@ async function ensureActive(merchant, adminToken) {
             account_holder, account_last4, ifsc)
           values ('${profile.id}', '${k.legalName}', '${k.businessType}', '${k.category}', '${k.city}', '${k.pan}',
             '${k.gstin}', '${k.accountHolder}', '${k.accountNumber.slice(-4)}', '${k.ifsc}')
-          on conflict (merchant_id) do nothing;`);
+          on conflict (merchant_id) do nothing;
+          update merchants set handle = 'brewbytescafe4821' where id = '${profile.id}' and handle like 'merchant%';`);
   }
 }
 
