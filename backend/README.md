@@ -1,6 +1,6 @@
 # GenzPay backend
 
-Spring Boot payments service: auth, accounts, a double-entry ledger, payments, refunds and gateway webhooks.
+Spring Boot payments service: auth, accounts, a double-entry ledger, payments, refunds, gateway webhooks, merchant onboarding with KYC review, team invites and bank payouts.
 
 ## Requirements
 
@@ -36,6 +36,8 @@ The service reads `../.env` (or `./.env`) and real environment variables, which 
 | `GATEWAY_PROVIDER` | `simulated` (default, no network) or `razorpay` |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay test-mode key; the service refuses to start in `razorpay` mode unless the id starts with `rzp_test_` |
 | `RAZORPAY_WEBHOOK_SECRET` | Secret that signs incoming webhooks (used in both modes) |
+| `GENZPAY_ADMIN_EMAIL`, `GENZPAY_ADMIN_PASSWORD`, `GENZPAY_ADMIN_NAME` | The platform admin, created on start if both are set and the email is free |
+| `PAYOUT_SETTLE_AFTER` | How long a payout stays `PROCESSING` before the simulated bank pays it, default `PT30S` |
 
 ## Try it
 
@@ -54,7 +56,7 @@ TOKEN=$(curl -s -X POST localhost:8080/api/v1/auth/login -H 'Content-Type: appli
 curl -s localhost:8080/api/v1/wallet -H "Authorization: Bearer $TOKEN"
 ```
 
-A merchant signs up with `"type":"MERCHANT","businessName":"Chai Point"` and gets a settlement account instead of a wallet.
+A merchant signs up with `"type":"MERCHANT","businessName":"Chai Point"` and gets a settlement account instead of a wallet. It starts in `PENDING_KYC` and can't take payments until the platform admin approves its KYC (see [Merchant lifecycle](#merchant-lifecycle)).
 
 Add ₹1,000 to the wallet. This creates a gateway order:
 
@@ -114,6 +116,22 @@ curl -s -X POST localhost:8080/api/v1/payments -H 'Content-Type: application/jso
 | GET | `/api/v1/merchant/balance` | merchant roles | Settlement balance |
 | GET | `/api/v1/merchant/overview?days=14` | merchant roles | Volume, success rate, refunds, fees and net for the last 1–90 days, plus a zero-filled daily series bucketed in IST |
 | GET | `/api/v1/merchant/events` | merchant roles | Server-sent events: `ready` on connect, then `payment` whenever one of the merchant's payments changes; `:ping` every 20 s |
+| GET | `/api/v1/merchant/profile` | merchant roles | Status, rejection or suspension reason, KYC on file, handle, payment address and QR payload |
+| POST | `/api/v1/merchant/kyc` | `MERCHANT_ADMIN` | Business details, PAN, optional GSTIN and bank account; moves the merchant to `UNDER_REVIEW`. Only the last 4 digits of the account are kept |
+| GET | `/api/v1/merchant/team` | merchant roles | Members and pending invites |
+| POST | `/api/v1/merchant/team/invites` | `MERCHANT_ADMIN` | Creates a 7-day viewer invite; the one-time token is returned once and only its SHA-256 is stored |
+| POST | `/api/v1/merchant/team/invites/{id}/revoke` | `MERCHANT_ADMIN` | Revokes a pending invite |
+| GET | `/api/v1/auth/invites/{token}` | anyone | Invite preview: email, business, role |
+| POST | `/api/v1/auth/invites/{token}/accept` | anyone | Creates the viewer and signs them in |
+| GET | `/api/v1/merchant/payouts` | merchant roles | Withdrawals to the bank, newest first, paged |
+| POST | `/api/v1/merchant/payouts` | `MERCHANT_ADMIN` | Withdraws `amountPaise` (₹1 minimum) to the KYC bank account; active merchants only |
+| GET | `/api/v1/merchants/{handle@genzpay}` | `CUSTOMER` | Looks up an active merchant by payment address before paying |
+| GET | `/api/v1/admin/overview` | `PLATFORM_ADMIN` | Merchants by status, oldest application waiting, platform fees, gateway funds, payouts in flight |
+| GET | `/api/v1/admin/merchants`, `/api/v1/admin/merchants/{id}` | `PLATFORM_ADMIN` | List by status (oldest application first); detail has KYC, automatic checks, balance and history |
+| POST | `/api/v1/admin/merchants/{id}/approve` | `PLATFORM_ADMIN` | Activates the merchant and assigns its handle, like `chaipoint4821@genzpay` |
+| POST | `/api/v1/admin/merchants/{id}/reject`, `/suspend` | `PLATFORM_ADMIN` | Needs `{"reason": "…"}`; the merchant sees the reason |
+| POST | `/api/v1/admin/merchants/{id}/reinstate` | `PLATFORM_ADMIN` | Reactivates a suspended merchant |
+| GET | `/api/v1/admin/payouts` | `PLATFORM_ADMIN` | Every payout, optional `status` filter |
 | POST | `/api/v1/webhooks/razorpay` | gateway | HMAC-checked with `X-Razorpay-Signature`; no `Idempotency-Key` (deduped by `X-Razorpay-Event-Id`) |
 
 Every error has one shape:
@@ -144,8 +162,38 @@ Every error has one shape:
 | `TopUpIT` | Webhook credits once (repeat, new event id, 12 parallel deliveries); bad signature changes nothing; checkout confirm; failure then late capture; wrong amount not credited |
 | `WalletPaymentIT` | Payment splits into merchant and fee; low balance gives a `FAILED` payment; merchant list, filter, timeline; role checks |
 | `RefundIT` | Partial then full refund returns everything; over-refund 422; failed payment 409; 10 parallel refunds of ₹30 on ₹100 let exactly 3 through |
+| `PlatformAdminIT` | The admin is created from settings once; only `PLATFORM_ADMIN` reaches `/admin` |
+| `MerchantTest`, `MerchantOnboardingIT` | Every lifecycle transition; KYC checks; approve gives a handle and QR; reject and resubmit; suspended merchants can't take payments; audit history |
+| `TeamInviteIT` | Invite, preview, accept once; revoked and reused tokens fail; viewers can read but can't invite or submit KYC; invites stay inside their merchant |
+| `PayoutIT` | Payout moves money to clearing then to the bank with a UTR; insufficient funds; inactive merchant; idempotent replay; 8 parallel withdrawals never overdraw |
 
 ## Design notes
+
+### Merchant lifecycle
+
+```
+PENDING_KYC ──submit KYC──► UNDER_REVIEW ──approve──► ACTIVE ◄──reinstate──┐
+                               │    ▲                    │                  │
+                            reject  └─resubmit─┐      suspend               │
+                               ▼               │         ▼                  │
+                            REJECTED ──────────┘     SUSPENDED ─────────────┘
+```
+
+- `MerchantStatus` holds the allowed moves; anything else is `409 INVALID_MERCHANT_STATE`. Each move writes a `merchant_events` row with the actor and reason.
+- Only `ACTIVE` merchants can take payments (`409 MERCHANT_NOT_ACTIVE`) or withdraw.
+- The review page runs automatic checks: the PAN's fourth letter matches the business type, the GSTIN contains the PAN, the bank account holder matches the business or owner, and the IFSC belongs to a known bank.
+- The platform admin is one account bootstrapped from `GENZPAY_ADMIN_*`. Merchants can't sign up as admins.
+
+### Payouts
+
+A withdrawal is two journals through a `PAYOUT_CLEARING` system account:
+
+| When | Journal | Debit | Credit |
+| --- | --- | --- | --- |
+| Merchant withdraws | `PAYOUT` | `MERCHANT_SETTLEMENT` | `PAYOUT_CLEARING` |
+| Bank confirms | `PAYOUT_SETTLEMENT` | `PAYOUT_CLEARING` | `GATEWAY_CLEARING` |
+
+The money leaves the merchant's balance at once, so it can't be spent twice. The settlement account is locked for the withdrawal, which serialises parallel requests. A scheduled job stands in for the bank: after `PAYOUT_SETTLE_AFTER` it marks the payout `PAID` with a UTR like `GPAY261216` followed by 8 digits. The `PAYOUT_CLEARING` balance is the money in flight.
 
 ### Package layout
 
