@@ -1,7 +1,8 @@
-export type FeatureKey = 'SCAN_PAY' | 'ADD_MONEY' | 'PAY_AGAIN' | 'REWARDS' | 'SPENDS' | 'HOME_BANNERS';
+export type FeatureKey = 'SCAN_PAY' | 'ADD_MONEY' | 'PAY_AGAIN' | 'REWARDS' | 'SPENDS' | 'HOME_BANNERS' | 'HOME_HERO';
 
 export type BannerArt = 'COINS' | 'SCAN' | 'WALLET' | 'SHIELD' | 'GIFT' | 'CHART' | 'RECEIPT';
 export type BannerTone = 'NAVY' | 'CYAN' | 'GREEN' | 'AMBER';
+export type BannerPlacement = 'HERO' | 'STRIP';
 export type BannerTarget = 'ADD_MONEY' | 'SCAN' | 'REWARDS' | 'SPENDS' | 'HISTORY' | 'WALLET_PIN';
 
 export type HomeBanner = {
@@ -13,6 +14,7 @@ export type HomeBanner = {
   ctaLabel?: string;
   ctaTarget?: BannerTarget;
   imageUrl?: string;
+  placement: BannerPlacement;
 };
 
 export type AppConfig = {

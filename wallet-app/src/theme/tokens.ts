@@ -28,6 +28,9 @@ export type Palette = {
   coin: string;
   coinInk: string;
   chart: string;
+  heroBase: string;
+  heroScrim: string;
+  onHeroFaint: string;
 };
 
 export const lightPalette: Palette = {
@@ -60,6 +63,9 @@ export const lightPalette: Palette = {
   coin: '#f5b301',
   coinInk: '#8a5a00',
   chart: '#99e1f7',
+  heroBase: '#0d1c45',
+  heroScrim: 'rgba(4, 10, 32, 0.34)',
+  onHeroFaint: 'rgba(255, 255, 255, 0.42)',
 };
 
 export const darkPalette: Palette = {
@@ -92,6 +98,9 @@ export const darkPalette: Palette = {
   coin: '#f7c33c',
   coinInk: '#6b4500',
   chart: '#1d6f8c',
+  heroBase: '#0a1533',
+  heroScrim: 'rgba(0, 0, 0, 0.4)',
+  onHeroFaint: 'rgba(255, 255, 255, 0.42)',
 };
 
 export const space = {

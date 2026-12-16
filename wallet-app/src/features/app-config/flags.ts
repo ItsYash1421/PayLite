@@ -7,6 +7,7 @@ export const ALL_ON: Record<FeatureKey, boolean> = {
   REWARDS: true,
   SPENDS: true,
   HOME_BANNERS: true,
+  HOME_HERO: true,
 };
 
 export function flagsOf(config: AppConfig | undefined): Record<FeatureKey, boolean> {
