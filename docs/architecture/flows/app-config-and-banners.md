@@ -12,10 +12,16 @@ sequenceDiagram
     participant W as Wallet app
     actor C as Customer
 
-    P->>D: Home banners, New banner: title, art, tone, CTA, audience, dates
-    D->>D: live preview drawn with the app's art and tones
+    P->>D: Home banners, New banner: placement, title, CTA, audience, dates
+    opt upload a creative
+        P->>D: Upload image (PNG or JPEG)
+        D->>S: POST /admin/banner-images?name= raw bytes (Idempotency-Key)
+        S->>S: check magic bytes, decode, 1 MB and 4096 px caps, SHA-256
+        S->>DB: insert banner_images, or return the image with the same SHA-256
+    end
+    D->>D: preview in the cover (375 x 460) or strip (343 x 120) frame,<br/>or drawn with the app's art and tones when there is no image
     D->>S: POST /admin/banners (Idempotency-Key)
-    S->>S: validate lengths, https image, dates, CTA pairs
+    S->>S: validate lengths, image exists, a cover has an image, dates, CTA pairs
     S->>DB: insert banner
     P->>D: Feature flags, switch SPENDS off
     D->>S: PUT /admin/flags/SPENDS {enabled: false}
@@ -24,11 +30,28 @@ sequenceDiagram
     C->>W: opens the app, or brings it back to the foreground
     W->>S: GET /app/config
     S->>DB: flags, live banners, audience facts for this customer
-    S->>S: keep banners live now and matching the audience<br/>(no payments, has payments, has coins), top 6 by priority
-    S-->>W: {flags, banners}
-    W->>W: hide Spends tab, keep only allowed quick actions,<br/>carousel shows banners, CTA only if its feature is on
-    C->>W: taps a banner CTA
+    S->>S: keep banners live now and matching the audience<br/>(no payments, has payments, has coins),<br/>up to 4 covers (HOME_HERO) then 6 strips (HOME_BANNERS) by priority
+    S-->>W: {flags, banners with placement and imageUrl}
+    W->>W: hide Spends tab, keep only allowed quick actions,<br/>covers behind the header, strips under the actions,<br/>tap opens only if its feature is on
+    W->>S: GET /banner-images/{id} (public, no token)
+    S-->>W: bytes, Cache-Control immutable for a year, ETag = SHA-256
+    C->>W: taps a banner
     W->>W: route to Add money, Scan, Rewards, Spends, History or PIN
 ```
 
-Turning a flag off also stops its writes on the server: `POST /wallet/payments` with `SCAN_PAY` off and `POST /wallet/top-ups` with `ADD_MONEY` off return `403 FEATURE_DISABLED`. A deep link into a paused screen shows the `FeatureGate` paused state instead. Covered by `AppConfigIT` and the dashboard's `app-config.spec.ts`.
+## Home layout
+
+```mermaid
+flowchart TB
+    config["GET /app/config"] --> split{"placement"}
+    split -->|HERO and HOME_HERO on| hero["Cover carousel<br/>full width behind the status bar,<br/>header and coins chip on top,<br/>light status bar while Home is focused"]
+    split -->|STRIP and HOME_BANNERS on| strip["Strip carousel<br/>wide image cards with a peek of the next,<br/>drawn PromoBanner when there is no image"]
+    hero --> balance["Balance card overlaps the cover's lower edge"]
+    split -->|no cover| plain["Plain header on the page background"]
+    plain --> balance
+    balance --> actions["Quick actions"] --> strip --> again["Pay again or recent activity"]
+```
+
+Both carousels auto-advance (covers every 5.5 s with a slow zoom, strips every 5 s), pause while a finger is on them, and stay still with Reduce Motion on. Images fade in when they load. A cover image is 1125 × 1380 and a strip 1029 × 360 (3× the point size); the launch creatives are seeded by `V17__seed_launch_creatives` from `backend/src/main/resources/banner-art/`. They pair AI illustrations without text with type set afterwards (Instrument Serif italic and Inter), so headlines stay sharp and spelled right.
+
+Turning a flag off also stops its writes on the server: `POST /wallet/payments` with `SCAN_PAY` off and `POST /wallet/top-ups` with `ADD_MONEY` off return `403 FEATURE_DISABLED`. A deep link into a paused screen shows the `FeatureGate` paused state instead. Covered by `AppConfigIT`, `BannerImagesIT` and the dashboard's `app-config.spec.ts`.

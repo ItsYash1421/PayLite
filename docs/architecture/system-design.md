@@ -103,7 +103,7 @@ flowchart LR
         fpin["pin<br/>set and change PIN"]
         fwallet["wallet<br/>balance, home"]
         fconfig["app-config<br/>flags, FeatureGate,<br/>refresh on foreground"]
-        fbanner["banners<br/>art, carousel,<br/>CTA routing"]
+        fbanner["banners<br/>cover and strip carousels,<br/>image fade-in, CTA routing"]
         freward["rewards<br/>coins, flip cards,<br/>redeem"]
         fspend["spends<br/>periods, bar chart,<br/>categories, shops"]
         fagain["pay-again<br/>recent shops"]
@@ -126,7 +126,7 @@ flowchart LR
 
 Motion comes from one place too: spring settings in `theme` (`press`, `settle`, `pop`), the `Reveal` wrapper for staggered entrances, and `lib/haptics` for taps, selections, success and errors. Screens never pick their own timings.
 
-Home, the tab bar and the money screens read one config query (`GET /app/config`): the feature flags and the banners chosen for this customer. It refetches every minute and whenever the app comes back to the foreground, so a flag or banner changed in the admin console reaches phones without an app release. A flag that is off removes its tab and quick action, and `FeatureGate` shows a paused screen to anyone who arrives by deep link.
+Home, the tab bar and the money screens read one config query (`GET /app/config`): the feature flags and the banners chosen for this customer. It refetches every minute and whenever the app comes back to the foreground, so a flag or banner changed in the admin console reaches phones without an app release. A flag that is off removes its tab and quick action, and `FeatureGate` shows a paused screen to anyone who arrives by deep link. Banner creatives are uploaded in the admin console, stored in Postgres and served by the public `GET /api/v1/banner-images/{id}` with a year-long immutable cache and the SHA-256 as ETag, so phones download each image once.
 
 Every POST carries an `Idempotency-Key`. One keeper in `lib` decides when a key is reused: only when the same input is retried after a network failure. Once the server has answered, even with an error, the next attempt gets a new key.
 
@@ -142,7 +142,7 @@ flowchart LR
     payout["payout<br/>withdrawals, settler"]
     webhook["webhook<br/>Razorpay events"]
     admin["admin<br/>platform overview"]
-    appconfig["appconfig<br/>feature flags, banners,<br/>audience facts"]
+    appconfig["appconfig<br/>feature flags, banners,<br/>banner images, audience facts"]
     reward["reward<br/>cards, coins,<br/>redemptions"]
     spend["spend<br/>spends by period,<br/>pay again"]
     common["common<br/>errors, idempotency,<br/>security, money, paging"]

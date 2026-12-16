@@ -28,6 +28,8 @@ erDiagram
     coin_redemptions ||--|| journal_entries : "posts coins:id"
     users ||--o{ feature_flags : "last changed"
     users ||--o{ banners : "publishes"
+    users ||--o{ banner_images : "uploads"
+    banner_images ||--o{ banners : "pictured in"
 
     merchants {
         uuid id PK
@@ -147,7 +149,7 @@ erDiagram
         timestamptz locked_until
     }
     feature_flags {
-        varchar key PK "SCAN_PAY, ADD_MONEY, PAY_AGAIN, REWARDS, SPENDS, HOME_BANNERS"
+        varchar key PK "SCAN_PAY, ADD_MONEY, PAY_AGAIN, REWARDS, SPENDS, HOME_BANNERS, HOME_HERO"
         boolean enabled
         varchar description
         uuid updated_by_user_id FK
@@ -161,11 +163,24 @@ erDiagram
         varchar cta_label
         varchar cta_target "ADD_MONEY, SCAN, REWARDS, SPENDS, HISTORY, WALLET_PIN"
         varchar image_url "https only"
+        uuid image_id FK "uploaded creative"
+        varchar placement "HERO cover or STRIP"
         varchar audience "EVERYONE, NO_PAYMENTS, HAS_PAYMENTS, HAS_COINS"
         int priority
         boolean active
         timestamptz starts_at
         timestamptz ends_at
+    }
+    banner_images {
+        uuid id PK
+        varchar name UK "80 chars max"
+        varchar content_type "image/png or image/jpeg"
+        int width "1 to 4096"
+        int height "1 to 4096"
+        int size_bytes "1 MB max"
+        varchar sha256 UK "same bytes are stored once"
+        bytea bytes
+        uuid created_by_user_id FK
     }
     reward_cards {
         uuid id PK
@@ -199,5 +214,6 @@ erDiagram
 - `payouts`: amount above zero; `PAID` needs a UTR and a paid time.
 - `accounts`: one settlement account per merchant, one wallet per customer, one row per system account (now including `REWARDS`).
 - `reward_cards`: one card per payment; coins above zero; `REVEALED` needs `revealed_at`, `VOID` needs `voided_at`.
-- `banners`: title and body length caps, `https` images only, `ends_at` after `starts_at`, known art, tone, target and audience values.
+- `banners`: title and body length caps, `https` images only, `ends_at` after `starts_at`, known art, tone, target, audience and placement values; a `HERO` banner must point at an uploaded image.
+- `banner_images`: PNG or JPEG only, at most 1 MB and 4096 px a side, unique name and unique SHA-256.
 - A customer's coin balance is derived, never stored: revealed card coins minus redeemed coins.
