@@ -5,7 +5,8 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 ## What it does
 
 - **Wallet app** (React Native): add money, pay a merchant by QR, send and split with friends, transaction history, PIN lock.
-- **Merchant dashboard** (Next.js): live payments, refunds, payment timelines, webhook delivery log, reconciliation, team roles.
+- **Merchant dashboard** (Next.js): KYC onboarding, live payments, refunds, payment timelines, QR code, bank settlements, team invites, webhook delivery log, reconciliation.
+- **Admin console** (Next.js): the platform admin reviews KYC, approves, rejects or suspends merchants, and watches fees and payouts.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
 
 ![Merchant dashboard](docs/screenshots/dashboard-overview-light.jpg)
