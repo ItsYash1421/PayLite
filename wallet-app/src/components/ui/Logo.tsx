@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import Svg, { G, Path, Rect } from 'react-native-svg';
 import { space, useTheme } from '../../theme';
 import { AppText } from './AppText';
 
@@ -11,17 +11,9 @@ export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 240 240" accessibilityElementsHidden importantForAccessibility="no">
       <Rect width={240} height={240} rx={53} fill={colors.mark} />
-      <G transform="translate(-8 0)">
-        <Path
-          d="M158 77C148 68 135 64 121 64C90 64 65 89 65 120C65 151 90 176 121 176C151 176 175 152 175 122H121"
-          stroke={colors.onMark}
-          strokeWidth={19}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <Path d="M159 106L175 122L159 138" stroke={colors.onMark} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <Circle cx={195} cy={122} r={6} fill={colors.accent} />
+      <G transform="translate(-3 0)">
+        <Path d="M158.4 80.2A55.3 55.3 0 1 0 175 125.8" stroke={colors.onMark} strokeWidth={28} strokeLinecap="round" fill="none" />
+        <Path d="M182 118.6H128.4" stroke={colors.accent} strokeWidth={26.3} strokeLinecap="round" fill="none" />
       </G>
     </Svg>
   );
