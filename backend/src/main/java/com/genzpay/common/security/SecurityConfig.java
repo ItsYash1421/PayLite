@@ -21,7 +21,7 @@ public class SecurityConfig {
 
     public static final String[] PUBLIC_POST_PATHS = {"/api/v1/auth/signup", "/api/v1/auth/login",
             "/api/v1/webhooks/**", "/api/v1/auth/invites/*/accept"};
-    public static final String[] PUBLIC_GET_PATHS = {"/api/v1/auth/invites/*"};
+    public static final String[] PUBLIC_GET_PATHS = {"/api/v1/auth/invites/*", "/api/v1/banner-images/*"};
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,

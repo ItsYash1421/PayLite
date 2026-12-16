@@ -32,6 +32,8 @@ public enum ErrorCode {
     PAYMENT_NOT_CAPTURED(HttpStatus.CONFLICT, "The gateway has not captured this payment"),
     GATEWAY_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "Payment gateway is not reachable"),
     INVALID_REWARD_STATE(HttpStatus.CONFLICT, "Reward card is not in a state that allows this"),
+    IMAGE_NOT_ACCEPTED(HttpStatus.UNPROCESSABLE_ENTITY, "Upload a PNG or JPEG of at most 1 MB and 4096 pixels a side"),
+    IMAGE_NAME_TAKEN(HttpStatus.CONFLICT, "Another image already uses this name"),
     NOT_ENOUGH_COINS(HttpStatus.UNPROCESSABLE_ENTITY, "Not enough coins"),
     FEATURE_DISABLED(HttpStatus.FORBIDDEN, "This feature is turned off right now"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
