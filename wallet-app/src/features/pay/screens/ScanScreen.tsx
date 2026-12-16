@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
 import { Camera, CameraApi } from 'react-native-camera-kit';
 import { MainScreenProps } from '../../../app/navigation/types';
-import { AppText, Button, Card, EmptyState, Header, Icon, Input, Pressable, Screen, useToast } from '../../../components/ui';
+import { AppText, Button, Card, Header, Icon, Input, Pressable, Screen, useToast } from '../../../components/ui';
 import { normalizeAddress, parsePayQr } from '../../../lib/qr';
 import { radius, space, useTheme } from '../../../theme';
-import { useFlags } from '../../app-config/hooks';
 import { BannerArt } from '../../banners/components/BannerArt';
 import { BANNER_TONES } from '../../banners/tones';
+import { FeatureGate } from '../../app-config/components/FeatureGate';
 
 const REPEAT_TOAST_MS = 2500;
 
@@ -53,7 +53,7 @@ function CameraBlocked() {
   );
 }
 
-export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
+function ScanContent({ navigation }: MainScreenProps<'Scan'>) {
   const { colors } = useTheme();
   const toast = useToast();
   const camera = useRef<CameraApi>(null);
@@ -83,8 +83,6 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
     [navigation, toast],
   );
 
-  const flags = useFlags();
-
   const payByHandle = () => {
     const address = normalizeAddress(handle);
     if (!address) {
@@ -93,14 +91,6 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
     }
     navigation.replace('Pay', { pa: address });
   };
-
-  if (!flags.SCAN_PAY) {
-    return (
-      <Screen header={<Header title="Scan & pay" onBack={navigation.goBack} />}>
-        <EmptyState icon="scan" title="Scan & pay is paused" message="Paying shops is switched off for a little while. Your balance is safe." />
-      </Screen>
-    );
-  }
 
   return (
     <Screen background="scanner" padded={false}>
@@ -134,16 +124,18 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
             </View>
           ) : null}
         </View>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: torch }}
-          onPress={() => setTorch(value => !value)}
-          style={[styles.torch, { borderColor: colors.fgMuted }, torch && { backgroundColor: colors.accent }]}>
-          <Icon name="flash" tone={torch ? 'onAccent' : 'onScanner'} size={18} />
-          <AppText variant="captionStrong" tone={torch ? 'onAccent' : 'onScanner'}>
-            Torch
-          </AppText>
-        </Pressable>
+        {access === 'allowed' ? (
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: torch }}
+            onPress={() => setTorch(value => !value)}
+            style={[styles.torch, { borderColor: colors.fgMuted }, torch && { backgroundColor: colors.accent }]}>
+            <Icon name="flash" tone={torch ? 'onAccent' : 'onScanner'} size={18} />
+            <AppText variant="captionStrong" tone={torch ? 'onAccent' : 'onScanner'}>
+              Torch
+            </AppText>
+          </Pressable>
+        ) : null}
       </View>
       <View style={styles.bottom}>
         <Card style={styles.handle}>
@@ -187,3 +179,11 @@ const styles = StyleSheet.create({
   bottom: { paddingHorizontal: space.lg, paddingBottom: space.lg },
   handle: { gap: space.md },
 });
+
+export function ScanScreen(props: MainScreenProps<'Scan'>) {
+  return (
+    <FeatureGate feature="SCAN_PAY" title="Scan & pay" icon="scan" message="Paying shops is switched off for a little while. Your balance is safe." onBack={props.navigation.goBack}>
+      <ScanContent {...props} />
+    </FeatureGate>
+  );
+}

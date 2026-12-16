@@ -19,12 +19,7 @@ import { QuickAction, QuickActions } from '../components/QuickActions';
 import { RecentActivity } from '../components/RecentActivity';
 import { useRefreshMoney } from '../hooks';
 
-function RewardNudge({ onOpen }: { onOpen: () => void }) {
-  const summary = useRewardSummary();
-  const locked = summary.data?.lockedCards ?? 0;
-  if (locked === 0) {
-    return null;
-  }
+function RewardNudge({ locked, onOpen }: { locked: number; onOpen: () => void }) {
   return (
     <PromoBanner
       testID="reward-nudge"
@@ -50,6 +45,8 @@ export function HomeScreen() {
     setRefreshing(true);
     await Promise.all([refreshMoney(), config.refetch()]).finally(() => setRefreshing(false));
   };
+  const rewards = useRewardSummary(flags.REWARDS);
+  const lockedCards = flags.REWARDS ? rewards.data?.lockedCards ?? 0 : 0;
   const openRewards = () => navigation.navigate('Rewards', {});
   const banners = flags.HOME_BANNERS ? config.data?.banners ?? [] : [];
   const showCta = (banner: HomeBanner) => Boolean(banner.ctaLabel) && targetAvailable(banner.ctaTarget, flags);
@@ -83,9 +80,9 @@ export function HomeScreen() {
       <Reveal index={2}>
         <QuickActions actions={actions} />
       </Reveal>
-      {flags.REWARDS ? (
+      {lockedCards > 0 ? (
         <Reveal index={3}>
-          <RewardNudge onOpen={openRewards} />
+          <RewardNudge locked={lockedCards} onOpen={openRewards} />
         </Reveal>
       ) : null}
       {banners.length > 0 ? (
@@ -98,7 +95,7 @@ export function HomeScreen() {
         </Reveal>
       ) : null}
       <Reveal index={5}>
-        {flags.PAY_AGAIN ? (
+        {flags.PAY_AGAIN && flags.SCAN_PAY ? (
           <PayAgain
             canScan={flags.SCAN_PAY}
             onScan={() => navigation.navigate('Scan')}

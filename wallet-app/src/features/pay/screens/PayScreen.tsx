@@ -14,8 +14,9 @@ import { AmountField } from '../components/AmountField';
 import { MerchantSummary } from '../components/MerchantSummary';
 import { PinSheet } from '../components/PinSheet';
 import { useMerchant, usePay } from '../hooks';
+import { FeatureGate } from '../../app-config/components/FeatureGate';
 
-export function PayScreen({ navigation, route }: MainScreenProps<'Pay'>) {
+function PayContent({ navigation, route }: MainScreenProps<'Pay'>) {
   const address = normalizeAddress(route.params.pa ?? '');
   const merchant = useMerchant(address);
   return (
@@ -168,3 +169,11 @@ const styles = StyleSheet.create({
   note: { borderRadius: radius.md, paddingHorizontal: space.md + 2, minHeight: 48, fontFamily: fontFamily.regular, fontSize: 15 },
   footer: { paddingHorizontal: space.xxl, paddingBottom: space.lg },
 });
+
+export function PayScreen(props: MainScreenProps<'Pay'>) {
+  return (
+    <FeatureGate feature="SCAN_PAY" title="Scan & pay" icon="scan" message="Paying shops is switched off for a little while. Your balance is safe." onBack={props.navigation.goBack}>
+      <PayContent {...props} />
+    </FeatureGate>
+  );
+}

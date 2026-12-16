@@ -10,10 +10,11 @@ import { AmountField } from '../../pay/components/AmountField';
 import { useWallet } from '../../wallet/hooks';
 import { useAddMoney } from '../hooks';
 import { CheckoutCancelled } from '../razorpay';
+import { FeatureGate } from '../../app-config/components/FeatureGate';
 
 const QUICK_AMOUNTS = [20_000, 50_000, 100_000, 200_000];
 
-export function AddMoneyScreen({ navigation }: MainScreenProps<'AddMoney'>) {
+function AddMoneyContent({ navigation }: MainScreenProps<'AddMoney'>) {
   const { colors } = useTheme();
   const toast = useToast();
   const wallet = useWallet();
@@ -113,3 +114,11 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md },
   noteText: { flex: 1 },
 });
+
+export function AddMoneyScreen(props: MainScreenProps<'AddMoney'>) {
+  return (
+    <FeatureGate feature="ADD_MONEY" title="Add money" icon="plus" message="Adding money is switched off for a little while. Your balance is safe." onBack={props.navigation.goBack}>
+      <AddMoneyContent {...props} />
+    </FeatureGate>
+  );
+}

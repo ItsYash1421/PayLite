@@ -7,7 +7,7 @@ import { PromoBanner } from '../../banners/components/PromoBanner';
 import { Payee } from '../api';
 import { usePayees } from '../hooks';
 
-const BUBBLE_WIDTH = 72;
+const BUBBLE_WIDTH = 84;
 
 type Props = {
   canScan: boolean;
@@ -24,7 +24,7 @@ function PayeeBubble({ payee, onPress }: { payee: Payee; onPress: () => void }) 
       onPress={onPress}
       style={styles.bubble}>
       <Avatar name={payee.name} tone="accent" large />
-      <AppText variant="captionStrong" numberOfLines={1} align="center">
+      <AppText variant="captionStrong" numberOfLines={2} align="center" style={styles.name}>
         {payee.name}
       </AppText>
       <AppText variant="micro" tone="fgMuted" numberOfLines={1}>
@@ -82,4 +82,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, paddingHorizontal: space.lg },
   row: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   bubble: { width: BUBBLE_WIDTH, alignItems: 'center', gap: space.xs },
+  name: { minHeight: 34 },
 });
