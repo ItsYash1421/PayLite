@@ -4,16 +4,16 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 
 ## What it does
 
-- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, payment PIN with lockout, history with timelines, light and dark.
+- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, payment PIN with lockout, history with timelines, springy motion and haptics, light and dark.
 - **Merchant dashboard** (Next.js): KYC onboarding, live payments, refunds, payment timelines, QR code, bank settlements, team invites, webhook delivery log, reconciliation.
 - **Admin console** (Next.js): the platform admin reviews KYC, approves, rejects or suspends merchants, and watches fees and payouts.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
 
 ![Merchant dashboard](docs/screenshots/dashboard-overview-light.jpg)
 
-| Wallet home | Pay | PIN | Receipt |
-| --- | --- | --- | --- |
-| ![Wallet home](docs/screenshots/wallet-home.jpg) | ![Pay](docs/screenshots/wallet-pay.jpg) | ![PIN sheet](docs/screenshots/wallet-pin-sheet.jpg) | ![Receipt](docs/screenshots/wallet-payment-success.jpg) |
+| Launch | Wallet home | Pay | PIN | Receipt |
+| --- | --- | --- | --- | --- |
+| ![Launch](docs/screenshots/wallet-launch.jpg) | ![Wallet home](docs/screenshots/wallet-home.jpg) | ![Pay](docs/screenshots/wallet-pay.jpg) | ![PIN sheet](docs/screenshots/wallet-pin-sheet.jpg) | ![Receipt](docs/screenshots/wallet-payment-success.jpg) |
 
 ## Architecture
 
