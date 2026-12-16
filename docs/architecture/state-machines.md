@@ -73,3 +73,34 @@ stateDiagram-v2
 
 A card is issued in the same transaction that settles the payment, and only while the `REWARDS` flag is on. A revealed card stays revealed even after a refund: the coins were already shown to the customer.
 
+
+## Webhook delivery
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: event committed with the money change
+    PENDING --> SUCCEEDED: endpoint answers 2xx
+    PENDING --> RETRYING: error, timeout or non-2xx
+    RETRYING --> SUCCEEDED: a later attempt answers 2xx
+    RETRYING --> RETRYING: fails again, next try after 1 min, 5 min, 30 min, 2 h, 12 h
+    PENDING --> DEAD: endpoint paused
+    RETRYING --> DEAD: 6th attempt fails, or endpoint paused
+    RETRYING --> PENDING: merchant sends it again
+    SUCCEEDED --> PENDING: merchant sends it again
+    DEAD --> PENDING: merchant sends it again
+    SUCCEEDED --> [*]
+    DEAD --> [*]
+```
+
+`DeliveryStatus` holds these transitions, and `WebhookDelivery` refuses any other with `INVALID_DELIVERY_STATE`. Every attempt is kept in `webhook_attempts` with its status code, error, duration and the first 1,000 characters of the answer.
+
+## Reconciliation run
+
+```mermaid
+stateDiagram-v2
+    [*] --> RUNNING: nightly at 00:30 IST, or an admin runs a day
+    RUNNING --> COMPLETED: checks done, mismatches saved
+    RUNNING --> FAILED: a check threw
+    COMPLETED --> [*]
+    FAILED --> [*]
+```
