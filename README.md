@@ -56,7 +56,7 @@ To fill the dashboard with demo data, start the backend with `GATEWAY_PROVIDER=s
 4. Merchant onboarding, KYC review, QR, team and payouts (done)
 5. Wallet app (done)
 6. Feature flags, home banners, rewards and spends (done)
-7. Outgoing webhooks and reconciliation
+7. Outgoing webhooks and reconciliation (done)
 8. Load test, deploy and demo
 
 Details in [docs/ROADMAP.md](docs/ROADMAP.md).
