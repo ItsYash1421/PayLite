@@ -1,5 +1,6 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { AnimatedRef } from 'react-native-reanimated';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { Palette, space, useTheme } from '../../theme';
 
@@ -13,6 +14,7 @@ type Props = {
   footer?: React.ReactNode;
   edges?: Edge[];
   padded?: boolean;
+  scrollRef?: AnimatedRef<Animated.ScrollView>;
 };
 
 export function Screen({
@@ -25,10 +27,13 @@ export function Screen({
   footer,
   edges = ['top', 'bottom'],
   padded = true,
+  scrollRef,
 }: Props) {
   const { colors } = useTheme();
   const content = scroll ? (
-    <ScrollView
+    <Animated.ScrollView
+      ref={scrollRef}
+      scrollEventThrottle={16}
       contentContainerStyle={[styles.scroll, padded && styles.padded]}
       keyboardShouldPersistTaps="handled"
       refreshControl={
@@ -37,7 +42,7 @@ export function Screen({
         ) : undefined
       }>
       {children}
-    </ScrollView>
+    </Animated.ScrollView>
   ) : (
     <View style={[styles.fill, padded && styles.padded]}>{children}</View>
   );
