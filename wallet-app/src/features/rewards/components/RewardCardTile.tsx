@@ -9,17 +9,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { AppText, Pressable } from '../../../components/ui';
-import { formatPaise } from '../../../lib/format';
+import { AppText, PillButton, Pressable } from '../../../components/ui';
+import { formatDate, formatRupeesShort } from '../../../lib/format';
 import { haptics } from '../../../lib/haptics';
 import { useCountUp } from '../../../lib/use-count-up';
 import { motion, radius, space, useTheme } from '../../../theme';
 import { BannerArt } from '../../banners/components/BannerArt';
 import { BANNER_TONES } from '../../banners/tones';
 import { RewardCard } from '../types';
+import { CoinGlyph } from './CoinGlyph';
 
 const FLIP_MS = 420;
-const TILE_HEIGHT = 168;
+const TILE_HEIGHT = 200;
+const BADGE = 40;
 
 type Props = {
   card: RewardCard;
@@ -30,11 +32,11 @@ type Props = {
 
 function Pattern() {
   const { colors } = useTheme();
-  const rows = Array.from({ length: 9 }, (_, index) => index * 22 - 40);
+  const rows = Array.from({ length: 11 }, (_, index) => index * 22 - 60);
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 160 168" preserveAspectRatio="xMidYMid slice">
+    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice">
       {rows.map(offset => (
-        <Path key={offset} d={`M${offset} 0L${offset + 168} 168`} stroke={colors.onMarkSoft} strokeWidth={8} />
+        <Path key={offset} d={`M${offset} 0L${offset + 200} 200`} stroke={colors.onMarkSoft} strokeWidth={8} />
       ))}
     </Svg>
   );
@@ -43,9 +45,12 @@ function Pattern() {
 function CoinsWon({ coins }: { coins: number }) {
   const shown = useCountUp(coins);
   return (
-    <AppText variant="title" accessibilityLabel={`${coins} coins`}>
-      +{shown}
-    </AppText>
+    <View style={styles.won} accessibilityLabel={`${coins} coins`}>
+      <AppText variant="amount">+{shown}</AppText>
+      <AppText variant="caption" tone="fgMuted">
+        coins
+      </AppText>
+    </View>
   );
 }
 
@@ -80,6 +85,7 @@ export function RewardCardTile({ card, revealing, onReveal, highlight }: Props) 
     opacity: flip.value > 90 ? 1 : 0,
   }));
 
+  const shop = card.merchantName ?? 'Your payment';
   const from = card.merchantName ? `Paid ${card.merchantName}` : 'Your payment';
   return (
     <Pressable
@@ -95,22 +101,30 @@ export function RewardCardTile({ card, revealing, onReveal, highlight }: Props) 
       style={styles.tile}>
       <Animated.View style={[styles.face, { backgroundColor: colors.mark }, front, revealing && styles.busy]}>
         <Pattern />
-        <BannerArt art="GIFT" tone={BANNER_TONES.NAVY} size={56} />
-        <View style={styles.copy}>
-          <AppText variant="label" tone="onMark">
-            {revealing ? 'Revealing…' : 'Tap to reveal'}
-          </AppText>
-          <AppText variant="micro" tone="onMarkMuted" numberOfLines={1}>
-            {from}
+        <AppText variant="micro" tone="onMarkMuted" numberOfLines={1}>
+          {from}
+        </AppText>
+        <View style={styles.gift}>
+          <BannerArt art="GIFT" tone={BANNER_TONES.NAVY} size={72} />
+        </View>
+        <PillButton tone="light" block label={revealing ? 'Revealing…' : 'Tap to reveal'} />
+      </Animated.View>
+      <Animated.View style={[styles.face, styles.back, { backgroundColor: colors.surface, borderColor: colors.line }, back]}>
+        <View style={styles.top}>
+          <View style={[styles.badge, { backgroundColor: colors.warningSoft }]}>
+            <CoinGlyph size={24} />
+          </View>
+          <AppText variant="micro" tone="fgMuted">
+            {formatDate(card.revealedAt ?? card.createdAt)}
           </AppText>
         </View>
-      </Animated.View>
-      <Animated.View style={[styles.face, styles.back, { backgroundColor: colors.warningSoft, borderColor: colors.line }, back]}>
-        <BannerArt art="COINS" tone={BANNER_TONES.AMBER} size={48} />
-        <View style={styles.copy}>
-          {revealed && card.coins !== undefined ? <CoinsWon coins={card.coins} /> : null}
+        {revealed && card.coins !== undefined ? <CoinsWon coins={card.coins} /> : null}
+        <View style={[styles.foot, { borderTopColor: colors.line }]}>
+          <AppText variant="captionStrong" numberOfLines={1}>
+            {shop}
+          </AppText>
           <AppText variant="micro" tone="fgMuted" numberOfLines={1}>
-            coins · {from} · {formatPaise(card.paymentAmountPaise)}
+            On a {formatRupeesShort(card.paymentAmountPaise)} payment
           </AppText>
         </View>
       </Animated.View>
@@ -128,11 +142,15 @@ const styles = StyleSheet.create({
     left: 0,
     borderRadius: radius.lg,
     overflow: 'hidden',
-    padding: space.md,
+    padding: space.md + 2,
     justifyContent: 'space-between',
     backfaceVisibility: 'hidden',
   },
   back: { borderWidth: 1 },
   busy: { opacity: 0.72 },
-  copy: { gap: space.xxs },
+  gift: { alignItems: 'center' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  badge: { width: BADGE, height: BADGE, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  won: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  foot: { borderTopWidth: 1, paddingTop: space.sm + 2, gap: space.xxs },
 });

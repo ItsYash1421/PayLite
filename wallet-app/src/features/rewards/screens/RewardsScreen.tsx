@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { MainScreenProps } from '../../../app/navigation/types';
-import { AppText, EmptyState, Header, QueryView, Reveal, Screen, Skeleton, useToast } from '../../../components/ui';
+import { CardHeader, EmptyState, Header, QueryView, Reveal, Screen, Skeleton, useToast } from '../../../components/ui';
 import { errorMessage } from '../../../lib/api-client';
 import { haptics } from '../../../lib/haptics';
 import { space } from '../../../theme';
 import { useFlags } from '../../app-config/hooks';
 import { PromoBanner } from '../../banners/components/PromoBanner';
 import { CoinsSummary } from '../components/CoinsSummary';
+import { HowItWorks } from '../components/HowItWorks';
 import { RedeemSheet } from '../components/RedeemSheet';
 import { RewardCardTile } from '../components/RewardCardTile';
 import { useRedeemCoins, useRevealCard, useRewardCards, useRewardSummary } from '../hooks';
@@ -46,6 +47,8 @@ export function RewardsScreen({ navigation, route }: MainScreenProps<'Rewards'>)
     });
   };
 
+  const lockedCount = cards.data?.items.filter(card => card.status === 'LOCKED').length ?? 0;
+
   const revealCard = (card: RewardCard) =>
     reveal.mutate(card.id, { onError: caught => toast(errorMessage(caught), 'danger') });
 
@@ -60,7 +63,7 @@ export function RewardsScreen({ navigation, route }: MainScreenProps<'Rewards'>)
   return (
     <Screen scroll header={<Header title="Rewards" onBack={navigation.goBack} />}>
       <Reveal index={0}>
-        <QueryView query={summary} loading={<Skeleton height={148} />}>
+        <QueryView query={summary} loading={<Skeleton height={132} />}>
           {data => (
             <CoinsSummary
               summary={data}
@@ -72,19 +75,30 @@ export function RewardsScreen({ navigation, route }: MainScreenProps<'Rewards'>)
           )}
         </QueryView>
       </Reveal>
-      <Reveal index={1} style={styles.section}>
-        <AppText variant="label" accessibilityRole="header" style={styles.heading}>
-          Reward cards
-        </AppText>
+      {summary.data ? (
+        <Reveal index={1}>
+          <HowItWorks
+            minRedeemCoins={summary.data.minRedeemCoins}
+            redeemValuePaise={summary.data.minRedeemCoins * summary.data.coinValuePaise}
+          />
+        </Reveal>
+      ) : null}
+      <Reveal index={2} style={styles.section}>
+        <CardHeader
+          title="Reward cards"
+          count={cards.data?.items.length || undefined}
+          note={lockedCount > 0 ? `${lockedCount} to reveal` : undefined}
+          inset={false}
+        />
         <QueryView
           query={cards}
           loading={
             <View style={styles.row}>
               <View style={styles.spacer}>
-                <Skeleton height={168} />
+                <Skeleton height={200} />
               </View>
               <View style={styles.spacer}>
-                <Skeleton height={168} />
+                <Skeleton height={200} />
               </View>
             </View>
           }
@@ -136,8 +150,7 @@ export function RewardsScreen({ navigation, route }: MainScreenProps<'Rewards'>)
 }
 
 const styles = StyleSheet.create({
-  section: { gap: space.md },
-  heading: { fontSize: 15, paddingHorizontal: space.xs },
+  section: { gap: space.md, paddingTop: space.xs },
   grid: { gap: space.md },
   row: { flexDirection: 'row', gap: space.md },
   spacer: { flex: 1 },
