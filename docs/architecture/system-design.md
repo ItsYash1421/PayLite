@@ -9,7 +9,7 @@ flowchart LR
     admin(["Platform admin"])
 
     subgraph genzpay["GenzPay"]
-        wallet["Wallet app<br/>React Native CLI<br/>(step 5)"]
+        wallet["Wallet app<br/>React Native CLI<br/>iOS and Android"]
         dashboard["Dashboard and admin console<br/>Next.js"]
         backend["Payments service<br/>Spring Boot"]
     end
@@ -21,19 +21,24 @@ flowchart LR
     merchant --> dashboard
     admin --> dashboard
     wallet -->|"REST + JWT"| backend
+    wallet -->|"native checkout"| razorpay
     dashboard -->|"REST + JWT, SSE"| backend
     backend -->|"orders, capture"| razorpay
     razorpay -->|"webhooks"| backend
     backend -->|"payouts"| bank
-
-    classDef planned stroke-dasharray: 5 5
-    class wallet planned
 ```
 
 ## Containers
 
 ```mermaid
 flowchart TB
+    subgraph phone["Phone (wallet app)"]
+        screens["React Native screens<br/>TanStack Query"]
+        keychain["Keychain<br/>JWT and expiry"]
+        rzpsdk["Razorpay native SDK<br/>react-native-razorpay"]
+        camera["Camera QR scanner<br/>react-native-camera-kit"]
+    end
+
     subgraph browser["Browser"]
         ui["React screens<br/>TanStack Query"]
     end
@@ -60,6 +65,11 @@ flowchart TB
         rzp["Razorpay test mode"]
     end
 
+    screens -->|"/api/v1/** + Authorization: Bearer JWT<br/>Idempotency-Key on every POST"| filters
+    screens --- keychain
+    screens --- camera
+    screens --> rzpsdk
+    rzpsdk --> rzp
     ui -->|"/api/backend/** with session cookie"| proxy
     ui --> session
     ui -->|"EventSource-style fetch"| live
@@ -74,10 +84,42 @@ flowchart TB
     modules <--> rzp
 ```
 
+- The wallet app talks to the backend directly. Its JWT is kept in the iOS Keychain or Android Keystore through `react-native-keychain`, and a `401` signs the customer out.
 - The browser never holds the JWT. It lives in the httpOnly `genzpay_session` cookie, and `proxy.ts` adds it as a bearer token on the way to the backend. A second cookie, `genzpay_role`, lets the proxy route by role without decoding the token.
 - The proxy forwards only `merchant/**`, `admin/**` and `auth/me`. Anything else, or a path with dots or encoded characters, gets 404.
 - Idempotency keys are stored in Postgres, so a replay returns the first response even after a restart.
 - Redis carries live events between backend instances: whichever instance commits a payment change publishes it, and every instance pushes it to the SSE streams it holds.
+
+## Wallet app structure
+
+```mermaid
+flowchart LR
+    subgraph app["src/app"]
+        root["App.tsx<br/>providers, theme,<br/>deep links"]
+        nav["RootNavigator<br/>session gate, PIN gate,<br/>tabs and stack"]
+    end
+    subgraph features["src/features"]
+        fauth["auth<br/>sign in, sign up,<br/>Keychain session"]
+        fpin["pin<br/>set and change PIN"]
+        fwallet["wallet<br/>balance, home"]
+        fpay["pay<br/>scan, merchant lookup,<br/>PIN sheet, result"]
+        ftop["top-up<br/>Razorpay checkout"]
+        fhist["history<br/>list, filters, detail"]
+        fprof["profile"]
+    end
+    subgraph shared["Shared"]
+        ui["components/ui<br/>Button, Card, Sheet, PinPad,<br/>QueryView, Toast ..."]
+        lib["lib<br/>api client, idempotency keeper,<br/>formatters, QR parser"]
+        theme["theme<br/>tokens, light and dark"]
+    end
+
+    root --> nav --> features
+    features --> ui
+    features --> lib
+    ui --> theme
+```
+
+Every POST carries an `Idempotency-Key`. One keeper in `lib` decides when a key is reused: only when the same input is retried after a network failure. Once the server has answered, even with an error, the next attempt gets a new key.
 
 ## Backend modules
 
@@ -132,6 +174,9 @@ Each rule is enforced twice: the dashboard hides what a role can't do, and the b
 flowchart LR
     dev["Your machine"]
     dev --> d3000["Dashboard :3000<br/>npm run dev"]
+    dev --> m8088["Metro :8088<br/>npx react-native start"]
+    m8088 --> sim["iOS Simulator or<br/>Android emulator"]
+    sim --> b8080
     dev --> b8080["Backend :8080<br/>./mvnw spring-boot:run"]
     dev --> dc["Docker Compose"]
     dc --> p5433[("Postgres :5433")]
