@@ -15,14 +15,20 @@ public class IdempotencyRepository {
         this.jdbc = jdbc;
     }
 
-    public boolean tryClaim(String owner, String key, String requestHash, Instant now, Instant expiresAt) {
-        int inserted = jdbc.update("""
+    public boolean tryClaim(String owner, String key, String requestHash, Instant now, Instant expiresAt,
+            Instant inProgressCutoff) {
+        int claimed = jdbc.update("""
                 insert into idempotency_keys (owner, idempotency_key, request_hash, status, created_at, expires_at)
                 values (?, ?, ?, ?, ?, ?)
-                on conflict (owner, idempotency_key) do nothing
+                on conflict (owner, idempotency_key) do update
+                set request_hash = excluded.request_hash, status = excluded.status,
+                    created_at = excluded.created_at, expires_at = excluded.expires_at,
+                    response_status = null, response_content_type = null, response_body = null
+                where idempotency_keys.expires_at < excluded.created_at
+                   or (idempotency_keys.status = excluded.status and idempotency_keys.created_at < ?)
                 """, owner, key, requestHash, IdempotencyStatus.IN_PROGRESS.name(), Timestamp.from(now),
-                Timestamp.from(expiresAt));
-        return inserted == 1;
+                Timestamp.from(expiresAt), Timestamp.from(inProgressCutoff));
+        return claimed == 1;
     }
 
     public Optional<IdempotencyRecord> find(String owner, String key) {
@@ -48,14 +54,5 @@ public class IdempotencyRepository {
     public void release(String owner, String key) {
         jdbc.update("delete from idempotency_keys where owner = ? and idempotency_key = ? and status = ?",
                 owner, key, IdempotencyStatus.IN_PROGRESS.name());
-    }
-
-    public void deleteStale(String owner, String key, Instant now, Instant inProgressCutoff) {
-        jdbc.update("""
-                delete from idempotency_keys
-                where owner = ? and idempotency_key = ?
-                  and (expires_at < ? or (status = ? and created_at < ?))
-                """, owner, key, Timestamp.from(now), IdempotencyStatus.IN_PROGRESS.name(),
-                Timestamp.from(inProgressCutoff));
     }
 }

@@ -22,8 +22,8 @@ public class IdempotencyService {
 
     public Optional<StoredResponse> begin(String owner, String key, String requestHash) {
         Instant now = clock.instant();
-        repository.deleteStale(owner, key, now, now.minus(properties.inProgressTimeout()));
-        if (repository.tryClaim(owner, key, requestHash, now, now.plus(properties.ttl()))) {
+        if (repository.tryClaim(owner, key, requestHash, now, now.plus(properties.ttl()),
+                now.minus(properties.inProgressTimeout()))) {
             return Optional.empty();
         }
         IdempotencyRecord existing = repository.find(owner, key)
