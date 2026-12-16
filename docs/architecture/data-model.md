@@ -1,6 +1,6 @@
 # Data model
 
-All tables come from Flyway migrations `V1` to `V15` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
+All tables come from Flyway migrations `V1` to `V20` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
 
 ```mermaid
 erDiagram
@@ -31,6 +31,14 @@ erDiagram
     users ||--o{ banner_images : "uploads"
     banner_images ||--o{ banners : "pictured in"
     users ||--o{ banner_slots : "last changed"
+    merchants ||--o{ webhook_endpoints : "sends events to"
+    merchants ||--o{ webhook_events : "raises"
+    webhook_events ||--o{ webhook_deliveries : "fanned out as"
+    webhook_endpoints ||--o{ webhook_deliveries : "receives"
+    webhook_deliveries ||--o{ webhook_attempts : "tried"
+    reconciliation_runs ||--o{ reconciliation_mismatches : "finds"
+    users ||--o{ reconciliation_runs : "starts by hand"
+    users ||--o{ reconciliation_mismatches : "resolves"
 
     merchants {
         uuid id PK
@@ -207,6 +215,63 @@ erDiagram
         int coins
         bigint amount_paise
     }
+    webhook_endpoints {
+        uuid id PK
+        uuid merchant_id FK
+        varchar url "https, public host"
+        varchar secret "whsec_ + 32 random bytes"
+        text_array event_types "at least one"
+        boolean enabled
+    }
+    webhook_events {
+        uuid id PK
+        uuid merchant_id FK
+        varchar type "payment.succeeded, refund.created, ..."
+        text payload "JSON body sent as is"
+    }
+    webhook_deliveries {
+        uuid id PK
+        uuid event_id FK
+        uuid endpoint_id FK
+        varchar status "PENDING, RETRYING, SUCCEEDED, DEAD"
+        int attempts
+        timestamptz next_attempt_at "due time, also the claim lease"
+        int last_status_code
+        varchar last_error
+        timestamptz delivered_at
+        bigint version
+    }
+    webhook_attempts {
+        uuid id PK
+        uuid delivery_id FK
+        int attempt
+        int status_code
+        varchar error
+        int duration_ms
+        varchar response_body "first 1,000 characters"
+    }
+    reconciliation_runs {
+        uuid id PK
+        date day "India time"
+        varchar status "RUNNING, COMPLETED, FAILED"
+        varchar trigger_source "SCHEDULED or MANUAL"
+        uuid started_by FK
+        int payments_checked
+        int gateway_checked
+        int gateway_skipped
+        int mismatch_count
+    }
+    reconciliation_mismatches {
+        uuid id PK
+        uuid run_id FK
+        varchar kind "MISSING_JOURNAL, AMOUNT_MISMATCH, ..."
+        varchar reference "payment:id, refund:id, ..."
+        bigint expected_paise
+        bigint actual_paise
+        timestamptz resolved_at
+        uuid resolved_by FK
+        varchar resolution_note
+    }
     idempotency_keys {
         varchar owner PK
         varchar idempotency_key PK
@@ -227,3 +292,7 @@ erDiagram
 - `banner_images`: PNG or JPEG only, at most 1 MB and 4096 px a side, unique name and unique SHA-256.
 - `banner_slots`: one row per placement, a known layout, auto-advance between 0 and 30 seconds, between 1 and 10 banners.
 - A customer's coin balance is derived, never stored: revealed card coins minus redeemed coins.
+- `webhook_endpoints`: at least one event type; a merchant may have five (checked by the service).
+- `webhook_deliveries`: one delivery per event and endpoint; a known status; a partial index on due `PENDING` and `RETRYING` rows keeps the dispatcher's claim cheap.
+- `webhook_attempts`: one row per attempt number of a delivery.
+- `reconciliation_runs`: only one `RUNNING` run per day (partial unique index).
