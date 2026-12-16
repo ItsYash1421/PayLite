@@ -61,6 +61,10 @@ genzpay:
     max-overview-days: 90
     stream-timeout: 30m
     heartbeat-interval: 20s
+  admin:
+    email: ${GENZPAY_ADMIN_EMAIL:}
+    password: ${GENZPAY_ADMIN_PASSWORD:}
+    full-name: ${GENZPAY_ADMIN_NAME:Platform Admin}
   idempotency:
     ttl: 24h
     in-progress-timeout: 60s

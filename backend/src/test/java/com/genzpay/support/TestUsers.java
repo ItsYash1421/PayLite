@@ -1,6 +1,7 @@
 package com.genzpay.support;
 
 import com.genzpay.auth.api.AuthResponse;
+import com.genzpay.auth.api.LoginRequest;
 import com.genzpay.auth.api.SignupRequest;
 import com.genzpay.auth.api.SignupType;
 import com.genzpay.auth.service.AuthService;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Component;
 public class TestUsers {
 
     public static final String PASSWORD = "correct-horse-1";
+    public static final String ADMIN_EMAIL = "admin@genzpay.test";
+    public static final String ADMIN_PASSWORD = "admin-password-1";
 
     private final AuthService authService;
 
@@ -30,5 +33,9 @@ public class TestUsers {
     public AuthResponse merchant() {
         return authService.signup(new SignupRequest(uniqueEmail(), PASSWORD, "Test Admin", SignupType.MERCHANT,
                 "Chai Point"));
+    }
+
+    public AuthResponse platformAdmin() {
+        return authService.login(new LoginRequest(ADMIN_EMAIL, ADMIN_PASSWORD));
     }
 }

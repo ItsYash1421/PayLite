@@ -61,6 +61,14 @@ public class User {
         return new User(email, passwordHash, fullName, Role.MERCHANT_ADMIN, merchantId);
     }
 
+    public static User merchantViewer(String email, String passwordHash, String fullName, UUID merchantId) {
+        return new User(email, passwordHash, fullName, Role.MERCHANT_VIEWER, merchantId);
+    }
+
+    public static User platformAdmin(String email, String passwordHash, String fullName) {
+        return new User(email, passwordHash, fullName, Role.PLATFORM_ADMIN, null);
+    }
+
     public AuthenticatedUser toPrincipal() {
         return new AuthenticatedUser(id, email, role, merchantId);
     }
