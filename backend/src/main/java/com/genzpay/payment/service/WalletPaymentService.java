@@ -17,6 +17,7 @@ import com.genzpay.payment.api.CreatePaymentRequest;
 import com.genzpay.payment.api.PaymentResponse;
 import com.genzpay.payment.domain.Payment;
 import com.genzpay.payment.repository.PaymentRepository;
+import com.genzpay.reward.service.RewardIssuer;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,10 +33,12 @@ public class WalletPaymentService {
     private final TransactionTemplate transactions;
     private final PaymentPinService pinService;
     private final FeatureFlagService flags;
+    private final RewardIssuer rewards;
 
     public WalletPaymentService(AccountService accountService, MerchantService merchantService,
             LedgerService ledgerService, PaymentRepository paymentRepository, PaymentPolicy policy,
-            TransactionTemplate transactions, PaymentPinService pinService, FeatureFlagService flags) {
+            TransactionTemplate transactions, PaymentPinService pinService, FeatureFlagService flags,
+            RewardIssuer rewards) {
         this.accountService = accountService;
         this.merchantService = merchantService;
         this.ledgerService = ledgerService;
@@ -44,6 +47,7 @@ public class WalletPaymentService {
         this.transactions = transactions;
         this.pinService = pinService;
         this.flags = flags;
+        this.rewards = rewards;
     }
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
@@ -83,7 +87,10 @@ public class WalletPaymentService {
         }
         ledgerService.post(journal.build());
         payment.succeed("Paid from wallet");
-        return PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
+        PaymentResponse response = PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
+        return rewards.issueForPayment(payment.getCustomerUserId(), payment.getId(), payment.amount())
+                .map(response::withRewardCard)
+                .orElse(response);
     }
 
     private PaymentResponse markFailed(UUID paymentId, String code, String message, String merchantName) {

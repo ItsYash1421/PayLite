@@ -26,7 +26,8 @@ public record PaymentResponse(
         String failureMessage,
         Instant createdAt,
         Instant updatedAt,
-        String merchantName) {
+        String merchantName,
+        UUID rewardCardId) {
 
     public static PaymentResponse from(Payment payment) {
         return from(payment, null);
@@ -53,6 +54,13 @@ public record PaymentResponse(
                 payment.getFailureMessage(),
                 payment.getCreatedAt(),
                 payment.getUpdatedAt(),
-                merchantName);
+                merchantName,
+                null);
+    }
+
+    public PaymentResponse withRewardCard(UUID cardId) {
+        return new PaymentResponse(id, kind, status, amountPaise, amountDisplay, feePaise, feeRefundedPaise,
+                refundedPaise, refundablePaise, currency, merchantId, description, gateway, gatewayOrderId,
+                gatewayPaymentId, failureCode, failureMessage, createdAt, updatedAt, merchantName, cardId);
     }
 }

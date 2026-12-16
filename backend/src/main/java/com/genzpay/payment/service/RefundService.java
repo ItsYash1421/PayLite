@@ -14,9 +14,11 @@ import com.genzpay.payment.api.RefundRequest;
 import com.genzpay.payment.api.RefundResponse;
 import com.genzpay.payment.domain.Payment;
 import com.genzpay.payment.domain.PaymentKind;
+import com.genzpay.payment.domain.PaymentStatus;
 import com.genzpay.payment.domain.Refund;
 import com.genzpay.payment.repository.PaymentRepository;
 import com.genzpay.payment.repository.RefundRepository;
+import com.genzpay.reward.service.RewardIssuer;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,13 +30,15 @@ public class RefundService {
     private final RefundRepository refundRepository;
     private final AccountService accountService;
     private final LedgerService ledgerService;
+    private final RewardIssuer rewards;
 
     public RefundService(PaymentRepository paymentRepository, RefundRepository refundRepository,
-            AccountService accountService, LedgerService ledgerService) {
+            AccountService accountService, LedgerService ledgerService, RewardIssuer rewards) {
         this.paymentRepository = paymentRepository;
         this.refundRepository = refundRepository;
         this.accountService = accountService;
         this.ledgerService = ledgerService;
+        this.rewards = rewards;
     }
 
     @Transactional
@@ -49,6 +53,9 @@ public class RefundService {
                 new Refund(payment.getId(), amount, feeReversed, request.reason(), merchantUser.userId()));
         ledgerService.post(refundJournal(refund, payment, amount, feeReversed));
         paymentRepository.saveAndFlush(payment);
+        if (payment.getStatus() == PaymentStatus.REFUNDED) {
+            rewards.voidForRefundedPayment(payment.getId());
+        }
         return RefundResponse.from(refund);
     }
 
