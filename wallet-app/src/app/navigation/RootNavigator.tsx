@@ -15,6 +15,7 @@ import { SetPinScreen } from '../../features/pin/screens/SetPinScreen';
 import { AddMoneyScreen } from '../../features/top-up/screens/AddMoneyScreen';
 import { errorMessage } from '../../lib/api-client';
 import { MainTabs } from './MainTabs';
+import { ON_DARK_SURFACE, useThemeStatusBarStyle } from './use-status-bar-style';
 import { AuthStackParamList, MainScreenProps, MainStackParamList } from './types';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -35,6 +36,7 @@ function ChangePinScreen({ navigation }: MainScreenProps<'ChangePin'>) {
 function SignedInNavigator() {
   const pin = usePinStatus();
   const { signOut } = useSession();
+  const statusBarStyle = useThemeStatusBarStyle();
   useRefreshConfigOnForeground();
   if (pin.isPending) {
     return <Splash />;
@@ -57,9 +59,9 @@ function SignedInNavigator() {
     return <SetPinScreen onBack={signOut} />;
   }
   return (
-    <MainStack.Navigator screenOptions={{ headerShown: false }}>
+    <MainStack.Navigator screenOptions={{ headerShown: false, statusBarStyle }}>
       <MainStack.Screen name="Tabs" component={MainTabs} />
-      <MainStack.Screen name="Scan" component={ScanScreen} options={{ animation: 'slide_from_bottom' }} />
+      <MainStack.Screen name="Scan" component={ScanScreen} options={{ ...ON_DARK_SURFACE, animation: 'slide_from_bottom' }} />
       <MainStack.Screen name="Pay" component={PayScreen} />
       <MainStack.Screen name="PaymentResult" component={PaymentResultScreen} options={{ gestureEnabled: false, animation: 'fade' }} />
       <MainStack.Screen name="PaymentDetail" component={PaymentDetailScreen} />
@@ -72,12 +74,13 @@ function SignedInNavigator() {
 
 export function RootNavigator() {
   const { state } = useSession();
+  const statusBarStyle = useThemeStatusBarStyle();
   if (state.status === 'restoring') {
     return <Splash />;
   }
   if (state.status === 'signedOut') {
     return (
-      <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+      <AuthStack.Navigator screenOptions={{ headerShown: false, statusBarStyle }}>
         <AuthStack.Screen name="SignIn" component={SignInScreen} />
         <AuthStack.Screen name="SignUp" component={SignUpScreen} />
       </AuthStack.Navigator>

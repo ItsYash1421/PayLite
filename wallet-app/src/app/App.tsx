@@ -1,7 +1,6 @@
 import { DarkTheme, DefaultTheme, NavigationContainer, Theme } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
-import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../components/ui';
 import { SessionProvider } from '../features/auth/SessionProvider';
@@ -35,7 +34,6 @@ function ThemedNavigation() {
   }, [colors, dark]);
   return (
     <NavigationContainer theme={theme} linking={linking}>
-      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <ToastProvider>
         <RootNavigator />
       </ToastProvider>
