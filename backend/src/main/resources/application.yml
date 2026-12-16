@@ -56,6 +56,11 @@ genzpay:
       webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
       connect-timeout: 5s
       read-timeout: 15s
+  dashboard:
+    timezone: Asia/Kolkata
+    max-overview-days: 90
+    stream-timeout: 30m
+    heartbeat-interval: 20s
   idempotency:
     ttl: 24h
     in-progress-timeout: 60s
