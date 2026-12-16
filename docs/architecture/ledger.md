@@ -14,6 +14,7 @@ flowchart LR
         clearing["GATEWAY_CLEARING<br/>debit-normal<br/>money held at Razorpay and the bank"]
         fees["FEES<br/>credit-normal<br/>GenzPay's 2% revenue"]
         payout["PAYOUT_CLEARING<br/>credit-normal<br/>payouts on their way to banks"]
+        rewards["REWARDS<br/>debit-normal<br/>coins GenzPay has paid out"]
     end
 ```
 
@@ -30,6 +31,7 @@ flowchart LR
     fees -->|"3 refund, fee share back"| wallet
     settlement -->|"4 payout requested"| pc["Payout clearing"]
     pc -->|"5 bank confirms"| bank(["Bank"])
+    rewards["Rewards"] -->|"6 coins redeemed"| wallet
 ```
 
 ## Journals
@@ -41,8 +43,11 @@ flowchart LR
 | 3 | `REFUND` | `refund:<id>` | `MERCHANT_SETTLEMENT` refund − fee share, `FEES` fee share | `CUSTOMER_WALLET` refund |
 | 4 | `PAYOUT` | `payout:<id>` | `MERCHANT_SETTLEMENT` amount | `PAYOUT_CLEARING` amount |
 | 5 | `PAYOUT_SETTLEMENT` | `payout-settlement:<id>` | `PAYOUT_CLEARING` amount | `GATEWAY_CLEARING` amount |
+| 6 | `REWARD_REDEMPTION` | `coins:<redemption id>` | `REWARDS` coins × 10 paise | `CUSTOMER_WALLET` same amount |
 
 The reference is unique, so the same business event can never be posted twice (`409 DUPLICATE_REFERENCE`).
+
+Coins are not money until they are redeemed. Revealing a reward card posts nothing; it only changes the card. Redeeming locks the customer's wallet row, checks the coin balance (revealed coins minus redeemed coins), saves the redemption and posts journal 6 in the same transaction. `REWARDS` is debit-normal and only grows: its balance is what GenzPay has spent on rewards so far.
 
 ## Worked example
 
@@ -56,4 +61,4 @@ A customer adds ₹1,000, pays a café ₹500, gets ₹100 back, and the café w
 | Withdraw ₹200 | 600 | 192 | 8 | 200 | 1,000 |
 | Bank pays ₹200 | 600 | 192 | 8 | 0 | 800 |
 
-In every row, the credit-normal accounts add up to the gateway clearing balance: what customers, merchants and GenzPay hold equals what sits with Razorpay and the bank.
+In every row, the credit-normal accounts add up to the gateway clearing balance: what customers, merchants and GenzPay hold equals what sits with Razorpay and the bank. Once coins are redeemed the sum becomes gateway clearing plus `REWARDS`: the extra money in wallets is exactly what GenzPay paid for rewards.

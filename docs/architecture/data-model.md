@@ -1,6 +1,6 @@
 # Data model
 
-All tables come from Flyway migrations `V1` to `V13` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
+All tables come from Flyway migrations `V1` to `V15` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
 
 ```mermaid
 erDiagram
@@ -22,6 +22,12 @@ erDiagram
     payments ||--o{ refunds : "refunded by"
     journal_entries ||--|{ postings : "contains"
     accounts ||--o{ postings : "moves"
+    users ||--o{ reward_cards : "wins"
+    payments ||--o| reward_cards : "earns"
+    users ||--o{ coin_redemptions : "redeems"
+    coin_redemptions ||--|| journal_entries : "posts coins:id"
+    users ||--o{ feature_flags : "last changed"
+    users ||--o{ banners : "publishes"
 
     merchants {
         uuid id PK
@@ -140,6 +146,43 @@ erDiagram
         int failed_attempts
         timestamptz locked_until
     }
+    feature_flags {
+        varchar key PK "SCAN_PAY, ADD_MONEY, PAY_AGAIN, REWARDS, SPENDS, HOME_BANNERS"
+        boolean enabled
+        varchar description
+        uuid updated_by_user_id FK
+    }
+    banners {
+        uuid id PK
+        varchar title "60 chars max"
+        varchar body "120 chars max"
+        varchar art "COINS, SCAN, WALLET, SHIELD, GIFT, CHART, RECEIPT"
+        varchar tone "NAVY, CYAN, GREEN, AMBER"
+        varchar cta_label
+        varchar cta_target "ADD_MONEY, SCAN, REWARDS, SPENDS, HISTORY, WALLET_PIN"
+        varchar image_url "https only"
+        varchar audience "EVERYONE, NO_PAYMENTS, HAS_PAYMENTS, HAS_COINS"
+        int priority
+        boolean active
+        timestamptz starts_at
+        timestamptz ends_at
+    }
+    reward_cards {
+        uuid id PK
+        uuid user_id FK
+        uuid payment_id FK,UK "one card per payment"
+        int coins
+        varchar status "LOCKED, REVEALED, VOID"
+        timestamptz revealed_at
+        timestamptz voided_at
+        bigint version
+    }
+    coin_redemptions {
+        uuid id PK
+        uuid user_id FK
+        int coins
+        bigint amount_paise
+    }
     idempotency_keys {
         varchar owner PK
         varchar idempotency_key PK
@@ -154,4 +197,7 @@ erDiagram
 - `users`: customers and the platform admin have no `merchant_id`; merchant staff always have one.
 - `merchants`: an `ACTIVE` or `SUSPENDED` merchant must have a handle and an activation time; handles are unique.
 - `payouts`: amount above zero; `PAID` needs a UTR and a paid time.
-- `accounts`: one settlement account per merchant, one wallet per customer, one row per system account.
+- `accounts`: one settlement account per merchant, one wallet per customer, one row per system account (now including `REWARDS`).
+- `reward_cards`: one card per payment; coins above zero; `REVEALED` needs `revealed_at`, `VOID` needs `voided_at`.
+- `banners`: title and body length caps, `https` images only, `ends_at` after `starts_at`, known art, tone, target and audience values.
+- A customer's coin balance is derived, never stored: revealed card coins minus redeemed coins.

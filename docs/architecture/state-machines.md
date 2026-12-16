@@ -58,3 +58,18 @@ stateDiagram-v2
     REVOKED --> [*]
     EXPIRED --> [*]
 ```
+
+## Reward card
+
+```mermaid
+stateDiagram-v2
+    [*] --> LOCKED: wallet payment of ₹10 or more settles, coins drawn but hidden
+    LOCKED --> REVEALED: customer taps the card, coins count towards the balance
+    LOCKED --> VOID: payment fully refunded before the reveal
+    REVEALED --> REVEALED: reveal again returns the same card
+    REVEALED --> [*]
+    VOID --> [*]
+```
+
+A card is issued in the same transaction that settles the payment, and only while the `REWARDS` flag is on. A revealed card stays revealed even after a refund: the coins were already shown to the customer.
+
