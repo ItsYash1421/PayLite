@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Card, EmptyState, Pressable, QueryView, SkeletonRows } from '../../../components/ui';
+import { Card, CardHeader, EmptyState, QueryView, SkeletonRows } from '../../../components/ui';
 import { space } from '../../../theme';
 import { PaymentRow } from '../../history/components/PaymentRow';
 import { useRecentPayments } from '../../history/hooks';
@@ -12,14 +12,7 @@ export function RecentActivity({ onOpen, onSeeAll, onAddMoney }: Props) {
   return (
     <Card padded={false}>
       <View style={styles.header}>
-        <AppText variant="label" style={styles.title} accessibilityRole="header">
-          Recent activity
-        </AppText>
-        <Pressable accessibilityRole="button" onPress={onSeeAll} hitSlop={8}>
-          <AppText variant="label" tone="accentStrong">
-            See all
-          </AppText>
-        </Pressable>
+        <CardHeader title="Recent activity" actionLabel="See all" onAction={onSeeAll} />
       </View>
       <QueryView
         query={recent}
@@ -52,6 +45,5 @@ export function RecentActivity({ onOpen, onSeeAll, onAddMoney }: Props) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.md + 2, paddingBottom: space.xs },
-  title: { flex: 1, fontSize: 15 },
+  header: { paddingBottom: space.xs },
 });
