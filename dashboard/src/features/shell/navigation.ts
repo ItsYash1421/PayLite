@@ -1,8 +1,10 @@
 import {
   Landmark,
   LayoutGrid,
+  Megaphone,
   QrCode,
   ReceiptText,
+  SlidersHorizontal,
   Store,
   Users,
   WalletCards,
@@ -27,6 +29,8 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
   { href: "/admin/merchants", label: "Merchants", icon: Store },
   { href: "/admin/payouts", label: "Payouts", icon: WalletCards },
+  { href: "/admin/banners", label: "Home banners", icon: Megaphone },
+  { href: "/admin/flags", label: "Feature flags", icon: SlidersHorizontal },
 ];
 
 const ROOTS = ["/", "/admin"];

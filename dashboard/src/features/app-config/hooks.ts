@@ -1,0 +1,52 @@
+"use client";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIdempotentMutation } from "@/lib/use-idempotent-mutation";
+import { appConfigApi } from "./api";
+import type { Banner, BannerInput, FeatureFlag, FeatureFlagKey } from "./types";
+
+export const appConfigKeys = {
+  flags: ["admin", "flags"] as const,
+  banners: ["admin", "banners"] as const,
+};
+
+export function useFlags() {
+  return useQuery({ queryKey: appConfigKeys.flags, queryFn: ({ signal }) => appConfigApi.flags(signal) });
+}
+
+export function useSetFlag() {
+  const queryClient = useQueryClient();
+  return useIdempotentMutation(
+    ({ key, enabled }: { key: FeatureFlagKey; enabled: boolean }, idempotencyKey: string) =>
+      appConfigApi.setFlag(key, enabled, idempotencyKey),
+    {
+      onSuccess: (flag) =>
+        queryClient.setQueryData<FeatureFlag[]>(appConfigKeys.flags, (current) =>
+          current?.map((item) => (item.key === flag.key ? flag : item)),
+        ),
+    },
+  );
+}
+
+export function useBanners() {
+  return useQuery({ queryKey: appConfigKeys.banners, queryFn: ({ signal }) => appConfigApi.banners(signal) });
+}
+
+export function useSaveBanner(bannerId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useIdempotentMutation(
+    (input: BannerInput, idempotencyKey: string): Promise<Banner> =>
+      bannerId
+        ? appConfigApi.updateBanner(bannerId, input, idempotencyKey)
+        : appConfigApi.createBanner(input, idempotencyKey),
+    { onSuccess: () => queryClient.invalidateQueries({ queryKey: appConfigKeys.banners }) },
+  );
+}
+
+export function useDeleteBanner() {
+  const queryClient = useQueryClient();
+  return useIdempotentMutation(
+    (bannerId: string, idempotencyKey: string) => appConfigApi.deleteBanner(bannerId, idempotencyKey),
+    { onSuccess: () => queryClient.invalidateQueries({ queryKey: appConfigKeys.banners }) },
+  );
+}
