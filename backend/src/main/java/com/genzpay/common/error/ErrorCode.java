@@ -41,6 +41,9 @@ public enum ErrorCode {
     INVALID_DELIVERY_STATE(HttpStatus.CONFLICT, "Webhook delivery is not in a state that allows this"),
     RECONCILIATION_RUNNING(HttpStatus.CONFLICT, "A reconciliation for this day is already running"),
     INVALID_MISMATCH_STATE(HttpStatus.CONFLICT, "Mismatch is not in a state that allows this"),
+    INVALID_RELEASE_STATE(HttpStatus.CONFLICT, "App release is not in a state that allows this"),
+    RELEASE_FILES_MISSING(HttpStatus.CONFLICT, "Upload every file of the release before publishing it"),
+    BLOB_HASH_MISMATCH(HttpStatus.UNPROCESSABLE_ENTITY, "The uploaded bytes do not match the sha256 in the path"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
 
     private final HttpStatus status;
