@@ -5,11 +5,18 @@ import com.genzpay.common.pagination.PageResponse;
 import com.genzpay.common.security.AuthenticatedUser;
 import com.genzpay.common.time.DayRange;
 import com.genzpay.payment.service.PaymentQueryService;
+import com.genzpay.payment.service.Receipt;
+import com.genzpay.payment.service.ReceiptPdfRenderer;
+import com.genzpay.payment.service.ReceiptService;
 import com.genzpay.payment.service.WalletPaymentService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.UUID;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,10 +35,15 @@ public class PaymentController {
 
     private final WalletPaymentService walletPaymentService;
     private final PaymentQueryService queryService;
+    private final ReceiptService receipts;
+    private final ReceiptPdfRenderer receiptPdf;
 
-    public PaymentController(WalletPaymentService walletPaymentService, PaymentQueryService queryService) {
+    public PaymentController(WalletPaymentService walletPaymentService, PaymentQueryService queryService,
+            ReceiptService receipts, ReceiptPdfRenderer receiptPdf) {
         this.walletPaymentService = walletPaymentService;
         this.queryService = queryService;
+        this.receipts = receipts;
+        this.receiptPdf = receiptPdf;
     }
 
     @PostMapping
@@ -54,5 +66,16 @@ public class PaymentController {
     @GetMapping("/{paymentId}")
     public PaymentDetailResponse get(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID paymentId) {
         return queryService.customerPayment(user.userId(), paymentId);
+    }
+
+    @GetMapping("/{paymentId}/receipt")
+    public ResponseEntity<byte[]> receipt(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID paymentId) {
+        Receipt receipt = receipts.receipt(user.userId(), paymentId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(receipt.fileName()).build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(receiptPdf.render(receipt));
     }
 }
