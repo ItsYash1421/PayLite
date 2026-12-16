@@ -1,52 +1,61 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, Avatar, Card, Pressable, QueryView, Skeleton } from '../../../components/ui';
-import { formatRupeesShort } from '../../../lib/format';
+import { StyleSheet, View } from 'react-native';
+import { Card, CardHeader, QueryView, Skeleton } from '../../../components/ui';
 import { space } from '../../../theme';
 import { PromoBanner } from '../../banners/components/PromoBanner';
 import { Payee } from '../api';
 import { usePayees } from '../hooks';
+import { NewShopRow } from './NewShopRow';
+import { PayeeRow } from './PayeeRow';
+import { NewShopTile, PayeeTile } from './PayeeTile';
 
-const BUBBLE_WIDTH = 84;
+const ROWS_UP_TO = 2;
+const GRID_SLOTS = 8;
 
 type Props = {
   canScan: boolean;
   onPay: (payee: Payee) => void;
   onScan: () => void;
+  onHistory: () => void;
 };
 
-function PayeeBubble({ payee, onPress }: { payee: Payee; onPress: () => void }) {
+function PayeeRows({ payees, canScan, onPay, onScan }: Omit<Props, 'onHistory'> & { payees: Payee[] }) {
   return (
-    <Pressable
-      testID={`pay-again-${payee.handle}`}
-      accessibilityRole="button"
-      accessibilityLabel={`Pay ${payee.name} again. Last paid ${formatRupeesShort(payee.lastAmountPaise)}`}
-      onPress={onPress}
-      style={styles.bubble}>
-      <Avatar name={payee.name} tone="accent" large />
-      <AppText variant="captionStrong" numberOfLines={2} align="center" style={styles.name}>
-        {payee.name}
-      </AppText>
-      <AppText variant="micro" tone="fgMuted" numberOfLines={1}>
-        {formatRupeesShort(payee.lastAmountPaise)}
-      </AppText>
-    </Pressable>
+    <View>
+      {payees.map((payee, index) => (
+        <PayeeRow
+          key={payee.merchantId}
+          payee={payee}
+          onPay={() => onPay(payee)}
+          divider={canScan || index < payees.length - 1}
+        />
+      ))}
+      {canScan ? <NewShopRow onPress={onScan} /> : null}
+    </View>
   );
 }
 
-export function PayAgain({ canScan, onPay, onScan }: Props) {
+function PayeeGrid({ payees, canScan, onPay, onScan }: Omit<Props, 'onHistory'> & { payees: Payee[] }) {
+  const shown = payees.slice(0, canScan ? GRID_SLOTS - 1 : GRID_SLOTS);
+  return (
+    <View style={styles.grid}>
+      {shown.map(payee => (
+        <PayeeTile key={payee.merchantId} payee={payee} onPress={() => onPay(payee)} />
+      ))}
+      {canScan ? <NewShopTile onPress={onScan} /> : null}
+    </View>
+  );
+}
+
+export function PayAgain({ canScan, onPay, onScan, onHistory }: Props) {
   const payees = usePayees(true);
   return (
     <QueryView
       query={payees}
       loading={
-        <Card style={styles.card}>
+        <Card style={styles.loading}>
           <Skeleton width={90} height={16} />
-          <View style={styles.row}>
-            {[0, 1, 2, 3].map(key => (
-              <Skeleton key={key} width={48} height={48} round />
-            ))}
-          </View>
+          <Skeleton height={44} />
         </Card>
       }
       isEmpty={list => list.length === 0}
@@ -62,15 +71,13 @@ export function PayAgain({ canScan, onPay, onScan }: Props) {
         />
       }>
       {list => (
-        <Card style={styles.card} padded={false}>
-          <AppText variant="label" accessibilityRole="header" style={styles.title}>
-            Pay again
-          </AppText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-            {list.map(payee => (
-              <PayeeBubble key={payee.merchantId} payee={payee} onPress={() => onPay(payee)} />
-            ))}
-          </ScrollView>
+        <Card padded={false} style={styles.card}>
+          <CardHeader title="Pay again" actionLabel="History" onAction={onHistory} />
+          {list.length <= ROWS_UP_TO ? (
+            <PayeeRows payees={list} canScan={canScan} onPay={onPay} onScan={onScan} />
+          ) : (
+            <PayeeGrid payees={list} canScan={canScan} onPay={onPay} onScan={onScan} />
+          )}
         </Card>
       )}
     </QueryView>
@@ -78,9 +85,14 @@ export function PayAgain({ canScan, onPay, onScan }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.md, paddingVertical: space.md + 2 },
-  title: { fontSize: 15, paddingHorizontal: space.lg },
-  row: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
-  bubble: { width: BUBBLE_WIDTH, alignItems: 'center', gap: space.xs },
-  name: { minHeight: 34 },
+  card: { paddingBottom: space.xs },
+  loading: { gap: space.md },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: space.md,
+    paddingHorizontal: space.sm,
+    paddingTop: space.md,
+    paddingBottom: space.md,
+  },
 });
