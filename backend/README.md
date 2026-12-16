@@ -28,7 +28,7 @@ The service reads `../.env` (or `./.env`) and real environment variables, which 
 
 | Variable | Used for |
 | --- | --- |
-| `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Postgres connection |
+| `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Postgres connection; see [Deploy](../docs/DEPLOY.md) for Neon |
 | `REDIS_URL` | Redis connection |
 | `JWT_SECRET` | HS256 signing key, at least 32 characters |
 | `PIN_PEPPER` | Secret key for hashing payment PINs, at least 32 characters; changing it invalidates every PIN |
