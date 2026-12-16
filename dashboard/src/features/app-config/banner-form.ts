@@ -1,4 +1,5 @@
-import type { Banner, BannerArt, BannerAudience, BannerInput, BannerTarget, BannerTone } from "./types";
+import { API_BASE } from "@/lib/api-client";
+import type { Banner, BannerArt, BannerAudience, BannerInput, BannerPlacement, BannerTarget, BannerTone } from "./types";
 
 export type BannerDraft = {
   title: string;
@@ -8,6 +9,8 @@ export type BannerDraft = {
   ctaLabel: string;
   ctaTarget: BannerTarget | "";
   imageUrl: string;
+  imageId: string;
+  placement: BannerPlacement;
   audience: BannerAudience;
   priority: string;
   active: boolean;
@@ -27,6 +30,8 @@ export const EMPTY_DRAFT: BannerDraft = {
   ctaLabel: "",
   ctaTarget: "",
   imageUrl: "",
+  imageId: "",
+  placement: "STRIP",
   audience: "EVERYONE",
   priority: "50",
   active: true,
@@ -55,7 +60,9 @@ export function draftFrom(banner: Banner): BannerDraft {
     tone: banner.tone,
     ctaLabel: banner.ctaLabel ?? "",
     ctaTarget: banner.ctaTarget ?? "",
-    imageUrl: banner.imageUrl ?? "",
+    imageUrl: banner.imageId ? "" : banner.imageUrl ?? "",
+    imageId: banner.imageId ?? "",
+    placement: banner.placement,
     audience: banner.audience,
     priority: String(banner.priority),
     active: banner.active,
@@ -75,6 +82,9 @@ export function draftProblem(draft: BannerDraft): string | null {
   if (!Number.isInteger(priority) || priority < 0 || priority > 1000) {
     return "Priority is a whole number from 0 to 1000.";
   }
+  if (draft.placement === "HERO" && !draft.imageId) {
+    return "A cover needs an uploaded image.";
+  }
   if (draft.imageUrl && !draft.imageUrl.startsWith("https://")) {
     return "Image links must start with https://";
   }
@@ -92,7 +102,9 @@ export function inputFrom(draft: BannerDraft): BannerInput {
     tone: draft.tone,
     ctaLabel: draft.ctaLabel.trim() || undefined,
     ctaTarget: draft.ctaTarget || undefined,
-    imageUrl: draft.imageUrl.trim() || undefined,
+    imageUrl: draft.imageId ? undefined : draft.imageUrl.trim() || undefined,
+    imageId: draft.imageId || undefined,
+    placement: draft.placement,
     audience: draft.audience,
     priority: Number(draft.priority),
     active: draft.active,
@@ -114,4 +126,8 @@ export function scheduleOf(banner: Banner, now: Date = new Date()): BannerSchedu
     return "ended";
   }
   return "live";
+}
+
+export function imageSrc(serverPath: string): string {
+  return serverPath.replace(/^\/api\/v1\//, `${API_BASE}/`);
 }

@@ -3,11 +3,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIdempotentMutation } from "@/lib/use-idempotent-mutation";
 import { appConfigApi } from "./api";
-import type { Banner, BannerInput, FeatureFlag, FeatureFlagKey } from "./types";
+import type { Banner, BannerImage, BannerInput, FeatureFlag, FeatureFlagKey } from "./types";
 
 export const appConfigKeys = {
   flags: ["admin", "flags"] as const,
   banners: ["admin", "banners"] as const,
+  images: ["admin", "banner-images"] as const,
 };
 
 export function useFlags() {
@@ -48,5 +49,18 @@ export function useDeleteBanner() {
   return useIdempotentMutation(
     (bannerId: string, idempotencyKey: string) => appConfigApi.deleteBanner(bannerId, idempotencyKey),
     { onSuccess: () => queryClient.invalidateQueries({ queryKey: appConfigKeys.banners }) },
+  );
+}
+
+export function useBannerImages() {
+  return useQuery({ queryKey: appConfigKeys.images, queryFn: ({ signal }) => appConfigApi.images(signal) });
+}
+
+export function useUploadBannerImage() {
+  const queryClient = useQueryClient();
+  return useIdempotentMutation(
+    ({ name, file }: { name: string; file: File }, idempotencyKey: string): Promise<BannerImage> =>
+      appConfigApi.uploadImage(name, file, idempotencyKey),
+    { onSuccess: () => queryClient.invalidateQueries({ queryKey: appConfigKeys.images }) },
   );
 }

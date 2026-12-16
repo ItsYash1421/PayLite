@@ -1,4 +1,4 @@
-import type { BannerArt, BannerAudience, BannerTarget, BannerTone, FeatureFlagKey } from "./types";
+import type { BannerArt, BannerAudience, BannerPlacement, BannerTarget, BannerTone, FeatureFlagKey } from "./types";
 
 export const FLAG_LABELS: Record<FeatureFlagKey, string> = {
   SCAN_PAY: "Scan & pay",
@@ -7,7 +7,13 @@ export const FLAG_LABELS: Record<FeatureFlagKey, string> = {
   REWARDS: "Coins & rewards",
   SPENDS: "Spends tab",
   HOME_BANNERS: "Home banners",
+  HOME_HERO: "Home cover",
 };
+
+export const PLACEMENT_OPTIONS: { value: BannerPlacement; label: string }[] = [
+  { value: "STRIP", label: "Strip below the actions" },
+  { value: "HERO", label: "Cover at the top" },
+];
 
 export const ART_OPTIONS: { value: BannerArt; label: string }[] = [
   { value: "COINS", label: "Coins" },
