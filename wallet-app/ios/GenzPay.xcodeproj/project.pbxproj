@@ -7,8 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03B7C6F519B9589F841A261E /* AppUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCBB3893BC7E37A053462F08 /* AppUpdate.swift */; };
 		073DB075FFBB43DB97E23040 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E13C23C407434EACB5FB0D3C /* Inter-Bold.ttf */; };
+		07A113C8BCB26B75690162C6 /* AppUpdateBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = E66F9441529CD17FE3D09F45 /* AppUpdateBridge.m */; };
 		0C80B921A6F3F58F76C31292 /* libPods-GenzPay.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-GenzPay.a */; };
+		0EB595B59C4D384686A2BA67 /* UpdateBoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDB5C135970997602C43728 /* UpdateBoot.swift */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		37D95E24D09841DDB53E9266 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9310B879272643F9BC0C4049 /* Inter-SemiBold.ttf */; };
 		63A9D3C8B10140D29AAE09A2 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6606B6BA24D5470187A7D5D1 /* Inter-Regular.ttf */; };
@@ -26,6 +29,7 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = GenzPay/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-GenzPay.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GenzPay.debug.xcconfig"; path = "Target Support Files/Pods-GenzPay/Pods-GenzPay.debug.xcconfig"; sourceTree = "<group>"; };
 		4B054A16D2B74B7D945796B7 /* Inter-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Medium.ttf"; path = "../src/assets/fonts/Inter-Medium.ttf"; sourceTree = "<group>"; };
+		4FDB5C135970997602C43728 /* UpdateBoot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpdateBoot.swift; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-GenzPay.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GenzPay.release.xcconfig"; path = "Target Support Files/Pods-GenzPay/Pods-GenzPay.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-GenzPay.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-GenzPay.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6606B6BA24D5470187A7D5D1 /* Inter-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Regular.ttf"; path = "../src/assets/fonts/Inter-Regular.ttf"; sourceTree = "<group>"; };
@@ -33,7 +37,9 @@
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = GenzPay/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = GenzPay/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		9310B879272643F9BC0C4049 /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-SemiBold.ttf"; path = "../src/assets/fonts/Inter-SemiBold.ttf"; sourceTree = "<group>"; };
+		DCBB3893BC7E37A053462F08 /* AppUpdate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppUpdate.swift; sourceTree = "<group>"; };
 		E13C23C407434EACB5FB0D3C /* Inter-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Bold.ttf"; path = "../src/assets/fonts/Inter-Bold.ttf"; sourceTree = "<group>"; };
+		E66F9441529CD17FE3D09F45 /* AppUpdateBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = AppUpdateBridge.m; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -58,6 +64,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				B2492598A229DA3C282CC46F /* Update */,
 			);
 			name = GenzPay;
 			sourceTree = "<group>";
@@ -99,6 +106,17 @@
 				13B07F961A680F5B00A75B9A /* GenzPay.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B2492598A229DA3C282CC46F /* Update */ = {
+			isa = PBXGroup;
+			children = (
+				4FDB5C135970997602C43728 /* UpdateBoot.swift */,
+				DCBB3893BC7E37A053462F08 /* AppUpdate.swift */,
+				E66F9441529CD17FE3D09F45 /* AppUpdateBridge.m */,
+			);
+			name = Update;
+			path = GenzPay/Update;
 			sourceTree = "<group>";
 		};
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
@@ -276,6 +294,9 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
+				0EB595B59C4D384686A2BA67 /* UpdateBoot.swift in Sources */,
+				03B7C6F519B9589F841A261E /* AppUpdate.swift in Sources */,
+				07A113C8BCB26B75690162C6 /* AppUpdateBridge.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

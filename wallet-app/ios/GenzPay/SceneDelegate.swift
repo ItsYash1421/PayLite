@@ -51,7 +51,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     #if DEBUG
     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
     #else
-    Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+    UpdateBoot.launchURL() ?? Bundle.main.url(forResource: "main", withExtension: "jsbundle")
     #endif
   }
 }
