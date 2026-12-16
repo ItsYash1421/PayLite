@@ -3,12 +3,14 @@ import React from 'react';
 import { EmptyState, Screen, Skeleton } from '../../components/ui';
 import { SignInScreen } from '../../features/auth/screens/SignInScreen';
 import { SignUpScreen } from '../../features/auth/screens/SignUpScreen';
+import { useRefreshConfigOnForeground } from '../../features/app-config/hooks';
 import { useSession } from '../../features/auth/SessionProvider';
 import { PaymentDetailScreen } from '../../features/history/screens/PaymentDetailScreen';
 import { PayScreen } from '../../features/pay/screens/PayScreen';
 import { PaymentResultScreen } from '../../features/pay/screens/PaymentResultScreen';
 import { ScanScreen } from '../../features/pay/screens/ScanScreen';
 import { usePinStatus } from '../../features/pin/hooks';
+import { RewardsScreen } from '../../features/rewards/screens/RewardsScreen';
 import { SetPinScreen } from '../../features/pin/screens/SetPinScreen';
 import { AddMoneyScreen } from '../../features/top-up/screens/AddMoneyScreen';
 import { errorMessage } from '../../lib/api-client';
@@ -33,6 +35,7 @@ function ChangePinScreen({ navigation }: MainScreenProps<'ChangePin'>) {
 function SignedInNavigator() {
   const pin = usePinStatus();
   const { signOut } = useSession();
+  useRefreshConfigOnForeground();
   if (pin.isPending) {
     return <Splash />;
   }
@@ -62,6 +65,7 @@ function SignedInNavigator() {
       <MainStack.Screen name="PaymentDetail" component={PaymentDetailScreen} />
       <MainStack.Screen name="AddMoney" component={AddMoneyScreen} />
       <MainStack.Screen name="ChangePin" component={ChangePinScreen} />
+      <MainStack.Screen name="Rewards" component={RewardsScreen} />
     </MainStack.Navigator>
   );
 }

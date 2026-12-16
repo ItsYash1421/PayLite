@@ -9,8 +9,9 @@ export type AuthStackParamList = {
 
 export type TabParamList = {
   Home: undefined;
-  ScanTab: undefined;
   History: undefined;
+  ScanTab: undefined;
+  Spends: undefined;
   Profile: undefined;
 };
 
@@ -22,6 +23,7 @@ export type MainStackParamList = {
   PaymentDetail: { paymentId: string };
   AddMoney: undefined;
   ChangePin: undefined;
+  Rewards: { revealCardId?: string };
 };
 
 export type MainScreenProps<T extends keyof MainStackParamList> = NativeStackScreenProps<MainStackParamList, T>;

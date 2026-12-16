@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMainNavigation } from '../../../app/navigation/use-main-navigation';
 import { AppText, Avatar, Card, Icon, ListItem, PageTitle } from '../../../components/ui';
 import { space, useTheme } from '../../../theme';
+import { useFlags } from '../../app-config/hooks';
 import { useSession, useSignedInUser } from '../../auth/SessionProvider';
 
 export function ProfileScreen() {
@@ -11,6 +12,7 @@ export function ProfileScreen() {
   const navigation = useMainNavigation();
   const user = useSignedInUser();
   const { signOut } = useSession();
+  const flags = useFlags();
   const confirmSignOut = () =>
     Alert.alert('Sign out?', 'You will need your email and password to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
@@ -32,6 +34,16 @@ export function ProfileScreen() {
           </View>
         </Card>
         <Card padded={false}>
+          {flags.REWARDS ? (
+            <ListItem
+              testID="profile-rewards"
+              title="Rewards and coins"
+              leading={<Icon name="gift" size={20} />}
+              chevron
+              divider
+              onPress={() => navigation.navigate('Rewards', {})}
+            />
+          ) : null}
           <ListItem
             testID="change-pin"
             title="Change payment PIN"

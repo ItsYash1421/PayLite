@@ -9,6 +9,9 @@ import { motion, radius, size, space, useTheme } from '../../theme';
 
 const PILL_WIDTH = 56;
 const PILL_HEIGHT = 32;
+const RAISED = 60;
+const RAISED_RING = 5;
+const RAISED_LIFT = 22;
 
 type TabButtonProps = {
   label: string;
@@ -45,9 +48,23 @@ function TabButton({ label, icon, focused, onPress, testID }: TabButtonProps) {
   );
 }
 
-type Props = BottomTabBarProps & { icons: Record<string, IconName> };
+function RaisedButton({ label, icon, onPress, testID }: Omit<TabButtonProps, 'focused'>) {
+  const { colors } = useTheme();
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} pressedScale={0.9} style={styles.tab}>
+      <View style={[styles.raised, { backgroundColor: colors.accent, borderColor: colors.surface }]}>
+        <Icon name={icon} tone="onAccent" size={28} strokeWidth={2.2} />
+      </View>
+      <AppText variant="micro" tone="fg" style={styles.raisedLabel}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
 
-export function TabBar({ state, descriptors, navigation, icons }: Props) {
+type Props = BottomTabBarProps & { icons: Record<string, IconName>; raisedRoute?: string };
+
+export function TabBar({ state, descriptors, navigation, icons, raisedRoute }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(0);
@@ -70,6 +87,7 @@ export function TabBar({ state, descriptors, navigation, icons }: Props) {
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const focused = state.index === index;
+        const label = options.title ?? route.name;
         const onPress = () => {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
           haptics.select();
@@ -77,10 +95,15 @@ export function TabBar({ state, descriptors, navigation, icons }: Props) {
             navigation.navigate(route.name, route.params);
           }
         };
+        if (route.name === raisedRoute) {
+          return (
+            <RaisedButton key={route.key} label={label} icon={icons[route.name]} onPress={onPress} testID={options.tabBarButtonTestID} />
+          );
+        }
         return (
           <TabButton
             key={route.key}
-            label={options.title ?? route.name}
+            label={label}
             icon={icons[route.name]}
             focused={focused}
             onPress={onPress}
@@ -98,4 +121,14 @@ const styles = StyleSheet.create({
   pill: { width: PILL_WIDTH, height: PILL_HEIGHT, borderRadius: radius.pill },
   tab: { flex: 1, height: size.tabBar + space.sm, alignItems: 'center', paddingTop: space.sm, gap: space.xxs },
   iconSlot: { height: PILL_HEIGHT, justifyContent: 'center' },
+  raised: {
+    width: RAISED + RAISED_RING * 2,
+    height: RAISED + RAISED_RING * 2,
+    borderRadius: radius.pill,
+    borderWidth: RAISED_RING,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -RAISED_LIFT - space.sm,
+  },
+  raisedLabel: { marginTop: -space.xxs },
 });
