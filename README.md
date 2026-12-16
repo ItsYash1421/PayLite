@@ -8,7 +8,7 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 - **Merchant dashboard** (Next.js): live payments, refunds, payment timelines, webhook delivery log, reconciliation, team roles.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
 
-![Merchant dashboard](docs/screenshots/dashboard-overview-dark.jpg)
+![Merchant dashboard](docs/screenshots/dashboard-overview-light.jpg)
 
 ## Architecture
 
