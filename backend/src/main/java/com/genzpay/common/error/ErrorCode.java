@@ -36,6 +36,9 @@ public enum ErrorCode {
     IMAGE_NAME_TAKEN(HttpStatus.CONFLICT, "Another image already uses this name"),
     NOT_ENOUGH_COINS(HttpStatus.UNPROCESSABLE_ENTITY, "Not enough coins"),
     FEATURE_DISABLED(HttpStatus.FORBIDDEN, "This feature is turned off right now"),
+    INVALID_WEBHOOK_URL(HttpStatus.UNPROCESSABLE_ENTITY, "Use a public https URL for webhooks"),
+    TOO_MANY_WEBHOOK_ENDPOINTS(HttpStatus.CONFLICT, "This merchant already has the most webhook endpoints allowed"),
+    INVALID_DELIVERY_STATE(HttpStatus.CONFLICT, "Webhook delivery is not in a state that allows this"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
 
     private final HttpStatus status;

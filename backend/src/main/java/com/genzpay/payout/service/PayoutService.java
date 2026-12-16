@@ -36,14 +36,17 @@ public class PayoutService {
     private final MerchantKycRepository kycRepository;
     private final AccountService accountService;
     private final LedgerService ledgerService;
+    private final PayoutWebhooks webhooks;
 
     public PayoutService(PayoutRepository payoutRepository, MerchantRepository merchantRepository,
-            MerchantKycRepository kycRepository, AccountService accountService, LedgerService ledgerService) {
+            MerchantKycRepository kycRepository, AccountService accountService, LedgerService ledgerService,
+            PayoutWebhooks webhooks) {
         this.payoutRepository = payoutRepository;
         this.merchantRepository = merchantRepository;
         this.kycRepository = kycRepository;
         this.accountService = accountService;
         this.ledgerService = ledgerService;
+        this.webhooks = webhooks;
     }
 
     @Transactional
@@ -64,6 +67,7 @@ public class PayoutService {
                 .debit(accountService.settlementOf(merchant.getId()).getId(), amount)
                 .credit(accountService.systemAccount(AccountType.PAYOUT_CLEARING).getId(), amount)
                 .build());
+        webhooks.payoutCreated(payout);
         return PayoutResponse.from(payout);
     }
 

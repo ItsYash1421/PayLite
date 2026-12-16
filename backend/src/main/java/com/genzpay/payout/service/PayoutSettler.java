@@ -25,9 +25,11 @@ public class PayoutSettler {
     private final PayoutProperties properties;
     private final TransactionTemplate transactions;
     private final Clock clock;
+    private final PayoutWebhooks webhooks;
 
     public PayoutSettler(PayoutRepository payoutRepository, AccountService accountService, LedgerService ledgerService,
-            BankReferences bankReferences, PayoutProperties properties, TransactionTemplate transactions, Clock clock) {
+            BankReferences bankReferences, PayoutProperties properties, TransactionTemplate transactions, Clock clock,
+            PayoutWebhooks webhooks) {
         this.payoutRepository = payoutRepository;
         this.accountService = accountService;
         this.ledgerService = ledgerService;
@@ -35,6 +37,7 @@ public class PayoutSettler {
         this.properties = properties;
         this.transactions = transactions;
         this.clock = clock;
+        this.webhooks = webhooks;
     }
 
     @Scheduled(fixedDelayString = "${genzpay.payouts.settle-interval}",
@@ -62,5 +65,6 @@ public class PayoutSettler {
                 .build());
         payout.markPaid(bankReferences.next(), clock.instant());
         payoutRepository.saveAndFlush(payout);
+        webhooks.payoutPaid(payout);
     }
 }

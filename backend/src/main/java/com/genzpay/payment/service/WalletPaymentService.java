@@ -34,11 +34,12 @@ public class WalletPaymentService {
     private final PaymentPinService pinService;
     private final FeatureFlagService flags;
     private final RewardIssuer rewards;
+    private final PaymentWebhooks webhooks;
 
     public WalletPaymentService(AccountService accountService, MerchantService merchantService,
             LedgerService ledgerService, PaymentRepository paymentRepository, PaymentPolicy policy,
             TransactionTemplate transactions, PaymentPinService pinService, FeatureFlagService flags,
-            RewardIssuer rewards) {
+            RewardIssuer rewards, PaymentWebhooks webhooks) {
         this.accountService = accountService;
         this.merchantService = merchantService;
         this.ledgerService = ledgerService;
@@ -48,6 +49,7 @@ public class WalletPaymentService {
         this.pinService = pinService;
         this.flags = flags;
         this.rewards = rewards;
+        this.webhooks = webhooks;
     }
 
     public PaymentResponse pay(UUID customerUserId, CreatePaymentRequest request) {
@@ -88,6 +90,7 @@ public class WalletPaymentService {
         ledgerService.post(journal.build());
         payment.succeed("Paid from wallet");
         PaymentResponse response = PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
+        webhooks.paymentSettled(payment);
         return rewards.issueForPayment(payment.getCustomerUserId(), payment.getId(), payment.amount())
                 .map(response::withRewardCard)
                 .orElse(response);
@@ -96,7 +99,9 @@ public class WalletPaymentService {
     private PaymentResponse markFailed(UUID paymentId, String code, String message, String merchantName) {
         Payment payment = lock(paymentId);
         payment.fail(code, message);
-        return PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
+        PaymentResponse response = PaymentResponse.from(paymentRepository.saveAndFlush(payment), merchantName);
+        webhooks.paymentSettled(payment);
+        return response;
     }
 
     private Payment lock(UUID paymentId) {

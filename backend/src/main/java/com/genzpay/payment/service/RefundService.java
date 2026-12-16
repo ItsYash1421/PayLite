@@ -31,14 +31,17 @@ public class RefundService {
     private final AccountService accountService;
     private final LedgerService ledgerService;
     private final RewardIssuer rewards;
+    private final PaymentWebhooks webhooks;
 
     public RefundService(PaymentRepository paymentRepository, RefundRepository refundRepository,
-            AccountService accountService, LedgerService ledgerService, RewardIssuer rewards) {
+            AccountService accountService, LedgerService ledgerService, RewardIssuer rewards,
+            PaymentWebhooks webhooks) {
         this.paymentRepository = paymentRepository;
         this.refundRepository = refundRepository;
         this.accountService = accountService;
         this.ledgerService = ledgerService;
         this.rewards = rewards;
+        this.webhooks = webhooks;
     }
 
     @Transactional
@@ -53,6 +56,7 @@ public class RefundService {
                 new Refund(payment.getId(), amount, feeReversed, request.reason(), merchantUser.userId()));
         ledgerService.post(refundJournal(refund, payment, amount, feeReversed));
         paymentRepository.saveAndFlush(payment);
+        webhooks.refundCreated(refund, payment);
         if (payment.getStatus() == PaymentStatus.REFUNDED) {
             rewards.voidForRefundedPayment(payment.getId());
         }
