@@ -2,7 +2,10 @@ package com.genzpay.payment.gateway;
 
 import com.genzpay.common.money.Money;
 import java.util.HexFormat;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class SimulatedGateway implements PaymentGateway {
@@ -10,6 +13,7 @@ public class SimulatedGateway implements PaymentGateway {
     private static final String ORDER_PREFIX = "order_sim_";
 
     private final String keyId;
+    private final Map<String, GatewayPayment> seen = new ConcurrentHashMap<>();
 
     public SimulatedGateway(String keyId) {
         this.keyId = keyId;
@@ -34,6 +38,18 @@ public class SimulatedGateway implements PaymentGateway {
 
     @Override
     public GatewayPayment captureIfAuthorized(String gatewayPaymentId, Money amount) {
-        return new GatewayPayment(gatewayPaymentId, null, amount.paise(), GatewayPayment.CAPTURED);
+        GatewayPayment payment = seen.getOrDefault(gatewayPaymentId,
+                new GatewayPayment(gatewayPaymentId, null, amount.paise(), GatewayPayment.CAPTURED));
+        remember(payment);
+        return payment;
+    }
+
+    @Override
+    public Optional<GatewayPayment> fetchPayment(String gatewayPaymentId) {
+        return Optional.ofNullable(seen.get(gatewayPaymentId));
+    }
+
+    public void remember(GatewayPayment payment) {
+        seen.put(payment.id(), payment);
     }
 }

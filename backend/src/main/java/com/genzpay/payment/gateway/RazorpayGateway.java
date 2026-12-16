@@ -5,10 +5,12 @@ import com.genzpay.common.error.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.genzpay.common.money.Money;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -87,6 +89,22 @@ public class RazorpayGateway implements PaymentGateway {
             return new GatewayPayment(payment.id(), payment.orderId(), payment.amount(), payment.status());
         } catch (RestClientException ex) {
             log.warn("Razorpay capture check failed for {}", gatewayPaymentId, ex);
+            throw new ApiException(ErrorCode.GATEWAY_UNAVAILABLE);
+        }
+    }
+
+    @Override
+    public Optional<GatewayPayment> fetchPayment(String gatewayPaymentId) {
+        try {
+            RazorpayPayment payment = client.get().uri(PAYMENT_PATH, gatewayPaymentId).retrieve()
+                    .body(RazorpayPayment.class);
+            return Optional.ofNullable(payment)
+                    .filter(found -> found.id() != null)
+                    .map(found -> new GatewayPayment(found.id(), found.orderId(), found.amount(), found.status()));
+        } catch (HttpClientErrorException.NotFound | HttpClientErrorException.BadRequest ex) {
+            return Optional.empty();
+        } catch (RestClientException ex) {
+            log.warn("Razorpay lookup failed for {}", gatewayPaymentId, ex);
             throw new ApiException(ErrorCode.GATEWAY_UNAVAILABLE);
         }
     }

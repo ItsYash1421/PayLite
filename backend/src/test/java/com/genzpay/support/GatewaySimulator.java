@@ -3,8 +3,11 @@ package com.genzpay.support;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.genzpay.payment.gateway.GatewayPayment;
 import com.genzpay.payment.gateway.GatewayProperties;
+import com.genzpay.payment.gateway.PaymentGateway;
 import com.genzpay.payment.gateway.RazorpaySignatures;
+import com.genzpay.payment.gateway.SimulatedGateway;
 import com.genzpay.webhook.api.GatewayWebhookController;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -22,11 +25,13 @@ public class GatewaySimulator {
     private final MockMvc mvc;
     private final TestApi api;
     private final GatewayProperties.Razorpay razorpay;
+    private final SimulatedGateway gateway;
 
-    public GatewaySimulator(MockMvc mvc, TestApi api, GatewayProperties properties) {
+    public GatewaySimulator(MockMvc mvc, TestApi api, GatewayProperties properties, PaymentGateway gateway) {
         this.mvc = mvc;
         this.api = api;
         this.razorpay = properties.razorpay();
+        this.gateway = (SimulatedGateway) gateway;
     }
 
     public JsonNode startTopUp(String token, long amountPaise) throws Exception {
@@ -39,11 +44,16 @@ public class GatewaySimulator {
     }
 
     public String captured(String orderId, String gatewayPaymentId, long amountPaise) {
+        remember(new GatewayPayment(gatewayPaymentId, orderId, amountPaise, GatewayPayment.CAPTURED));
         return """
                 {"entity":"event","event":"payment.captured","contains":["payment"],
                  "payload":{"payment":{"entity":{"id":"%s","amount":%d,"currency":"INR","status":"captured",
                  "order_id":"%s","method":"upi"}}}}
                 """.formatted(gatewayPaymentId, amountPaise, orderId);
+    }
+
+    public void remember(GatewayPayment payment) {
+        gateway.remember(payment);
     }
 
     public String failed(String orderId, String gatewayPaymentId) {
