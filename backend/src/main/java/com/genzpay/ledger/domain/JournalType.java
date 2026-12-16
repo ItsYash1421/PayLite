@@ -6,5 +6,6 @@ public enum JournalType {
     REFUND,
     PAYOUT,
     PAYOUT_SETTLEMENT,
-    ADJUSTMENT
+    ADJUSTMENT,
+    REWARD_REDEMPTION
 }
