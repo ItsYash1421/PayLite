@@ -1,3 +1,14 @@
+import { extendTailwindMerge } from "tailwind-merge";
+
+const merge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["hero", "title"],
+      radius: ["control", "card", "pill"],
+    },
+  },
+});
+
 export function cn(...classes: Array<string | false | null | undefined>): string {
-  return classes.filter(Boolean).join(" ");
+  return merge(classes);
 }
