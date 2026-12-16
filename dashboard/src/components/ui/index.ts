@@ -3,6 +3,7 @@ export { Avatar } from "./Avatar";
 export { Badge, type BadgeTone } from "./Badge";
 export { Button, buttonClass } from "./Button";
 export { Card, CardHeader } from "./Card";
+export { Checkbox } from "./Checkbox";
 export { CopyButton } from "./CopyButton";
 export { DataTable, TABLE_HEADER_CLASS, type Column } from "./DataTable";
 export { DetailList } from "./DetailList";
