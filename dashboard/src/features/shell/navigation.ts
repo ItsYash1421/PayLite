@@ -8,6 +8,7 @@ import {
   Store,
   Users,
   WalletCards,
+  Webhook,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ export const MERCHANT_NAV: NavItem[] = [
   { href: "/qr", label: "QR code", icon: QrCode },
   { href: "/settlements", label: "Settlements", icon: Landmark },
   { href: "/team", label: "Team", icon: Users },
+  { href: "/webhooks", label: "Webhooks", icon: Webhook },
 ];
 
 export const ADMIN_NAV: NavItem[] = [
