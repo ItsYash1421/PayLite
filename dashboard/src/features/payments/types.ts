@@ -54,14 +54,6 @@ export type PaymentDetail = {
   refunds: Refund[];
 };
 
-export type Page<T> = {
-  items: T[];
-  page: number;
-  size: number;
-  totalItems: number;
-  totalPages: number;
-};
-
 export type RefundInput = {
   amountPaise: number;
   reason?: string;

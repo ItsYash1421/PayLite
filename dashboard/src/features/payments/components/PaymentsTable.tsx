@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AmountText } from "@/components/ui";
+import { AmountText, TABLE_HEADER_CLASS } from "@/components/ui";
 import { formatDateTime, formatRelative, shortId } from "@/lib/format";
 import type { Payment } from "../types";
 import { paymentTitle } from "./paymentTitle";
@@ -49,7 +49,7 @@ export function PaymentsTable({ payments, header = false }: PaymentsTableProps) 
       {header && (
         <div
           aria-hidden
-          className={`${columns} hidden border-b border-line bg-bg px-5 py-2.5 text-[11px] font-semibold tracking-wide text-fg-muted uppercase md:grid`}
+          className={`${columns} ${TABLE_HEADER_CLASS} hidden md:grid`}
         >
           <span>Payment</span>
           <span>Date</span>

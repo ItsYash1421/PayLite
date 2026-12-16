@@ -1,34 +1,18 @@
 "use client";
 
 import { Inbox } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Card, EmptyState, ErrorState, Pagination, SegmentedControl, Skeleton } from "@/components/ui";
 import { PageHeader } from "@/features/shell/PageHeader";
 import { cn } from "@/lib/cn";
+import { useListParams } from "@/lib/use-list-params";
 import { PAGE_SIZE } from "./api";
 import { PaymentsTable } from "./components/PaymentsTable";
 import { usePayments } from "./hooks";
 import { STATUS_FILTERS, parseStatusFilter, type StatusFilter } from "./status";
 
 export function PaymentsScreen() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const status = parseStatusFilter(params.get("status"));
-  const page = Math.max(0, Number.parseInt(params.get("page") ?? "0", 10) || 0);
+  const { filter: status, page, navigate } = useListParams<StatusFilter>(parseStatusFilter, "ALL");
   const payments = usePayments(status, page);
-
-  function navigate(nextStatus: StatusFilter, nextPage: number) {
-    const query = new URLSearchParams();
-    if (nextStatus !== "ALL") {
-      query.set("status", nextStatus);
-    }
-    if (nextPage > 0) {
-      query.set("page", String(nextPage));
-    }
-    const search = query.toString();
-    router.push(search ? `${pathname}?${search}` : pathname, { scroll: false });
-  }
 
   return (
     <>

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Skeleton } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { Card } from "./Card";
+import { Skeleton } from "./Skeleton";
 
 type StatTileProps = {
   label: string;
@@ -15,5 +17,13 @@ export function StatTile({ label, value, hint, loading = false }: StatTileProps)
       {loading ? <Skeleton className="my-1 h-7 w-28" /> : <div className="text-2xl font-semibold tracking-tight tabular">{value}</div>}
       {hint && <p className="text-xs text-fg-muted">{hint}</p>}
     </div>
+  );
+}
+
+export function StatStrip({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <Card padded={false} className={cn("grid gap-px overflow-hidden bg-line sm:grid-cols-2 xl:grid-cols-4", className)}>
+      {children}
+    </Card>
   );
 }

@@ -1,6 +1,7 @@
 import { backend } from "@/lib/api-client";
 import type { StatusFilter } from "./status";
-import type { Page, Payment, PaymentDetail, Refund, RefundInput } from "./types";
+import type { Page } from "@/lib/page";
+import type { Payment, PaymentDetail, Refund, RefundInput } from "./types";
 
 export const PAGE_SIZE = 12;
 

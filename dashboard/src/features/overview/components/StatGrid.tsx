@@ -1,7 +1,6 @@
-import { AmountText, Card } from "@/components/ui";
+import { AmountText, StatStrip, StatTile } from "@/components/ui";
 import { formatPercent, plural } from "@/lib/format";
 import type { MerchantOverview } from "../types";
-import { StatTile } from "./StatTile";
 
 type StatGridProps = {
   overview: MerchantOverview | undefined;
@@ -10,7 +9,7 @@ type StatGridProps = {
 
 export function StatGrid({ overview, loading }: StatGridProps) {
   return (
-    <Card padded={false} className="grid gap-px overflow-hidden bg-line sm:grid-cols-2 xl:grid-cols-4">
+    <StatStrip>
       <StatTile
         label="Collections"
         loading={loading}
@@ -35,6 +34,6 @@ export function StatGrid({ overview, loading }: StatGridProps) {
         value={overview && <AmountText paise={overview.netPaise} size="lg" />}
         hint={overview && <>After <AmountText paise={overview.feesPaise} size="sm" className="text-xs font-medium" /> fees</>}
       />
-    </Card>
+    </StatStrip>
   );
 }

@@ -1,4 +1,5 @@
 import type { BadgeTone } from "@/components/ui";
+import { filterParser } from "@/lib/use-list-params";
 import type { PaymentStatus } from "./types";
 
 type StatusMeta = {
@@ -25,6 +26,4 @@ export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "FAILED", label: "Failed" },
 ];
 
-export function parseStatusFilter(value: string | null): StatusFilter {
-  return STATUS_FILTERS.some((filter) => filter.value === value) ? (value as StatusFilter) : "ALL";
-}
+export const parseStatusFilter = filterParser<StatusFilter>(STATUS_FILTERS, "ALL");
