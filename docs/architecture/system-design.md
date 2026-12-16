@@ -105,16 +105,16 @@ flowchart LR
         fconfig["app-config<br/>flags, FeatureGate,<br/>refresh on foreground"]
         fbanner["banners<br/>cover and strip carousels,<br/>image fade-in, CTA routing"]
         freward["rewards<br/>coins, flip cards,<br/>redeem"]
-        fspend["spends<br/>periods, bar chart,<br/>categories, shops"]
+        fspend["spends<br/>periods, custom dates,<br/>bar chart, categories, shops"]
         fagain["pay-again<br/>recent shops"]
         fpay["pay<br/>scan, merchant lookup,<br/>PIN sheet, result"]
         ftop["top-up<br/>Razorpay checkout"]
-        fhist["history<br/>periods, custom dates,<br/>filters, detail,<br/>statement export"]
+        fhist["history<br/>periods, custom dates,<br/>filters, detail, receipt,<br/>statement export"]
         fprof["profile"]
     end
     subgraph shared["Shared"]
-        ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>RangeCalendar, Reveal, QueryView, Toast ..."]
-        lib["lib<br/>api client, file download,<br/>idempotency keeper, calendar,<br/>formatters, QR parser,<br/>haptics, count-up"]
+        ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>RangeCalendar, DateRangeSheet,<br/>PeriodChips, Reveal, QueryView, Toast ..."]
+        lib["lib<br/>api client, file download,<br/>share and save, idempotency keeper,<br/>calendar, formatters, QR parser,<br/>haptics, count-up"]
         theme["theme<br/>colour, type and<br/>motion tokens, light and dark"]
     end
 
@@ -138,15 +138,15 @@ flowchart LR
     merchant["merchant<br/>lifecycle, KYC, handles,<br/>admin review, team"]
     account["account<br/>wallets, settlement and<br/>system accounts"]
     ledger["ledger<br/>journals, postings,<br/>balances, locks"]
-    payment["payment<br/>top-ups, wallet payments,<br/>refunds, gateway, live"]
+    payment["payment<br/>top-ups, wallet payments,<br/>refunds, receipts, gateway, live"]
     payout["payout<br/>withdrawals, settler"]
     webhook["webhook<br/>Razorpay events"]
     admin["admin<br/>platform overview"]
     appconfig["appconfig<br/>feature flags, banners, banner slots,<br/>banner images, audience facts"]
     reward["reward<br/>cards, coins,<br/>redemptions"]
-    spend["spend<br/>spends by period,<br/>pay again"]
+    spend["spend<br/>spends by period or<br/>custom dates, pay again"]
     statement["statement<br/>wallet statement,<br/>CSV and PDF"]
-    common["common<br/>errors, idempotency,<br/>security, money, paging"]
+    common["common<br/>errors, idempotency, security,<br/>money, paging, dates, PDF"]
 
     auth --> merchant
     auth --> account
@@ -175,7 +175,9 @@ flowchart LR
     statement --> auth
 ```
 
-Statements are read from the ledger and drawn as PDF by openhtmltopdf from an XHTML template with the Inter fonts embedded, so the file looks the same on every device.
+Statements are read from the ledger and drawn as PDF by openhtmltopdf from an XHTML template with the Inter fonts embedded, so the file looks the same on every device. Payment receipts go through the same `HtmlPdfRenderer` in `common/pdf`.
+
+The app shares a downloaded file through the system share sheet: on Android a small `FileShare` native module hands a `FileProvider` uri to an `ACTION_SEND` chooser, on iOS the React Native share sheet takes the file url. Saving puts the file in Downloads/GenzPay on Android (MediaStore) and in the app's Documents folder on iOS, which the Files app shows under GenzPay.
 
 Every module depends on `common`. Each one has the same layers: `api` (controllers and DTOs), `service`, `domain` (entities and enums) and `repository`.
 

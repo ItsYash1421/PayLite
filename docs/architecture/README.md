@@ -23,7 +23,8 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | [Team invite](flows/team-invite.md) | One-time viewer invite links |
 | [Feature flags and home banners](flows/app-config-and-banners.md) | Admin changes flags and banners, phones pick them up with no release |
 | [Rewards](flows/rewards.md) | Winning a reward card, revealing it, redeeming coins into the wallet |
-| [Spends and pay again](flows/spends.md) | Spends by period with categories and shops, and the Pay again row |
+| [Spends and pay again](flows/spends.md) | Spends by period or custom dates with categories and shops, and the Pay again row |
+| [Payment receipt](flows/payment-receipt.md) | A PDF receipt from payment details, shared or saved on the phone |
 | [History and statements](flows/statement-export.md) | History by period, and the wallet statement as a designed PDF or a CSV |
 
 ## Status

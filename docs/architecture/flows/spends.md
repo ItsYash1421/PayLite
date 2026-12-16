@@ -8,11 +8,18 @@ sequenceDiagram
     participant S as Backend
     participant DB as Postgres
 
-    C->>W: Spends tab, picks 7 days, 30 days or 12 months
-    W->>S: GET /spends?period=WEEK
-    S->>S: buckets in Asia/Kolkata: 7 or 30 days, or 12 months
+    alt preset
+        C->>W: Spends tab, picks 7 days, 30 days or 12 months
+        W->>S: GET /spends?period=WEEK
+        S->>S: buckets in Asia/Kolkata: 7 or 30 days, or 12 months
+    else custom dates
+        C->>W: Custom chip, picks first and last day in the calendar sheet
+        W->>S: GET /spends?from=2026-11-06&to=2026-12-16
+        S->>S: check both dates, to not before from, at most 366 days
+        S->>S: by day up to 31 days, by week from Monday up to 92, else by month
+    end
     S->>DB: merchant payments in the window, net of refunds
-    S->>DB: same total for the period before
+    S->>DB: same total for the period before, or the same number of days before
     S->>DB: totals by shop category and top 5 shops
     S-->>W: total, change, buckets, categories, shops
     W->>C: total counts up, bars grow, tap a bar for its day
@@ -30,4 +37,4 @@ sequenceDiagram
     end
 ```
 
-Both answers come from reads only; nothing is posted. Covered by `SpendsIT`.
+Both answers come from reads only; nothing is posted. Day edges are midnight in Asia/Kolkata, and the last day is counted to its end. Covered by `SpendsIT`.
