@@ -56,16 +56,22 @@ export function RefundSheet({ payment, open, onClose }: RefundSheetProps) {
       title="Refund payment"
       description={
         <>
-          Up to <AmountText paise={payment.refundablePaise} size="sm" /> can still go back to the customer.
+          Up to <AmountText paise={payment.refundablePaise} className="text-[13px] font-semibold text-fg" /> can still go
+          back to the customer.
         </>
       }
       footer={
-        <Button type="submit" form="refund-form" size="lg" block loading={refund.isPending} disabled={!paise || tooMuch}>
-          Refund {paise && !tooMuch ? formatPaise(paise) : ""}
-        </Button>
+        <>
+          <Button variant="secondary" onClick={close}>
+            Cancel
+          </Button>
+          <Button type="submit" form="refund-form" loading={refund.isPending} disabled={!paise || tooMuch}>
+            Refund {paise && !tooMuch ? formatPaise(paise) : ""}
+          </Button>
+        </>
       }
     >
-      <form id="refund-form" onSubmit={submit} className="flex flex-col gap-5" noValidate>
+      <form id="refund-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Input
           label="Amount"
           prefix="₹"
@@ -75,7 +81,7 @@ export function RefundSheet({ payment, open, onClose }: RefundSheetProps) {
           error={amountError}
           autoFocus
         />
-        <div className="flex gap-2">
+        <div className="-mt-1 flex gap-2">
           {[0.25, 0.5, 1].map((share) => {
             const sharePaise = Math.floor(payment.refundablePaise * share);
             return (
@@ -98,7 +104,7 @@ export function RefundSheet({ payment, open, onClose }: RefundSheetProps) {
           onChange={(event) => setReason(event.target.value)}
           placeholder="Order cancelled"
         />
-        <p className="rounded-control bg-surface-2 px-4 py-3 text-xs text-fg-muted">
+        <p className="rounded-control bg-surface-2 px-3.5 py-2.5 text-xs text-fg-muted">
           The matching share of the GenzPay fee comes back to you. A refund can&apos;t be undone.
         </p>
         <FormError error={refund.error} />
