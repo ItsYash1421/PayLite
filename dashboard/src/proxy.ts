@@ -5,7 +5,7 @@ import { BACKEND_URL, ROLE_COOKIE, SESSION_COOKIE } from "@/lib/session-cookie";
 const PUBLIC_PAGES = ["/login", "/signup"];
 const OPEN_PREFIXES = ["/invite/"];
 const BACKEND_PREFIX = "/api/backend/";
-const FORWARDED_PATHS = [/^merchant(\/[A-Za-z0-9_-]+)*$/, /^admin(\/[A-Za-z0-9_-]+)*$/, /^auth\/me$/];
+const FORWARDED_PATHS = [/^merchant(\/[A-Za-z0-9_-]+)*$/, /^admin(\/[A-Za-z0-9_-]+)*$/, /^auth\/me$/, /^banner-images\/[0-9a-f-]{36}$/];
 
 function isAdminPath(pathname: string): boolean {
   return pathname === ADMIN_HOME || pathname.startsWith(`${ADMIN_HOME}/`);

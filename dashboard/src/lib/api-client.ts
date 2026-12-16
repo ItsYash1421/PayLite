@@ -39,10 +39,16 @@ type RequestOptions = {
   idempotencyKey?: string;
 };
 
-async function request<T>(method: string, url: string, body: unknown, options: RequestOptions): Promise<T> {
+type Payload = { body: BodyInit; contentType: string } | undefined;
+
+function json(body: unknown): Payload {
+  return { body: JSON.stringify(body), contentType: "application/json" };
+}
+
+async function request<T>(method: string, url: string, payload: Payload, options: RequestOptions): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
+  if (payload) {
+    headers["Content-Type"] = payload.contentType;
   }
   if (options.idempotencyKey) {
     headers["Idempotency-Key"] = options.idempotencyKey;
@@ -50,7 +56,7 @@ async function request<T>(method: string, url: string, body: unknown, options: R
   const response = await fetch(url, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: payload?.body,
     signal: options.signal,
     cache: "no-store",
   });
@@ -72,13 +78,19 @@ export const backend = {
     return request<T>("GET", API_BASE + path, undefined, options);
   },
   post<T>(path: string, body: unknown, options: RequestOptions = {}): Promise<T> {
-    return request<T>("POST", API_BASE + path, body, {
+    return request<T>("POST", API_BASE + path, json(body), {
       ...options,
       idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
     });
   },
   put<T>(path: string, body: unknown, options: RequestOptions = {}): Promise<T> {
-    return request<T>("PUT", API_BASE + path, body, {
+    return request<T>("PUT", API_BASE + path, json(body), {
+      ...options,
+      idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
+    });
+  },
+  upload<T>(path: string, file: Blob, options: RequestOptions = {}): Promise<T> {
+    return request<T>("POST", API_BASE + path, { body: file, contentType: file.type }, {
       ...options,
       idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
     });
@@ -93,7 +105,13 @@ export const backend = {
 
 export const session = {
   post<T>(path: string, body: unknown): Promise<T> {
-    return request<T>("POST", path, body, {});
+    return request<T>("POST", path, json(body), {});
+  },
+  upload<T>(path: string, file: Blob, options: RequestOptions = {}): Promise<T> {
+    return request<T>("POST", API_BASE + path, { body: file, contentType: file.type }, {
+      ...options,
+      idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
+    });
   },
   delete(path: string): Promise<void> {
     return request<void>("DELETE", path, undefined, {});
