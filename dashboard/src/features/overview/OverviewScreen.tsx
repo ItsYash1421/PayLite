@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight, Inbox } from "lucide-react";
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Card, CardHeader, EmptyState, ErrorState, SegmentedControl, Skeleton } from "@/components/ui";
 import { useMe } from "@/features/auth/hooks";
-import { PaymentListItem } from "@/features/payments/components/PaymentListItem";
+import { PaymentsTable } from "@/features/payments/components/PaymentsTable";
 import { usePayments } from "@/features/payments/hooks";
 import { PageHeader } from "@/features/shell/PageHeader";
 import { BalanceHero } from "./components/BalanceHero";
@@ -14,7 +14,7 @@ import { VolumeChart } from "./components/VolumeChart";
 import { useOverview } from "./hooks";
 import { RANGE_OPTIONS, type OverviewRange } from "./types";
 
-const RECENT_COUNT = 6;
+const RECENT_COUNT = 5;
 
 function greeting(hour: number): string {
   if (hour < 12) {
@@ -33,11 +33,10 @@ export function OverviewScreen() {
   return (
     <>
       <PageHeader
-        eyebrow={firstName ? `${greeting(new Date().getHours())}, ${firstName}` : "Welcome back"}
-        title="Overview"
+        description={firstName ? `${greeting(new Date().getHours())}, ${firstName}` : "Welcome back"}
         action={<SegmentedControl label="Date range" options={RANGE_OPTIONS} value={range} onChange={setRange} />}
       />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <BalanceHero />
         {overview.isError ? (
           <Card>
@@ -46,60 +45,49 @@ export function OverviewScreen() {
         ) : (
           <StatGrid overview={overview.data} loading={overview.isPending} />
         )}
-        <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-          <Card>
-            <CardHeader title="Payment volume" subtitle={`Captured payments, last ${range} days (IST)`} />
-            {overview.isPending ? (
-              <Skeleton className="h-72" />
-            ) : overview.data && overview.data.volumePaise > 0 ? (
-              <VolumeChart data={overview.data.daily} />
-            ) : (
-              <EmptyState
-                icon={<Inbox className="size-6" />}
-                title="No volume yet"
-                description="Payments from GenzPay wallets will chart here as they land."
-                className="h-72"
-              />
-            )}
-          </Card>
-          <Card>
-            <CardHeader
-              title="Recent payments"
-              action={
-                <Link
-                  href="/payments"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
-                >
-                  View all
-                  <ArrowRight className="size-4" />
-                </Link>
-              }
+        <Card className="px-6">
+          <CardHeader title="Collections" subtitle={`Captured payments per day, last ${range} days (IST)`} />
+          {overview.isPending ? (
+            <Skeleton className="h-64" />
+          ) : overview.data && overview.data.volumePaise > 0 ? (
+            <VolumeChart data={overview.data.daily} />
+          ) : (
+            <EmptyState
+              icon={<Inbox className="size-5" />}
+              title="No collections yet"
+              description="Payments from GenzPay wallets will chart here as they land."
+              className="h-64"
             />
-            {recent.isPending ? (
-              <div className="flex flex-col gap-3">
-                {Array.from({ length: 4 }, (_, index) => (
-                  <Skeleton key={index} className="h-14" />
-                ))}
-              </div>
-            ) : recent.isError ? (
-              <ErrorState error={recent.error} onRetry={() => recent.refetch()} />
-            ) : recent.data.items.length === 0 ? (
-              <EmptyState
-                icon={<Inbox className="size-6" />}
-                title="Nothing here yet"
-                description="Your first payment will pop up here live."
-              />
-            ) : (
-              <ul className="-mx-3 flex flex-col">
-                {recent.data.items.map((payment) => (
-                  <li key={payment.id}>
-                    <PaymentListItem payment={payment} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
+          )}
+        </Card>
+        <Card padded={false} className="overflow-hidden">
+          <CardHeader
+            title="Recent payments"
+            className="mb-0 border-b border-line px-5 py-4"
+            action={
+              <Link href="/payments" className="text-[13px] font-semibold text-accent-strong hover:underline">
+                View all
+              </Link>
+            }
+          />
+          {recent.isPending ? (
+            <div className="flex flex-col gap-2 p-5">
+              {Array.from({ length: 4 }, (_, index) => (
+                <Skeleton key={index} className="h-10" />
+              ))}
+            </div>
+          ) : recent.isError ? (
+            <ErrorState error={recent.error} onRetry={() => recent.refetch()} />
+          ) : recent.data.items.length === 0 ? (
+            <EmptyState
+              icon={<Inbox className="size-5" />}
+              title="Nothing here yet"
+              description="Your first payment will show up here live."
+            />
+          ) : (
+            <PaymentsTable payments={recent.data.items} />
+          )}
+        </Card>
       </div>
     </>
   );

@@ -1,8 +1,7 @@
-import { ChartNoAxesColumn, CircleCheck, RotateCcw, TrendingUp } from "lucide-react";
-import { AmountText } from "@/components/ui";
+import { AmountText, Card } from "@/components/ui";
 import { formatPercent, plural } from "@/lib/format";
 import type { MerchantOverview } from "../types";
-import { StatCard } from "./StatCard";
+import { StatTile } from "./StatTile";
 
 type StatGridProps = {
   overview: MerchantOverview | undefined;
@@ -11,35 +10,31 @@ type StatGridProps = {
 
 export function StatGrid({ overview, loading }: StatGridProps) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard
-        icon={<TrendingUp className="size-4" />}
-        label="Gross volume"
+    <Card padded={false} className="grid gap-px overflow-hidden bg-line sm:grid-cols-2 xl:grid-cols-4">
+      <StatTile
+        label="Collections"
         loading={loading}
         value={overview && <AmountText paise={overview.volumePaise} size="lg" />}
-        hint={overview && plural(overview.capturedCount, "captured payment")}
+        hint={overview && plural(overview.capturedCount, "payment")}
       />
-      <StatCard
-        icon={<CircleCheck className="size-4" />}
+      <StatTile
         label="Success rate"
         loading={loading}
         value={overview && formatPercent(overview.successRate)}
         hint={overview && plural(overview.failedCount, "failed attempt")}
       />
-      <StatCard
-        icon={<RotateCcw className="size-4" />}
-        label="Refunded"
+      <StatTile
+        label="Refunds"
         loading={loading}
         value={overview && <AmountText paise={overview.refundedPaise} size="lg" />}
         hint="Sent back to customer wallets"
       />
-      <StatCard
-        icon={<ChartNoAxesColumn className="size-4" />}
+      <StatTile
         label="Net earnings"
         loading={loading}
         value={overview && <AmountText paise={overview.netPaise} size="lg" />}
-        hint={overview && <>After refunds and <AmountText paise={overview.feesPaise} size="sm" /> in fees</>}
+        hint={overview && <>After <AmountText paise={overview.feesPaise} size="sm" className="text-xs font-medium" /> fees</>}
       />
-    </div>
+    </Card>
   );
 }
