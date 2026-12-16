@@ -29,6 +29,8 @@ const PATHS = {
     'M9.9 9.9a3 3 0 0 0 4.2 4.2',
   ],
   share: ['M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7', 'm16 6-4-4-4 4', 'M12 2v13'],
+  gift: ['M20 12v9H4v-9', 'M2 7h20v5H2z', 'M12 21V7', 'M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7', 'M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7'],
+  chart: ['M3 3v18h18', 'M8 17v-4', 'M13 17V9', 'M18 17V5'],
 } as const;
 
 export type IconName = keyof typeof PATHS | 'user' | 'alert' | 'lock';

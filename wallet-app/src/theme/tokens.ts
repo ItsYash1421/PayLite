@@ -9,6 +9,7 @@ export type Palette = {
   mark: string;
   onMark: string;
   onMarkMuted: string;
+  onMarkSoft: string;
   accent: string;
   accentStrong: string;
   accentSoft: string;
@@ -24,6 +25,9 @@ export type Palette = {
   overlay: string;
   scanner: string;
   onScanner: string;
+  coin: string;
+  coinInk: string;
+  chart: string;
 };
 
 export const lightPalette: Palette = {
@@ -37,6 +41,7 @@ export const lightPalette: Palette = {
   mark: '#002e6e',
   onMark: '#ffffff',
   onMarkMuted: 'rgba(255, 255, 255, 0.72)',
+  onMarkSoft: 'rgba(255, 255, 255, 0.14)',
   accent: '#00b9f1',
   accentStrong: '#0099cc',
   accentSoft: '#e6f8fe',
@@ -52,6 +57,9 @@ export const lightPalette: Palette = {
   overlay: 'rgba(11, 27, 51, 0.32)',
   scanner: '#0b1b33',
   onScanner: '#ffffff',
+  coin: '#f5b301',
+  coinInk: '#8a5a00',
+  chart: '#99e1f7',
 };
 
 export const darkPalette: Palette = {
@@ -65,6 +73,7 @@ export const darkPalette: Palette = {
   mark: '#0b4aa2',
   onMark: '#ffffff',
   onMarkMuted: 'rgba(255, 255, 255, 0.72)',
+  onMarkSoft: 'rgba(255, 255, 255, 0.14)',
   accent: '#22c3f5',
   accentStrong: '#5ad3f8',
   accentSoft: '#0d2a38',
@@ -80,6 +89,9 @@ export const darkPalette: Palette = {
   overlay: 'rgba(0, 0, 0, 0.55)',
   scanner: '#05080d',
   onScanner: '#ffffff',
+  coin: '#f7c33c',
+  coinInk: '#6b4500',
+  chart: '#1d6f8c',
 };
 
 export const space = {
