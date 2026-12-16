@@ -1,20 +1,21 @@
 "use client";
 
-import { Badge } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { useLiveStatus } from "./LiveEventsProvider";
 
 const labels = {
-  live: { text: "Live", tone: "success" },
-  connecting: { text: "Connecting", tone: "warning" },
-  offline: { text: "Reconnecting", tone: "danger" },
+  live: { text: "Live", dot: "bg-success" },
+  connecting: { text: "Connecting", dot: "bg-warning" },
+  offline: { text: "Reconnecting", dot: "bg-danger" },
 } as const;
 
 export function LiveIndicator() {
   const status = useLiveStatus();
-  const { text, tone } = labels[status];
+  const { text, dot } = labels[status];
   return (
-    <Badge tone={tone} dot pulse={status === "live"} className="h-8 px-3">
+    <span className="mr-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-fg-muted">
+      <span className={cn("size-2 rounded-full", dot)} />
       <span aria-live="polite">{text}</span>
-    </Badge>
+    </span>
   );
 }

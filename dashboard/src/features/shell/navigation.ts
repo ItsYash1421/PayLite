@@ -14,3 +14,10 @@ export const NAV_ITEMS: NavItem[] = [
 export function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
+
+export function titleFor(pathname: string): string {
+  if (pathname.startsWith("/payments/")) {
+    return "Payment details";
+  }
+  return NAV_ITEMS.find((item) => isActive(pathname, item.href))?.label ?? "Dashboard";
+}

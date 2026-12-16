@@ -13,7 +13,7 @@ export default function SignupPage() {
       footer={
         <>
           Already on GenzPay?{" "}
-          <Link href="/login" className="font-semibold text-accent hover:underline">
+          <Link href="/login" className="font-semibold text-accent-strong hover:underline">
             Sign in
           </Link>
         </>

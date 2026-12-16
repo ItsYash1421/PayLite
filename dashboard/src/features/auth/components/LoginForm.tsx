@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
 import { Button, Input } from "@/components/ui";
@@ -18,13 +17,12 @@ export function LoginForm() {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="flex flex-col gap-5" noValidate>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <Input label="Work email" name="email" type="email" autoComplete="email" required autoFocus />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required />
       <FormError error={login.error} />
-      <Button type="submit" size="lg" block loading={login.isPending}>
+      <Button type="submit" size="lg" block className="mt-1" loading={login.isPending}>
         Sign in
-        <ArrowRight className="size-4" />
       </Button>
     </form>
   );

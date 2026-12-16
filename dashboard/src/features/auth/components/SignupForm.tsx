@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import type { FormEvent } from "react";
 import { Button, Input } from "@/components/ui";
 import { isApiError } from "@/lib/api-client";
@@ -26,7 +25,7 @@ export function SignupForm() {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="flex flex-col gap-5" noValidate>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <Input label="Business name" name="businessName" autoComplete="organization" required autoFocus />
       <Input label="Your name" name="fullName" autoComplete="name" required error={fieldError("fullName")} />
       <Input label="Work email" name="email" type="email" autoComplete="email" required error={fieldError("email")} />
@@ -41,9 +40,8 @@ export function SignupForm() {
         error={fieldError("password")}
       />
       <FormError error={signup.error} />
-      <Button type="submit" size="lg" block loading={signup.isPending}>
+      <Button type="submit" size="lg" block className="mt-1" loading={signup.isPending}>
         Create merchant account
-        <ArrowRight className="size-4" />
       </Button>
     </form>
   );

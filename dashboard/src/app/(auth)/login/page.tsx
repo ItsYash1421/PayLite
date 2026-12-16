@@ -14,7 +14,7 @@ export default function LoginPage() {
       footer={
         <>
           New to GenzPay?{" "}
-          <Link href="/signup" className="font-semibold text-accent hover:underline">
+          <Link href="/signup" className="font-semibold text-accent-strong hover:underline">
             Create a merchant account
           </Link>
         </>
