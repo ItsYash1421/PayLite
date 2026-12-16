@@ -6,6 +6,7 @@ export type { BadgeTone } from './Badge';
 export { Button } from './Button';
 export { Card } from './Card';
 export { CardHeader } from './CardHeader';
+export { ChipButton } from './ChipButton';
 export { DetailRow } from './DetailRow';
 export { EmptyState } from './EmptyState';
 export { Header } from './Header';
