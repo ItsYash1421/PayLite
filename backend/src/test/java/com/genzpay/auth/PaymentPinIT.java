@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.ResultActions;
 
 @IntegrationTest
@@ -39,6 +40,9 @@ class PaymentPinIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private AuthResponse customer;
     private String token;
@@ -69,8 +73,23 @@ class PaymentPinIT {
 
         String hash = jdbc.queryForObject("select pin_hash from payment_pins where user_id = ?", String.class,
                 customer.user().id());
-        assertThat(hash).startsWith("$2").doesNotContain(TestUsers.PIN);
+        assertThat(hash).startsWith("hmac-sha256$").doesNotContain(TestUsers.PIN);
         pay(TestUsers.PIN).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("SUCCEEDED"));
+    }
+
+    @Test
+    void anOlderBcryptPinStillWorksAndIsUpgradedOnTheFirstRightPin() throws Exception {
+        setPin(TestUsers.PIN, null).andExpect(status().isOk());
+        jdbc.update("update payment_pins set pin_hash = ? where user_id = ?", passwordEncoder.encode(TestUsers.PIN),
+                customer.user().id());
+
+        pay(WRONG_PIN).andExpect(status().isUnprocessableEntity());
+        assertThat(storedHash()).startsWith("$2");
+
+        pay(TestUsers.PIN).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("SUCCEEDED"));
+        assertThat(storedHash()).startsWith("hmac-sha256$");
+        api.get("/api/v1/wallet/pin", token).andExpect(jsonPath("$.attemptsLeft").value(5));
+        pay(TestUsers.PIN).andExpect(status().isCreated());
     }
 
     @Test
@@ -170,6 +189,11 @@ class PaymentPinIT {
     private ResultActions setPin(String pin, String currentPin) throws Exception {
         Map<String, String> body = currentPin == null ? Map.of("pin", pin) : Map.of("pin", pin, "currentPin", currentPin);
         return api.post("/api/v1/wallet/pin", token, body);
+    }
+
+    private String storedHash() {
+        return jdbc.queryForObject("select pin_hash from payment_pins where user_id = ?", String.class,
+                customer.user().id());
     }
 
     private long merchantPayments() {

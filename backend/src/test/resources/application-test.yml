@@ -11,6 +11,8 @@ genzpay:
     allow-private-urls: true
   reconciliation:
     cron: "-"
+  pin:
+    pepper: integration-test-pin-pepper-that-is-long-enough
   admin:
     email: admin@genzpay.test
     password: admin-password-1
