@@ -17,24 +17,27 @@ sequenceDiagram
     S-->>W: merchant id and name, only if ACTIVE
     C->>W: enter ₹500 and the 4-digit PIN
     W->>S: POST /payments with pin (Idempotency-Key)
-    S->>S: merchant must be ACTIVE, amount within limits
-    S->>DB: lock payment_pins row, compare HMAC-SHA256 of salt and PIN keyed with the pepper (own transaction)
+    S->>DB: claim the key in one upsert (new, or stale and taken over)
+    Note over S,DB: transaction 1, setup
+    S->>DB: Scan & pay flag on, merchant ACTIVE, amount within limits
+    S->>DB: lock payment_pins row, compare HMAC-SHA256 of salt and PIN keyed with the pepper
     alt no PIN set
         S-->>W: 409 PIN_NOT_SET
     else locked
         S-->>W: 423 PIN_LOCKED, try again in N minutes
     else wrong PIN
-        S->>DB: failed_attempts + 1, lock for 15 min on the 5th
+        S->>DB: failed_attempts + 1, lock for 15 min on the 5th, commit with nothing else
         S-->>W: 422 INCORRECT_PIN, N attempts left
     end
-    S->>DB: payment CREATED, fee 2% rounded down
+    S->>DB: payment CREATED, fee 2% rounded down, commit
+    Note over S,DB: transaction 2, settle
     S->>DB: lock customer wallet row
     alt balance below ₹500
         S->>DB: payment FAILED (INSUFFICIENT_FUNDS)
         S-->>W: payment FAILED
     else enough money
-        S->>DB: journal WALLET_PAYMENT: wallet −500, merchant +490, fees +10
-        S->>DB: payment SUCCEEDED
+        S->>DB: journal WALLET_PAYMENT: wallet −500, merchant +490, fees +10 (postings in one batch)
+        S->>DB: payment SUCCEEDED, webhook event and reward card, commit
         S-->>W: payment SUCCEEDED
     end
     S->>RD: after commit, publish to genzpay:merchant-events
@@ -44,6 +47,8 @@ sequenceDiagram
 ```
 
 A repeat of the same request with the same `Idempotency-Key` returns the first response and charges nothing. A wrong PIN creates no payment at all.
+
+A payment is two transactions. Setup checks the flag, the merchant and the PIN, and writes the CREATED payment; a wrong PIN commits only its failed-attempt count. Settle moves the money and records the outcome, so a payment that fails after setup still leaves a FAILED row. Together with the idempotency claim and its completion this is about 30 statements, down from 52, which matters most when the database is across a network.
 
 ## In the app
 

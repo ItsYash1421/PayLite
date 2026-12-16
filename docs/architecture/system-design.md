@@ -63,7 +63,7 @@ flowchart TB
     end
 
     subgraph data["Data stores"]
-        pg[("PostgreSQL 16<br/>ledger, payments, merchants,<br/>idempotency keys")]
+        pg[("PostgreSQL<br/>16 locally, Neon in production<br/>ledger, payments, merchants,<br/>idempotency keys")]
         redis[("Redis 7<br/>pub/sub channel<br/>genzpay:merchant-events")]
     end
 
