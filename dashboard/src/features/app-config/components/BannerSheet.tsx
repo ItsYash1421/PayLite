@@ -10,12 +10,15 @@ import {
   TITLE_MAX,
   draftFrom,
   draftProblem,
+  imageSrc,
   inputFrom,
   type BannerDraft,
 } from "../banner-form";
-import { useSaveBanner } from "../hooks";
-import { ART_OPTIONS, AUDIENCE_OPTIONS, TARGET_OPTIONS, TONE_OPTIONS } from "../options";
+import { useBannerImages, useSaveBanner } from "../hooks";
+import { ART_OPTIONS, AUDIENCE_OPTIONS, PLACEMENT_OPTIONS, TARGET_OPTIONS, TONE_OPTIONS } from "../options";
 import type { Banner } from "../types";
+import { BannerImageFrame } from "./BannerImageFrame";
+import { BannerImagePicker } from "./BannerImagePicker";
 import { BannerPreview } from "./BannerPreview";
 
 type BannerSheetProps = {
@@ -28,7 +31,9 @@ export function BannerSheet({ banner, onClose, onSaved }: BannerSheetProps) {
   const [draft, setDraft] = useState<BannerDraft>(banner ? draftFrom(banner) : EMPTY_DRAFT);
   const [touched, setTouched] = useState(false);
   const save = useSaveBanner(banner?.id);
+  const images = useBannerImages();
   const problem = draftProblem(draft);
+  const picked = images.data?.find((image) => image.id === draft.imageId);
 
   function update<K extends keyof BannerDraft>(key: K, value: BannerDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -61,13 +66,29 @@ export function BannerSheet({ banner, onClose, onSaved }: BannerSheetProps) {
       }
     >
       <form id="banner-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <BannerPreview
-          title={draft.title}
-          body={draft.body}
-          art={draft.art}
-          tone={draft.tone}
-          ctaLabel={draft.ctaTarget ? draft.ctaLabel : undefined}
+        {picked ? (
+          <BannerImageFrame
+            src={imageSrc(picked.url)}
+            alt={draft.title || picked.name}
+            placement={draft.placement}
+            className="mx-auto"
+          />
+        ) : (
+          <BannerPreview
+            title={draft.title}
+            body={draft.body}
+            art={draft.art}
+            tone={draft.tone}
+            ctaLabel={draft.ctaTarget ? draft.ctaLabel : undefined}
+          />
+        )}
+        <Select
+          label="Placement"
+          options={PLACEMENT_OPTIONS}
+          value={draft.placement}
+          onChange={(event) => update("placement", event.target.value as BannerDraft["placement"])}
         />
+        <BannerImagePicker selectedId={draft.imageId} onSelect={(imageId) => update("imageId", imageId)} />
         <Input
           label="Title"
           value={draft.title}
@@ -86,7 +107,7 @@ export function BannerSheet({ banner, onClose, onSaved }: BannerSheetProps) {
         />
         <div className="grid grid-cols-2 gap-3">
           <Select
-            label="Artwork"
+            label="Fallback artwork"
             options={ART_OPTIONS}
             value={draft.art}
             onChange={(event) => update("art", event.target.value as BannerDraft["art"])}
@@ -143,13 +164,15 @@ export function BannerSheet({ banner, onClose, onSaved }: BannerSheetProps) {
             onChange={(event) => update("endsAt", event.target.value)}
           />
         </div>
-        <Input
-          label="Image link (optional)"
-          value={draft.imageUrl}
-          placeholder="https://…"
-          hint="Shown instead of the artwork when set"
-          onChange={(event) => update("imageUrl", event.target.value)}
-        />
+        {draft.placement === "STRIP" && !draft.imageId && (
+          <Input
+            label="Image link (optional)"
+            value={draft.imageUrl}
+            placeholder="https://…"
+            hint="Or link a hosted image instead of uploading one"
+            onChange={(event) => update("imageUrl", event.target.value)}
+          />
+        )}
         <label className="flex items-center justify-between gap-4 rounded-control border border-line px-3.5 py-3">
           <span>
             <span className="block text-sm font-medium">Show on Home</span>
