@@ -25,6 +25,13 @@
   --gp-shadow-card: none;
   --gp-shadow-pop: 0 12px 32px -8px rgb(11 27 51 / 0.18);
   --gp-chart: #7fd8f5;
+  --gp-qr-ink: #0b1b33;
+  --gp-qr-paper: #ffffff;
+  --gp-qr-band: #002e6e;
+  --gp-qr-band-text: #ffffff;
+  --gp-qr-band-muted: #b8c6d9;
+  --gp-qr-chip: #e6f8fe;
+  --gp-qr-chip-text: #0099cc;
 }
 
 .dark {
@@ -55,6 +62,13 @@
 }
 
 @theme inline {
+  --color-qr-ink: var(--gp-qr-ink);
+  --color-qr-paper: var(--gp-qr-paper);
+  --color-qr-band: var(--gp-qr-band);
+  --color-qr-band-text: var(--gp-qr-band-text);
+  --color-qr-band-muted: var(--gp-qr-band-muted);
+  --color-qr-chip: var(--gp-qr-chip);
+  --color-qr-chip-text: var(--gp-qr-chip-text);
   --color-bg: var(--gp-bg);
   --color-surface: var(--gp-surface);
   --color-surface-2: var(--gp-surface-2);
