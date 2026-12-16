@@ -56,6 +56,10 @@ public class GatewaySimulator {
         gateway.remember(payment);
     }
 
+    public void markUnknown(String gatewayPaymentId) {
+        gateway.markUnknown(gatewayPaymentId);
+    }
+
     public String failed(String orderId, String gatewayPaymentId) {
         return """
                 {"entity":"event","event":"payment.failed","contains":["payment"],

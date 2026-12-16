@@ -4,6 +4,7 @@ import com.genzpay.common.money.Money;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -14,6 +15,7 @@ public class SimulatedGateway implements PaymentGateway {
 
     private final String keyId;
     private final Map<String, GatewayPayment> seen = new ConcurrentHashMap<>();
+    private final Set<String> unknown = ConcurrentHashMap.newKeySet();
 
     public SimulatedGateway(String keyId) {
         this.keyId = keyId;
@@ -49,7 +51,16 @@ public class SimulatedGateway implements PaymentGateway {
         return Optional.ofNullable(seen.get(gatewayPaymentId));
     }
 
+    @Override
+    public boolean canLookUp(String gatewayPaymentId) {
+        return seen.containsKey(gatewayPaymentId) || unknown.contains(gatewayPaymentId);
+    }
+
     public void remember(GatewayPayment payment) {
         seen.put(payment.id(), payment);
+    }
+
+    public void markUnknown(String gatewayPaymentId) {
+        unknown.add(gatewayPaymentId);
     }
 }

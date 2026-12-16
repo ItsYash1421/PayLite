@@ -109,7 +109,8 @@ public class ReconciliationChecks {
             if (!TOP_UP.equals(payment.kind()) || !SETTLED.contains(payment.status())) {
                 continue;
             }
-            if (!gateway.name().equals(payment.gatewayName()) || payment.gatewayPaymentId() == null) {
+            if (!gateway.name().equals(payment.gatewayName()) || payment.gatewayPaymentId() == null
+                    || !gateway.canLookUp(payment.gatewayPaymentId())) {
                 gatewaySkipped++;
                 continue;
             }

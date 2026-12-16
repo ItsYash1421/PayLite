@@ -38,7 +38,7 @@ sequenceDiagram
 | Gateway status or amount differs | The gateway didn't capture it, or captured another amount |
 | Gateway could not be reached | The lookup failed, so the top-up stays unchecked |
 
-Top-ups made through another gateway than the one running (for example seeded demo data on the simulated gateway) are counted as skipped, not as mismatches.
+Top-ups made through another gateway than the one running (for example seeded demo data on the simulated gateway) are counted as skipped, not as mismatches. So are top-ups the simulated gateway can no longer look up: it keeps its payments in memory, and a restart forgets them.
 
 ```mermaid
 stateDiagram-v2

@@ -15,4 +15,8 @@ public interface PaymentGateway {
     GatewayPayment captureIfAuthorized(String gatewayPaymentId, Money amount);
 
     Optional<GatewayPayment> fetchPayment(String gatewayPaymentId);
+
+    default boolean canLookUp(String gatewayPaymentId) {
+        return true;
+    }
 }

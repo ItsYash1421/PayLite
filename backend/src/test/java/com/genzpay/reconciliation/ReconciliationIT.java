@@ -100,6 +100,21 @@ class ReconciliationIT {
     }
 
     @Test
+    void topUpsTheSimulatedGatewayNoLongerRemembersAreSkipped() throws Exception {
+        LocalDate day = LocalDate.of(2001, 3, 5);
+        gateway.fundWallet(customer.accessToken(), 1_200);
+        String forgotten = latestTopUp();
+        jdbc.update("update payments set gateway_payment_id = 'pay_before_a_restart' where id = ?::uuid", forgotten);
+        moveToDay(day, List.of(forgotten), List.of(), List.of());
+
+        JsonNode detail = api.json(run(day).andExpect(status().isCreated()));
+        JsonNode run = detail.get("run");
+        assertThat(detail.get("mismatches")).isEmpty();
+        assertThat(run.at("/checked/gatewayChecked").asInt()).isZero();
+        assertThat(run.at("/checked/gatewaySkipped").asInt()).isEqualTo(1);
+    }
+
+    @Test
     void findsEachKindOfMismatch() throws Exception {
         LocalDate day = LocalDate.of(2001, 3, 2);
         String wrongAmount = pay(5_000);
@@ -117,6 +132,7 @@ class ReconciliationIT {
         jdbc.update("update payments set status = 'FAILED' where id = ?::uuid", failedButPosted);
         jdbc.update("update payments set refunded_paise = 1500 where id = ?::uuid", refunded);
         jdbc.update("update payments set gateway_payment_id = 'pay_nobody_knows' where id = ?::uuid", missingTopUp);
+        gateway.markUnknown("pay_nobody_knows");
         Map<String, Object> shortRow = jdbc.queryForMap(
                 "select gateway_payment_id, gateway_order_id from payments where id = ?::uuid", shortTopUp);
         gateway.remember(new GatewayPayment((String) shortRow.get("gateway_payment_id"),
