@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>GenzPay wallet statement</title>
+<style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 20mm 15mm;
+  @bottom-left { content: "GenzPay wallet statement · {{period}}"; font-family: Inter; font-size: 7.5pt; color: #8492a6; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: Inter; font-size: 7.5pt; color: #8492a6; }
+}
+* { box-sizing: border-box; }
+body { font-family: Inter; font-size: 9pt; color: #0b1b33; margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: 0; vertical-align: top; }
+.brand td { vertical-align: middle; }
+.logo { width: 30px; height: 30px; vertical-align: middle; }
+.word { font-size: 16pt; font-weight: 700; color: #002e6e; vertical-align: middle; padding-left: 8px; }
+.word span { color: #00b9f1; }
+.title { text-align: right; }
+.doc { font-size: 13pt; font-weight: 700; color: #0b1b33; }
+.period { font-size: 9pt; color: #5b6b82; margin-top: 2px; }
+.test { display: inline-block; white-space: nowrap; font-size: 6.5pt; font-weight: 600; letter-spacing: 0.6px; color: #9a5b00; background: #fff4e0; border-radius: 8px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+.rule { height: 3px; background: #002e6e; margin: 12px 0 0 0; border-radius: 2px; }
+.rule div { width: 64px; height: 3px; background: #00b9f1; border-radius: 2px; }
+.holder { margin-top: 14px; }
+.holder td { width: 33.3%; padding-right: 12px; }
+.label { white-space: nowrap; font-size: 7pt; font-weight: 600; letter-spacing: 0.6px; color: #8492a6; text-transform: uppercase; }
+.value { font-size: 9.5pt; font-weight: 600; margin-top: 3px; }
+.sub { font-size: 8pt; color: #5b6b82; margin-top: 1px; }
+.summary-wrap { margin: 16px -8px 0 -8px; }
+.summary { border-collapse: separate; border-spacing: 8px 0; width: 100%; }
+.summary td { width: 25%; border: 1px solid #e3e8ef; border-radius: 10px; padding: 11px 12px; background: #f6f8fb; }
+.summary td.closing { background: #002e6e; border-color: #002e6e; }
+.summary td.closing .label { color: #9fb6d8; }
+.summary td.closing .figure { color: #ffffff; }
+.figure { font-size: 13pt; font-weight: 700; margin-top: 5px; }
+.in { color: #138a4a; }
+.out { color: #0b1b33; }
+.section { margin-top: 20px; font-size: 10.5pt; font-weight: 700; }
+.count { font-size: 8pt; font-weight: 600; color: #5b6b82; background: #eef2f7; border-radius: 8px; padding: 1px 7px; margin-left: 4px; }
+.tx { margin-top: 8px; -fs-table-paginate: paginate; }
+.tx th { font-size: 7pt; font-weight: 600; letter-spacing: 0.6px; color: #8492a6; text-transform: uppercase; text-align: left; padding: 8px 8px; border-bottom: 1px solid #d5dce6; background: #f6f8fb; }
+.tx td { padding: 7px 8px; border-bottom: 1px solid #eef1f5; }
+.tx tr { page-break-inside: avoid; }
+.tx .num { text-align: right; white-space: nowrap; }
+.tx .date { width: 58px; white-space: nowrap; }
+.tx .ref { width: 62px; }
+.tx td.ref { color: #5b6b82; font-size: 8pt; }
+.tx .money { width: 76px; }
+.tx .balance { width: 84px; font-weight: 600; }
+.what { font-weight: 600; }
+.kind { font-size: 7.5pt; color: #8492a6; margin-top: 1px; }
+.time { font-size: 7.5pt; color: #8492a6; margin-top: 1px; }
+.edge td { background: #fbfcfd; color: #5b6b82; font-weight: 600; }
+.edge td.balance { color: #0b1b33; }
+.total td { border-bottom: 0; border-top: 1px solid #d5dce6; font-weight: 700; }
+.empty { margin-top: 8px; padding: 26px; text-align: center; border: 1px dashed #d5dce6; border-radius: 10px; color: #5b6b82; }
+.note { margin-top: 18px; font-size: 7.5pt; color: #8492a6; line-height: 1.5; }
+</style>
+</head>
+<body>
+<table class="brand">
+  <tr>
+    <td><img class="logo" src="{{logo}}"/><span class="word">Genz<span>Pay</span></span></td>
+    <td class="title"><div class="doc">Wallet statement<span class="test">TEST MODE</span></div><div class="period">{{period}}</div></td>
+  </tr>
+</table>
+<div class="rule"><div></div></div>
+<table class="holder">
+  <tr>
+    <td><div class="label">Account holder</div><div class="value">{{holderName}}</div><div class="sub">{{holderEmail}}</div></td>
+    <td><div class="label">Wallet</div><div class="value">GenzPay wallet</div><div class="sub">ID {{walletReference}}</div></td>
+    <td><div class="label">Generated</div><div class="value">{{generated}}</div><div class="sub">Times in {{zone}}</div></td>
+  </tr>
+</table>
+<div class="summary-wrap"><table class="summary">
+  <tr>
+    <td><div class="label">Opening balance</div><div class="figure">{{opening}}</div></td>
+    <td><div class="label">Money in</div><div class="figure in">+{{moneyIn}}</div></td>
+    <td><div class="label">Money out</div><div class="figure out">&#8722;{{moneyOut}}</div></td>
+    <td class="closing"><div class="label">Closing balance</div><div class="figure">{{closing}}</div></td>
+  </tr>
+</table></div>
+<div class="section">Transactions<span class="count">{{count}}</span></div>
+{{transactions}}
+<div class="note">Amounts are in Indian rupees. The statement lists every movement on your GenzPay wallet in this period, built from the wallet's ledger. Failed and pending payments moved no money, so they are not listed. GenzPay runs on gateway test mode, so this statement is for demonstration and is not a bank document.</div>
+</body>
+</html>
