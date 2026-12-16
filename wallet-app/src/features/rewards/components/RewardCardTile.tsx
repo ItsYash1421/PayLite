@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -17,11 +17,13 @@ import { motion, radius, space, useTheme } from '../../../theme';
 import { BannerArt } from '../../banners/components/BannerArt';
 import { BANNER_TONES } from '../../banners/tones';
 import { RewardCard } from '../types';
-import { CoinGlyph } from './CoinGlyph';
 
 const FLIP_MS = 420;
 const TILE_HEIGHT = 200;
-const BADGE = 40;
+const COIN_ART = {
+  light: require('../../../assets/rewards/coin-card-light.jpg'),
+  dark: require('../../../assets/rewards/coin-card-dark.jpg'),
+};
 
 type Props = {
   card: RewardCard;
@@ -55,7 +57,7 @@ function CoinsWon({ coins }: { coins: number }) {
 }
 
 export function RewardCardTile({ card, revealing, onReveal, highlight }: Props) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const reducedMotion = useReducedMotion();
   const revealed = card.status === 'REVEALED';
   const flip = useSharedValue(revealed ? 180 : 0);
@@ -110,22 +112,20 @@ export function RewardCardTile({ card, revealing, onReveal, highlight }: Props) 
         <PillButton tone="light" block label={revealing ? 'Revealing…' : 'Tap to reveal'} />
       </Animated.View>
       <Animated.View style={[styles.face, styles.back, { backgroundColor: colors.surface, borderColor: colors.line }, back]}>
-        <View style={styles.top}>
-          <View style={[styles.badge, { backgroundColor: colors.warningSoft }]}>
-            <CoinGlyph size={24} />
-          </View>
+        <Image source={dark ? COIN_ART.dark : COIN_ART.light} style={styles.art} resizeMode="cover" />
+        <View style={styles.copy}>
           <AppText variant="micro" tone="fgMuted">
-            {formatDate(card.revealedAt ?? card.createdAt)}
+            You won · {formatDate(card.revealedAt ?? card.createdAt)}
           </AppText>
-        </View>
-        {revealed && card.coins !== undefined ? <CoinsWon coins={card.coins} /> : null}
-        <View style={[styles.foot, { borderTopColor: colors.line }]}>
-          <AppText variant="captionStrong" numberOfLines={1}>
-            {shop}
-          </AppText>
-          <AppText variant="micro" tone="fgMuted" numberOfLines={1}>
-            On a {formatRupeesShort(card.paymentAmountPaise)} payment
-          </AppText>
+          {revealed && card.coins !== undefined ? <CoinsWon coins={card.coins} /> : null}
+          <View style={styles.shop}>
+            <AppText variant="captionStrong" numberOfLines={1}>
+              {shop}
+            </AppText>
+            <AppText variant="micro" tone="fgMuted" numberOfLines={1}>
+              On a {formatRupeesShort(card.paymentAmountPaise)} payment
+            </AppText>
+          </View>
         </View>
       </Animated.View>
     </Pressable>
@@ -146,11 +146,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backfaceVisibility: 'hidden',
   },
-  back: { borderWidth: 1 },
+  back: { borderWidth: 1, justifyContent: 'flex-start' },
   busy: { opacity: 0.72 },
   gift: { alignItems: 'center' },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  badge: { width: BADGE, height: BADGE, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  art: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: undefined, height: undefined },
+  copy: { gap: space.xs },
   won: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
-  foot: { borderTopWidth: 1, paddingTop: space.sm + 2, gap: space.xxs },
+  shop: { gap: space.xxs, marginTop: space.xs },
 });
