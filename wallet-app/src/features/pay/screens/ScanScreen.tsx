@@ -1,30 +1,63 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
-import { Camera } from 'react-native-camera-kit';
+import { AppState, Linking, PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
+import { Camera, CameraApi } from 'react-native-camera-kit';
 import { MainScreenProps } from '../../../app/navigation/types';
-import { AppText, Button, Card, Header, Icon, Input, Pressable, Screen, useToast } from '../../../components/ui';
+import { AppText, Button, Card, EmptyState, Header, Icon, Input, Pressable, Screen, useToast } from '../../../components/ui';
 import { normalizeAddress, parsePayQr } from '../../../lib/qr';
 import { radius, space, useTheme } from '../../../theme';
+import { useFlags } from '../../app-config/hooks';
+import { BannerArt } from '../../banners/components/BannerArt';
+import { BANNER_TONES } from '../../banners/tones';
 
 const REPEAT_TOAST_MS = 2500;
 
-function useCameraAllowed(): boolean | null {
-  const [allowed, setAllowed] = useState<boolean | null>(Platform.OS === 'ios' ? true : null);
+type CameraAccess = 'checking' | 'allowed' | 'blocked';
+
+function useCameraAccess(camera: React.RefObject<CameraApi | null>): CameraAccess {
+  const [access, setAccess] = useState<CameraAccess>(Platform.OS === 'ios' ? 'allowed' : 'checking');
   useEffect(() => {
-    if (Platform.OS !== 'android') {
-      return;
-    }
-    PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).then(result =>
-      setAllowed(result === PermissionsAndroid.RESULTS.GRANTED),
-    );
-  }, []);
-  return allowed;
+    const check = async () => {
+      if (Platform.OS === 'android') {
+        const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
+        setAccess(result === PermissionsAndroid.RESULTS.GRANTED ? 'allowed' : 'blocked');
+        return;
+      }
+      const status: boolean | number | undefined = await camera.current?.checkDeviceCameraAuthorizationStatus();
+      setAccess(status === false ? 'blocked' : 'allowed');
+    };
+    const run = () => {
+      check().catch(() => undefined);
+    };
+    const timer = setTimeout(run, 300);
+    const subscription = AppState.addEventListener('change', state => state === 'active' && run());
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [camera]);
+  return access;
+}
+
+function CameraBlocked() {
+  return (
+    <View style={styles.denied}>
+      <BannerArt art="CAMERA" tone={BANNER_TONES.NAVY} size={72} />
+      <AppText variant="label" tone="onScanner" align="center">
+        Camera is off for GenzPay
+      </AppText>
+      <AppText variant="caption" tone="onScanner" align="center" style={styles.deniedCopy}>
+        Turn it on in Settings to scan QR codes, or pay by handle below.
+      </AppText>
+      <Button testID="open-settings" label="Open Settings" compact onPress={() => Linking.openSettings()} />
+    </View>
+  );
 }
 
 export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
   const { colors } = useTheme();
   const toast = useToast();
-  const allowed = useCameraAllowed();
+  const camera = useRef<CameraApi>(null);
+  const access = useCameraAccess(camera);
   const [torch, setTorch] = useState(false);
   const [handle, setHandle] = useState('');
   const [handleError, setHandleError] = useState<string | null>(null);
@@ -50,6 +83,8 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
     [navigation, toast],
   );
 
+  const flags = useFlags();
+
   const payByHandle = () => {
     const address = normalizeAddress(handle);
     if (!address) {
@@ -59,6 +94,14 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
     navigation.replace('Pay', { pa: address });
   };
 
+  if (!flags.SCAN_PAY) {
+    return (
+      <Screen header={<Header title="Scan & pay" onBack={navigation.goBack} />}>
+        <EmptyState icon="scan" title="Scan & pay is paused" message="Paying shops is switched off for a little while. Your balance is safe." />
+      </Screen>
+    );
+  }
+
   return (
     <Screen background="scanner" padded={false}>
       <Header title="Scan & pay" tone="onScanner" onBack={navigation.goBack} />
@@ -67,8 +110,9 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
           Point your camera at a GenzPay QR
         </AppText>
         <View style={[styles.viewfinder, { borderColor: colors.accent }]}>
-          {allowed ? (
+          {access === 'allowed' || (Platform.OS === 'ios' && access === 'blocked') ? (
             <Camera
+              ref={camera}
               style={StyleSheet.absoluteFill}
               scanBarcode
               allowedBarcodeTypes={['qr']}
@@ -80,10 +124,15 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
             <View style={styles.denied}>
               <Icon name="scan" tone="onScanner" />
               <AppText variant="caption" tone="onScanner" align="center">
-                {allowed === null ? 'Starting the camera…' : 'Allow camera access in Settings to scan, or pay by handle below.'}
+                Starting the camera…
               </AppText>
             </View>
           )}
+          {access === 'blocked' ? (
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scanner }]}>
+              <CameraBlocked />
+            </View>
+          ) : null}
         </View>
         <Pressable
           accessibilityRole="switch"
@@ -124,7 +173,8 @@ export function ScanScreen({ navigation }: MainScreenProps<'Scan'>) {
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingHorizontal: space.xxl },
   viewfinder: { width: 260, height: 260, borderRadius: radius.lg, borderWidth: 3, overflow: 'hidden' },
-  denied: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.xl },
+  denied: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.lg },
+  deniedCopy: { opacity: 0.8 },
   torch: {
     flexDirection: 'row',
     alignItems: 'center',

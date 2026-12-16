@@ -5,6 +5,8 @@ import { AppText, Button, Card, DetailRow, Reveal, Screen } from '../../../compo
 import { formatDateTime, formatPaise, shortId } from '../../../lib/format';
 import { useCountUp } from '../../../lib/use-count-up';
 import { space } from '../../../theme';
+import { useFlags } from '../../app-config/hooks';
+import { PromoBanner } from '../../banners/components/PromoBanner';
 import { PaymentResponse } from '../../history/types';
 import { useWallet } from '../../wallet/hooks';
 import { ResultMark } from '../components/ResultMark';
@@ -29,6 +31,8 @@ function receiptText(payment: PaymentResponse, merchant: string) {
 export function PaymentResultScreen({ navigation, route }: MainScreenProps<'PaymentResult'>) {
   const { payment } = route.params;
   const wallet = useWallet();
+  const flags = useFlags();
+  const rewardCardId = flags.REWARDS ? payment.rewardCardId : undefined;
   const succeeded = payment.status === 'SUCCEEDED';
   const merchant = payment.merchantName ?? 'the merchant';
   const done = () => navigation.popTo('Tabs', { screen: 'Home' });
@@ -43,6 +47,7 @@ export function PaymentResultScreen({ navigation, route }: MainScreenProps<'Paym
   return (
     <Screen
       background="surface"
+      scroll
       footer={
         <>
           {succeeded ? <Button testID="share-receipt" label="Share receipt" icon="share" variant="secondary" onPress={share} /> : null}
@@ -84,15 +89,29 @@ export function PaymentResultScreen({ navigation, route }: MainScreenProps<'Paym
             </Card>
           </Reveal>
         ) : null}
+        {succeeded && rewardCardId ? (
+          <Reveal index={6} style={styles.reward}>
+            <PromoBanner
+              testID="won-reward"
+              title="You won a reward card"
+              body="Reveal it to see how many coins this payment earned."
+              art="GIFT"
+              tone="AMBER"
+              ctaLabel="Reveal now"
+              onPress={() => navigation.replace('Rewards', { revealCardId: rewardCardId })}
+            />
+          </Reveal>
+        ) : null}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { alignItems: 'center', gap: space.sm, paddingTop: 64, paddingHorizontal: space.sm },
+  body: { alignItems: 'center', gap: space.sm, paddingTop: space.xxxl, paddingHorizontal: space.sm },
   mark: { marginBottom: space.xl },
   heading: { alignItems: 'center', gap: space.xs },
   receipt: { alignSelf: 'stretch', marginTop: space.xxl },
+  reward: { alignSelf: 'stretch', marginTop: space.md },
   receiptCard: { paddingVertical: space.xs, paddingHorizontal: space.lg },
 });

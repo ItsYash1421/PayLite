@@ -17,6 +17,7 @@ export type PaymentResponse = {
   failureMessage?: string;
   createdAt: string;
   updatedAt: string;
+  rewardCardId?: string;
 };
 
 export type PaymentEvent = {
