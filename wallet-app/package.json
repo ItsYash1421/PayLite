@@ -8,7 +8,8 @@
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "publish-update": "node scripts/publish-update.mjs"
   },
   "dependencies": {
     "@react-navigation/bottom-tabs": "^7.22.1",
