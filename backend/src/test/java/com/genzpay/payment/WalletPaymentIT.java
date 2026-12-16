@@ -93,6 +93,14 @@ class WalletPaymentIT {
     }
 
     @Test
+    void customerWithOnlyTopUpsCanListPayments() throws Exception {
+        api.get("/api/v1/payments", customer)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].kind").value("WALLET_TOP_UP"))
+                .andExpect(jsonPath("$.items[0].merchantName").doesNotExist());
+    }
+
+    @Test
     void merchantSeesTheirPaymentsAndTheTimeline() throws Exception {
         String paymentId = api.json(pay(customer, merchantId, 2_500)).get("id").asText();
         pay(customer, merchantId, 999_999).andExpect(jsonPath("$.status").value("FAILED"));

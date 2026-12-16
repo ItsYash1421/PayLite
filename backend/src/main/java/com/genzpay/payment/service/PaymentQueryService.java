@@ -67,9 +67,6 @@ public class PaymentQueryService {
 
     private Map<UUID, String> merchantNames(List<UUID> merchantIds) {
         var ids = merchantIds.stream().filter(Objects::nonNull).distinct().toList();
-        if (ids.isEmpty()) {
-            return Map.of();
-        }
         return merchantRepository.findAllById(ids).stream()
                 .collect(Collectors.toMap(Merchant::getId, Merchant::getName));
     }
