@@ -15,6 +15,7 @@ type DataTableProps<T> = {
   columns: Column<T>[];
   rowKey: (row: T) => string;
   href?: (row: T) => string;
+  onSelect?: (row: T) => void;
   header?: boolean;
 };
 
@@ -31,7 +32,7 @@ function cellClass<T>(column: Column<T>): string {
   return cn(column.align === "right" && "text-right justify-self-end", !column.mobile && "hidden md:block");
 }
 
-export function DataTable<T>({ rows, columns, rowKey, href, header = true }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, rowKey, href, onSelect, header = true }: DataTableProps<T>) {
   const style = template(columns);
   return (
     <div>
@@ -59,6 +60,15 @@ export function DataTable<T>({ rows, columns, rowKey, href, header = true }: Dat
                 <Link href={target} style={style} className={cn(rowClass, "transition-colors hover:bg-surface-2")}>
                   {cells}
                 </Link>
+              ) : onSelect ? (
+                <button
+                  type="button"
+                  onClick={() => onSelect(row)}
+                  style={style}
+                  className={cn(rowClass, "w-full text-left transition-colors hover:bg-surface-2")}
+                >
+                  {cells}
+                </button>
               ) : (
                 <div style={style} className={rowClass}>
                   {cells}
