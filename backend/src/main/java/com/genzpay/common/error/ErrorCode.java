@@ -31,6 +31,7 @@ public enum ErrorCode {
     INVALID_GATEWAY_SIGNATURE(HttpStatus.BAD_REQUEST, "Gateway signature is not valid"),
     PAYMENT_NOT_CAPTURED(HttpStatus.CONFLICT, "The gateway has not captured this payment"),
     GATEWAY_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "Payment gateway is not reachable"),
+    FEATURE_DISABLED(HttpStatus.FORBIDDEN, "This feature is turned off right now"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
 
     private final HttpStatus status;
