@@ -1,16 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { BACKEND_URL, SESSION_COOKIE } from "@/lib/session-cookie";
+import { ADMIN_HOME, homeFor, type Role } from "@/features/auth/types";
+import { BACKEND_URL, ROLE_COOKIE, SESSION_COOKIE } from "@/lib/session-cookie";
 
 const PUBLIC_PAGES = ["/login", "/signup"];
+const OPEN_PREFIXES = ["/invite/"];
 const BACKEND_PREFIX = "/api/backend/";
-const FORWARDED_PATHS = [/^merchant(\/[A-Za-z0-9_-]+)*$/, /^auth\/me$/];
+const FORWARDED_PATHS = [/^merchant(\/[A-Za-z0-9_-]+)*$/, /^admin(\/[A-Za-z0-9_-]+)*$/, /^auth\/me$/];
+
+function isAdminPath(pathname: string): boolean {
+  return pathname === ADMIN_HOME || pathname.startsWith(`${ADMIN_HOME}/`);
+}
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const role = request.cookies.get(ROLE_COOKIE)?.value as Role | undefined;
 
   if (pathname.startsWith(BACKEND_PREFIX)) {
     return forwardToBackend(request, pathname.slice(BACKEND_PREFIX.length), search, token);
+  }
+  if (OPEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    return NextResponse.next();
   }
 
   const isPublic = PUBLIC_PAGES.includes(pathname);
@@ -22,7 +32,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(login);
   }
   if (token && isPublic) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL(homeFor(role), request.url));
+  }
+  if (token && (role === "PLATFORM_ADMIN") !== isAdminPath(pathname)) {
+    return NextResponse.redirect(new URL(homeFor(role), request.url));
   }
   return NextResponse.next();
 }

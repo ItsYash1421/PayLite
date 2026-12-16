@@ -1,4 +1,4 @@
-export type Role = "CUSTOMER" | "MERCHANT_ADMIN" | "MERCHANT_VIEWER";
+export type Role = "CUSTOMER" | "MERCHANT_ADMIN" | "MERCHANT_VIEWER" | "PLATFORM_ADMIN";
 
 export type User = {
   id: string;
@@ -25,8 +25,23 @@ export type SignupInput = LoginInput & {
   businessName: string;
 };
 
-export const MERCHANT_ROLES: Role[] = ["MERCHANT_ADMIN", "MERCHANT_VIEWER"];
+export const DASHBOARD_ROLES: Role[] = ["MERCHANT_ADMIN", "MERCHANT_VIEWER", "PLATFORM_ADMIN"];
 
-export function canRefund(user: User | undefined): boolean {
+export const ADMIN_HOME = "/admin";
+
+export const ROLE_LABELS: Record<Role, string> = {
+  CUSTOMER: "Customer",
+  MERCHANT_ADMIN: "Admin",
+  MERCHANT_VIEWER: "Viewer",
+  PLATFORM_ADMIN: "Super admin",
+};
+
+export function homeFor(role: Role | undefined): string {
+  return role === "PLATFORM_ADMIN" ? ADMIN_HOME : "/";
+}
+
+export function isMerchantAdmin(user: User | undefined): boolean {
   return user?.role === "MERCHANT_ADMIN";
 }
+
+export const canRefund = isMerchantAdmin;

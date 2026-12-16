@@ -1,4 +1,13 @@
-import { LayoutGrid, ReceiptText, type LucideIcon } from "lucide-react";
+import {
+  Landmark,
+  LayoutGrid,
+  QrCode,
+  ReceiptText,
+  Store,
+  Users,
+  WalletCards,
+  type LucideIcon,
+} from "lucide-react";
 
 export type NavItem = {
   href: string;
@@ -6,18 +15,35 @@ export type NavItem = {
   icon: LucideIcon;
 };
 
-export const NAV_ITEMS: NavItem[] = [
+export const MERCHANT_NAV: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutGrid },
   { href: "/payments", label: "Payments", icon: ReceiptText },
+  { href: "/qr", label: "QR code", icon: QrCode },
+  { href: "/settlements", label: "Settlements", icon: Landmark },
+  { href: "/team", label: "Team", icon: Users },
+];
+
+export const ADMIN_NAV: NavItem[] = [
+  { href: "/admin", label: "Overview", icon: LayoutGrid },
+  { href: "/admin/merchants", label: "Merchants", icon: Store },
+  { href: "/admin/payouts", label: "Payouts", icon: WalletCards },
+];
+
+const ROOTS = ["/", "/admin"];
+
+const DETAIL_TITLES: [prefix: string, title: string][] = [
+  ["/payments/", "Payment details"],
+  ["/admin/merchants/", "Review merchant"],
 ];
 
 export function isActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  return ROOTS.includes(href) ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function titleFor(pathname: string): string {
-  if (pathname.startsWith("/payments/")) {
-    return "Payment details";
+  const detail = DETAIL_TITLES.find(([prefix]) => pathname.startsWith(prefix));
+  if (detail) {
+    return detail[1];
   }
-  return NAV_ITEMS.find((item) => isActive(pathname, item.href))?.label ?? "Dashboard";
+  return [...MERCHANT_NAV, ...ADMIN_NAV].find((item) => isActive(pathname, item.href))?.label ?? "Dashboard";
 }

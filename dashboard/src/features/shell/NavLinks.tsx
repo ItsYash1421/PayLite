@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "@/lib/cn";
-import { NAV_ITEMS, isActive } from "./navigation";
+import { isActive, type NavItem } from "./navigation";
 
 type Variant = "sidebar" | "mobile";
 
@@ -21,9 +21,14 @@ const styles: Record<Variant, { base: string; active: string; idle: string }> = 
   },
 };
 
-function Links({ variant, pathname }: { variant: Variant; pathname: string | null }) {
+type LinksProps = {
+  items: NavItem[];
+  variant: Variant;
+};
+
+function Links({ items, variant, pathname }: LinksProps & { pathname: string | null }) {
   const style = styles[variant];
-  return NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+  return items.map(({ href, label, icon: Icon }) => {
     const active = pathname !== null && isActive(pathname, href);
     return (
       <Link
@@ -39,14 +44,14 @@ function Links({ variant, pathname }: { variant: Variant; pathname: string | nul
   });
 }
 
-function ActiveLinks({ variant }: { variant: Variant }) {
-  return <Links variant={variant} pathname={usePathname()} />;
+function ActiveLinks(props: LinksProps) {
+  return <Links {...props} pathname={usePathname()} />;
 }
 
-export function NavLinks({ variant }: { variant: Variant }) {
+export function NavLinks(props: LinksProps) {
   return (
-    <Suspense fallback={<Links variant={variant} pathname={null} />}>
-      <ActiveLinks variant={variant} />
+    <Suspense fallback={<Links {...props} pathname={null} />}>
+      <ActiveLinks {...props} />
     </Suspense>
   );
 }

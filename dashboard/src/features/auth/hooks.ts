@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { authApi } from "./api";
-import type { LoginInput, SignupInput } from "./types";
+import { homeFor, type LoginInput, type SignupInput } from "./types";
 
 export const meQueryKey = ["auth", "me"] as const;
 
@@ -21,7 +21,7 @@ function useStartSession(next: string) {
   return ({ user }: { user: Awaited<ReturnType<typeof authApi.me>> }) => {
     queryClient.clear();
     queryClient.setQueryData(meQueryKey, user);
-    router.replace(next);
+    router.replace(next === "/" ? homeFor(user.role) : next);
     router.refresh();
   };
 }

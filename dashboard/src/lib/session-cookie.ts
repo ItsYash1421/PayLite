@@ -1,4 +1,5 @@
 export const SESSION_COOKIE = "genzpay_session";
+export const ROLE_COOKIE = "genzpay_role";
 
 export const BACKEND_URL = process.env.GENZPAY_API_URL ?? "http://localhost:8080";
 
