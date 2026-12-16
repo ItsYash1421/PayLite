@@ -18,11 +18,14 @@ import { PayAgain } from '../../pay-again/components/PayAgain';
 import { CoinsChip } from '../../rewards/components/CoinsChip';
 import { useRewardSummary } from '../../rewards/hooks';
 import { BalanceCard } from '../components/BalanceCard';
+import { PinnedHeader } from '../components/PinnedHeader';
 import { QuickActions, QuickAction } from '../components/QuickActions';
 import { RecentActivity } from '../components/RecentActivity';
 import { useRefreshMoney } from '../hooks';
+import { usePinnedOnScroll } from '../use-pinned-on-scroll';
 
 const HERO_OVERLAP = 40;
+const HEADER_HEIGHT = 48;
 
 function RewardNudge({ locked, onOpen }: { locked: number; onOpen: () => void }) {
   return (
@@ -76,7 +79,8 @@ export function HomeScreen() {
   const heroes = flags.HOME_HERO ? bannersIn(config.data, 'HERO') : [];
   const strip = flags.HOME_BANNERS ? bannersIn(config.data, 'STRIP') : [];
   const hasHero = heroes.length > 0;
-  useStatusBarStyle(hasHero ? 'light' : 'auto');
+  const { scrollRef, scrollY, pinned } = usePinnedOnScroll(HEADER_HEIGHT + space.sm);
+  useStatusBarStyle(hasHero && !pinned ? 'light' : 'auto');
   const canOpen = (banner: HomeBanner) => Boolean(banner.ctaTarget) && targetAvailable(banner.ctaTarget, flags);
   const open = (banner: HomeBanner) => banner.ctaTarget && openTarget(banner.ctaTarget);
   const actions: QuickAction[] = [
@@ -93,7 +97,8 @@ export function HomeScreen() {
     <HomeHeader name={user.fullName} onHero={hasHero} showCoins={flags.REWARDS} onOpenRewards={openRewards} />
   );
   return (
-    <Screen scroll edges={[]} padded={false} refreshing={refreshing} onRefresh={refresh}>
+    <View style={styles.fill}>
+    <Screen scroll edges={[]} padded={false} refreshing={refreshing} onRefresh={refresh} scrollRef={scrollRef}>
       {hasHero ? (
         <View>
           <HeroCarousel
@@ -147,10 +152,21 @@ export function HomeScreen() {
         </Reveal>
       </View>
     </Screen>
+    <PinnedHeader
+      scrollY={scrollY}
+      showAfter={HEADER_HEIGHT + space.sm}
+      pinned={pinned}
+      name={user.fullName}
+      showCoins={flags.REWARDS}
+      onOpenProfile={() => navigation.navigate('Tabs', { screen: 'Profile' })}
+      onOpenRewards={openRewards}
+    />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   hello: { flex: 1 },
   overHero: { position: 'absolute', left: space.lg, right: space.lg },
