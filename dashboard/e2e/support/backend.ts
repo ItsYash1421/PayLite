@@ -152,3 +152,14 @@ export async function refund(request: APIRequestContext, merchant: Account, paym
     body: { amountPaise, reason: "Customer changed their mind" },
   });
 }
+
+export type HomeBanner = { id: string; title: string };
+export type AppConfig = { flags: Record<string, boolean>; banners: HomeBanner[] };
+
+export function createCustomer(request: APIRequestContext): Promise<Account> {
+  return signup(request, "CUSTOMER");
+}
+
+export function appConfig(request: APIRequestContext, customer: Account): Promise<AppConfig> {
+  return call<AppConfig>(request, "GET", "/app/config", { token: customer.token });
+}
