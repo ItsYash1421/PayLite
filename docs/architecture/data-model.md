@@ -1,6 +1,6 @@
 # Data model
 
-All tables come from Flyway migrations `V1` to `V20` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
+All tables come from Flyway migrations `V1` to `V21` in `backend/src/main/resources/db/migration`. Money columns are `bigint` paise.
 
 ```mermaid
 erDiagram
@@ -39,6 +39,9 @@ erDiagram
     reconciliation_runs ||--o{ reconciliation_mismatches : "finds"
     users ||--o{ reconciliation_runs : "starts by hand"
     users ||--o{ reconciliation_mismatches : "resolves"
+    app_releases ||--|{ app_release_files : "lists"
+    app_update_blobs ||--o{ app_release_files : "content of"
+    users ||--o{ app_releases : "publishes"
 
     merchants {
         uuid id PK
@@ -272,6 +275,29 @@ erDiagram
         uuid resolved_by FK
         varchar resolution_note
     }
+    app_releases {
+        uuid id PK
+        varchar platform "IOS or ANDROID"
+        varchar runtime_version "native app version"
+        int label "null while DRAFT"
+        varchar status "DRAFT, ACTIVE, ROLLED_BACK"
+        varchar message
+        boolean mandatory
+        varchar entry_path
+        bigint total_bytes
+        uuid created_by_user_id FK
+    }
+    app_release_files {
+        uuid release_id PK
+        varchar path PK
+        varchar sha256
+        int size_bytes
+    }
+    app_update_blobs {
+        varchar sha256 PK
+        int size_bytes
+        bytea bytes
+    }
     idempotency_keys {
         varchar owner PK
         varchar idempotency_key PK
@@ -296,3 +322,5 @@ erDiagram
 - `webhook_deliveries`: one delivery per event and endpoint; a known status; a partial index on due `PENDING` and `RETRYING` rows keeps the dispatcher's claim cheap.
 - `webhook_attempts`: one row per attempt number of a delivery.
 - `reconciliation_runs`: only one `RUNNING` run per day (partial unique index).
+- `app_releases`: a label exactly when not `DRAFT`, unique per platform and app version; known platform and status.
+- `app_update_blobs`: keyed by SHA-256, which the service recomputes on upload; at most 16 MB a file.

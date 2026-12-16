@@ -8,7 +8,7 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | [System design](system-design.md) | Apps, wallet app structure, backend modules, Postgres, Redis, Razorpay; request path; live events; roles |
 | [Data model](data-model.md) | Every table and how they link |
 | [Ledger](ledger.md) | Accounts, and the journal each money movement posts |
-| [State machines](state-machines.md) | Payment, merchant, payout, invite, reward card, webhook delivery and reconciliation run statuses |
+| [State machines](state-machines.md) | Payment, merchant, payout, invite, reward card, webhook delivery, reconciliation run, app release and on-phone update statuses |
 
 ## Flows
 | Flow | Shows |
@@ -28,6 +28,7 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | [History and statements](flows/statement-export.md) | History by period, and the wallet statement as a designed PDF or a CSV |
 | [Merchant webhooks](flows/merchant-webhooks.md) | Events written with the money change, signed sends, backoff retries, endpoint settings |
 | [Reconciliation](flows/reconciliation.md) | The nightly check of records against the ledger and the gateway, and resolving mismatches |
+| [Over-the-air app updates](flows/app-updates.md) | Publishing new wallet screens from GenzPay's server, download and switch on the phone, crash fallback and rollback |
 
 ## Status
 | Part | State |
@@ -36,4 +37,5 @@ Diagrams are written in Mermaid, so GitHub draws them and they change in the sam
 | Wallet app | Built (step 5), React Native CLI for iOS and Android |
 | Feature flags, home banners, rewards, spends | Built (step 6) |
 | Outgoing merchant webhooks, reconciliation | Built (step 7) |
+| Over-the-air app updates | Built (before step 8) |
 | Load test, deploy, demo | Planned (step 8) |

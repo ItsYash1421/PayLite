@@ -104,3 +104,31 @@ stateDiagram-v2
     COMPLETED --> [*]
     FAILED --> [*]
 ```
+
+## App release
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: admin sends the manifest
+    DRAFT --> DRAFT: missing files uploaded by sha256
+    DRAFT --> ACTIVE: publish, every file stored, next label given
+    ACTIVE --> ROLLED_BACK: admin rolls it back
+    ROLLED_BACK --> [*]
+```
+
+The newest `ACTIVE` release for a platform and app version is the one phones get.
+
+## App update on the phone
+
+```mermaid
+stateDiagram-v2
+    [*] --> BuiltIn
+    BuiltIn --> Pending: release downloaded and verified
+    Pending --> Trying: next launch loads it, pendingAttempts = 1
+    Trying --> Current: first screen rendered
+    Trying --> Failed: crashed, the next launch drops it
+    Failed --> Current: previous release, if any
+    Failed --> BuiltIn: no previous release
+    Current --> Pending: a newer release downloaded
+    Current --> BuiltIn: server has no live release, or a new store build
+```

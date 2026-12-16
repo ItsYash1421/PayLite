@@ -38,6 +38,11 @@ flowchart TB
         keychain["Keychain<br/>JWT and expiry"]
         rzpsdk["Razorpay native SDK<br/>react-native-razorpay"]
         camera["Camera QR scanner<br/>react-native-camera-kit"]
+        loader["Update loader<br/>picks built-in or downloaded<br/>JS bundle at launch"]
+    end
+
+    subgraph devbox["Developer machine"]
+        publish["publish-update script<br/>bundle, hermesc, sha256"]
     end
 
     subgraph browser["Browser"]
@@ -52,7 +57,7 @@ flowchart TB
 
     subgraph spring["Spring Boot (backend)"]
         filters["Security filter: JWT<br/>Idempotency filter"]
-        modules["Feature modules<br/>auth · account · ledger · payment ·<br/>merchant · payout · admin · webhook ·<br/>reconciliation"]
+        modules["Feature modules<br/>auth · account · ledger · payment ·<br/>merchant · payout · admin · webhook ·<br/>reconciliation · appupdate"]
         hub["MerchantEventHub<br/>SSE emitters per merchant"]
         settler["Scheduled jobs<br/>PayoutSettler · WebhookDispatcher ·<br/>ReconciliationScheduler"]
     end
@@ -70,6 +75,9 @@ flowchart TB
     screens --- keychain
     screens --- camera
     screens --> rzpsdk
+    loader --> screens
+    screens -->|"GET /app-updates/latest and blobs<br/>no sign-in"| filters
+    publish -->|"admin: release, blobs, publish"| filters
     rzpsdk --> rzp
     ui -->|"/api/backend/** with session cookie"| proxy
     ui --> session
@@ -112,6 +120,7 @@ flowchart LR
         ftop["top-up<br/>Razorpay checkout"]
         fhist["history<br/>periods, custom dates,<br/>filters, detail, receipt,<br/>statement export"]
         fprof["profile"]
+        fupdate["app-update<br/>check, download, verify,<br/>stage, restart sheet"]
     end
     subgraph shared["Shared"]
         ui["components/ui<br/>Button, Card, Sheet, PinPad, Logo,<br/>RangeCalendar, DateRangeSheet,<br/>PeriodChips, Reveal, QueryView, Toast ..."]
@@ -128,6 +137,8 @@ flowchart LR
 Motion comes from one place too: spring settings in `theme` (`press`, `settle`, `pop`), the `Reveal` wrapper for staggered entrances, and `lib/haptics` for taps, selections, success and errors. Screens never pick their own timings.
 
 Home, the tab bar and the money screens read one config query (`GET /app/config`): the feature flags and the banners chosen for this customer. It refetches every minute and whenever the app comes back to the foreground, so a flag or banner changed in the admin console reaches phones without an app release. A flag that is off removes its tab and quick action, and `FeatureGate` shows a paused screen to anyone who arrives by deep link. Banner creatives are uploaded in the admin console, stored in Postgres and served by the public `GET /api/v1/banner-images/{id}` with a year-long immutable cache and the SHA-256 as ETag, so phones download each image once.
+
+The JavaScript itself can change without a store release. A small native loader on each platform (`UpdatableBundleLoader` on Android, `UpdateBoot` in `SceneDelegate.bundleURL()` on iOS) chooses at launch between the bundle built into the app and one downloaded from GenzPay, and falls back if a new one crashes. See [Over-the-air app updates](flows/app-updates.md).
 
 Every POST carries an `Idempotency-Key`. One keeper in `lib` decides when a key is reused: only when the same input is retried after a network failure. Once the server has answered, even with an error, the next attempt gets a new key.
 
@@ -148,6 +159,7 @@ flowchart LR
     spend["spend<br/>spends by period or<br/>custom dates, pay again"]
     statement["statement<br/>wallet statement,<br/>CSV and PDF"]
     reconciliation["reconciliation<br/>nightly and manual runs,<br/>mismatches"]
+    appupdate["appupdate<br/>releases, blobs by sha256,<br/>publish, roll back, latest"]
     common["common<br/>errors, idempotency, security,<br/>money, paging, dates, PDF, events"]
 
     auth --> merchant
@@ -198,8 +210,8 @@ flowchart LR
     MA["MERCHANT_ADMIN"] --> M["/merchant/** read"]
     MA --> MW["refunds, KYC, payouts,<br/>team invites, webhook endpoints"]
     MV["MERCHANT_VIEWER"] --> M
-    PA["PLATFORM_ADMIN"] --> A["/admin/**<br/>including flags, banners<br/>and reconciliation"]
-    ANY["anyone"] --> P["signup, login,<br/>invite preview and accept,<br/>gateway webhook"]
+    PA["PLATFORM_ADMIN"] --> A["/admin/**<br/>including flags, banners,<br/>reconciliation and app releases"]
+    ANY["anyone"] --> P["signup, login,<br/>invite preview and accept,<br/>gateway webhook,<br/>latest app update and its files"]
 ```
 
 Each rule is enforced twice: the dashboard hides what a role can't do, and the backend refuses it with `403` regardless.
