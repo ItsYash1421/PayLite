@@ -25,6 +25,11 @@ export type SignupInput = LoginInput & {
   businessName: string;
 };
 
+export type AcceptInviteInput = {
+  fullName: string;
+  password: string;
+};
+
 export const DASHBOARD_ROLES: Role[] = ["MERCHANT_ADMIN", "MERCHANT_VIEWER", "PLATFORM_ADMIN"];
 
 export const ADMIN_HOME = "/admin";

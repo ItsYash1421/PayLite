@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { authApi } from "./api";
-import { homeFor, type LoginInput, type SignupInput } from "./types";
+import { homeFor, type AcceptInviteInput, type LoginInput, type SignupInput } from "./types";
 
 export const meQueryKey = ["auth", "me"] as const;
 
@@ -34,6 +34,15 @@ export function useLogin(next: string) {
 export function useSignup() {
   const onSuccess = useStartSession("/");
   return useMutation({ mutationFn: (input: SignupInput) => authApi.signup(input), onSuccess });
+}
+
+export function useInvitePreview(token: string) {
+  return useQuery({ queryKey: ["invite", token], queryFn: () => authApi.invite(token), retry: false });
+}
+
+export function useAcceptInvite(token: string) {
+  const onSuccess = useStartSession("/");
+  return useMutation({ mutationFn: (input: AcceptInviteInput) => authApi.acceptInvite(token, input), onSuccess });
 }
 
 export function useLogout() {
