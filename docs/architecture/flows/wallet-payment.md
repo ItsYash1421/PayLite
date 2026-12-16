@@ -18,7 +18,7 @@ sequenceDiagram
     C->>W: enter ₹500 and the 4-digit PIN
     W->>S: POST /payments with pin (Idempotency-Key)
     S->>S: merchant must be ACTIVE, amount within limits
-    S->>DB: lock payment_pins row, compare bcrypt hash (own transaction)
+    S->>DB: lock payment_pins row, compare HMAC-SHA256 of salt and PIN keyed with the pepper (own transaction)
     alt no PIN set
         S-->>W: 409 PIN_NOT_SET
     else locked
@@ -107,4 +107,21 @@ stateDiagram-v2
     Counting --> Locked: fifth wrong PIN
     Locked --> Ready: 15 minutes pass
     Ready --> Ready: change PIN with the current one
+```
+
+## How the PIN is stored
+
+The PIN is stored as `hmac-sha256$salt$mac`: a random 16-byte salt per PIN and an HMAC-SHA256 of the salt and PIN, keyed with `PIN_PEPPER`. The pepper lives in the server's environment, never in the database. A 4-digit PIN has only 10,000 values, so a slow hash such as BCrypt would not stop someone holding a stolen database from trying them all. A keyed hash does, because without the pepper the hashes are useless, and online guessing is stopped by the lockout above. The check takes microseconds instead of about 70 ms of CPU, which is what capped the first load test.
+
+PINs saved before this change are BCrypt hashes (`$2...`). They still work, and the first correct PIN replaces the hash with the new form.
+
+```mermaid
+flowchart LR
+    pin["PIN entered"] --> kind{"stored hash"}
+    kind -- "hmac-sha256$..." --> mac["HMAC-SHA256(pepper, salt + PIN),<br/>constant-time compare"]
+    kind -- "$2... (older)" --> bcrypt["BCrypt check"]
+    bcrypt -- right --> upgrade["save new hmac-sha256 hash,<br/>reset attempts"]
+    mac -- right --> ok["reset attempts"]
+    mac -- wrong --> fail["attempts - 1, lock on the fifth"]
+    bcrypt -- wrong --> fail
 ```

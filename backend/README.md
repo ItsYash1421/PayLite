@@ -31,6 +31,7 @@ The service reads `../.env` (or `./.env`) and real environment variables, which 
 | `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Postgres connection |
 | `REDIS_URL` | Redis connection |
 | `JWT_SECRET` | HS256 signing key, at least 32 characters |
+| `PIN_PEPPER` | Secret key for hashing payment PINs, at least 32 characters; changing it invalidates every PIN |
 | `JWT_TTL` | Token lifetime, default `60m` |
 | `PORT` | HTTP port, default `8080` |
 | `GATEWAY_PROVIDER` | `simulated` (default, no network) or `razorpay` |
@@ -177,7 +178,7 @@ Every error has one shape:
 | `PlatformAdminIT` | The admin is created from settings once; only `PLATFORM_ADMIN` reaches `/admin` |
 | `MerchantTest`, `MerchantOnboardingIT` | Every lifecycle transition; KYC checks; approve gives a handle and QR; reject and resubmit; suspended merchants can't take payments; audit history |
 | `TeamInviteIT` | Invite, preview, accept once; revoked and reused tokens fail; viewers can read but can't invite or submit KYC; invites stay inside their merchant |
-| `PaymentPinTest`, `PaymentPinIT` | Payments need a PIN; only a bcrypt hash is stored; weak PINs refused; wrong PINs count down, lock, and unlock after the time; changing needs the current PIN; 12 parallel wrong guesses count exactly 5 |
+| `PaymentPinTest`, `PinHasherTest`, `PaymentPinIT` | Payments need a PIN; only a salted, peppered HMAC is stored and older BCrypt hashes upgrade on the first right PIN; weak PINs refused; wrong PINs count down, lock, and unlock after the time; changing needs the current PIN; 12 parallel wrong guesses count exactly 5 |
 | `PayoutIT` | Payout moves money to clearing then to the bank with a UTR; insufficient funds; inactive merchant; idempotent replay; 8 parallel withdrawals never overdraw |
 | `WebhookUrlsTest` | Only public `https` endpoint URLs pass: private, loopback, link-local and metadata hosts, credentials and fragments are refused |
 | `MerchantWebhooksIT` | Signed body a receiver can verify; only subscribed, enabled endpoints get events; payout events; retry backoff to `DEAD` and manual resend; unreachable endpoint; a rolled-back payment sends nothing; two dispatchers send each delivery once; endpoint limits; merchants can't see each other's endpoints |

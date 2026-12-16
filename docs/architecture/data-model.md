@@ -156,7 +156,7 @@ erDiagram
     }
     payment_pins {
         uuid user_id PK
-        varchar pin_hash "bcrypt, never the PIN"
+        varchar pin_hash "HMAC-SHA256 with salt and pepper, never the PIN"
         int failed_attempts
         timestamptz locked_until
     }
