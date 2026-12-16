@@ -45,6 +45,45 @@ sequenceDiagram
     end
 ```
 
+## Wallet app sign-in
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant A as Wallet app
+    participant K as Keychain
+    participant S as Backend
+
+    A->>K: read saved token on launch
+    alt token found
+        A->>S: GET /auth/me (Bearer)
+        alt CUSTOMER
+            S-->>A: user
+        else expired, invalid or not a customer
+            A->>K: clear
+            A-->>C: Sign in screen
+        end
+    else no token
+        A-->>C: Sign in screen
+    end
+    C->>A: email and password, or create an account
+    A->>S: POST /auth/login or /auth/signup type CUSTOMER (Idempotency-Key)
+    alt role is not CUSTOMER
+        A-->>C: "This app is for GenzPay customers. Merchants sign in on the dashboard."
+    else customer
+        S-->>A: JWT and user
+        A->>K: save token and expiry
+    end
+    A->>S: GET /wallet/pin
+    alt PIN not set
+        A-->>C: Set PIN, then confirm it
+    else PIN set
+        A-->>C: Home
+    end
+    Note over A,S: Any later 401 clears the Keychain and the query cache and returns to Sign in
+```
+
 ## Sign-up
 
 ```mermaid

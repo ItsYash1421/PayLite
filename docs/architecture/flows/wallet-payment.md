@@ -45,6 +45,50 @@ sequenceDiagram
 
 A repeat of the same request with the same `Idempotency-Key` returns the first response and charges nothing. A wrong PIN creates no payment at all.
 
+## In the app
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant OS as iOS or Android
+    participant A as Wallet app
+    participant S as Backend
+
+    alt scan
+        C->>A: Scan tab, point at the shop QR
+        A->>A: parse genzpay://pay?pa=...&pn=...
+    else link
+        C->>OS: open a genzpay://pay link
+        OS->>A: deep link to the Pay screen
+    else handle
+        C->>A: type shopname1234@genzpay
+    end
+    A->>S: GET /merchants/{address}
+    alt not a GenzPay QR
+        A-->>C: "This isn't a GenzPay QR", scan again
+    else 404
+        A-->>C: "Shop not found", scan again
+    else active merchant
+        S-->>A: name and handle
+    end
+    C->>A: amount and optional note
+    A->>A: Pay stays off while the amount is zero, above the balance or above ₹1,00,000
+    C->>A: Pay, then 4 digits on the PIN sheet
+    A->>S: POST /payments (Idempotency-Key)
+    alt 422 INCORRECT_PIN
+        S-->>A: attempts left
+        A-->>C: shake the dots, "Incorrect PIN. N attempts left"
+    else 423 PIN_LOCKED
+        A-->>C: keypad off, "Try again in N minutes"
+    else payment answered
+        S-->>A: SUCCEEDED or FAILED
+        A-->>C: receipt with balance left, or the reason and "Add money"
+    end
+```
+
+The idempotency key is kept only while the same payment is retried after a network failure. After any answer from the server, a wrong PIN included, the next try gets a fresh key, so a corrected PIN is a new request rather than a replay of the refused one.
+
 ## PIN lockout
 
 ```mermaid
