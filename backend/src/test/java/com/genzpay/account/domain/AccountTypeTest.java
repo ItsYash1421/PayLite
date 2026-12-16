@@ -24,5 +24,7 @@ class AccountTypeTest {
         assertThat(AccountType.MERCHANT_SETTLEMENT.negativeAllowed()).isFalse();
         assertThat(AccountType.GATEWAY_CLEARING.negativeAllowed()).isTrue();
         assertThat(AccountType.FEES.negativeAllowed()).isTrue();
+        assertThat(AccountType.PAYOUT_CLEARING.negativeAllowed()).isTrue();
+        assertThat(AccountType.PAYOUT_CLEARING.isSystem()).isTrue();
     }
 }

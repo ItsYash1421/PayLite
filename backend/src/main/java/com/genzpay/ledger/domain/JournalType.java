@@ -4,5 +4,7 @@ public enum JournalType {
     WALLET_TOP_UP,
     WALLET_PAYMENT,
     REFUND,
+    PAYOUT,
+    PAYOUT_SETTLEMENT,
     ADJUSTMENT
 }

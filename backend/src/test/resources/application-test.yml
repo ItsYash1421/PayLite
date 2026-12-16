@@ -1,6 +1,9 @@
 genzpay:
   jwt:
     secret: integration-test-secret-that-is-long-enough
+  payouts:
+    settle-after: PT0S
+    settle-interval: PT1H
   admin:
     email: admin@genzpay.test
     password: admin-password-1

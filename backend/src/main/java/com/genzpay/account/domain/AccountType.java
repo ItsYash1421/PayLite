@@ -4,7 +4,8 @@ public enum AccountType {
     CUSTOMER_WALLET(NormalBalance.CREDIT, false),
     MERCHANT_SETTLEMENT(NormalBalance.CREDIT, false),
     GATEWAY_CLEARING(NormalBalance.DEBIT, true),
-    FEES(NormalBalance.CREDIT, true);
+    FEES(NormalBalance.CREDIT, true),
+    PAYOUT_CLEARING(NormalBalance.CREDIT, true);
 
     private final NormalBalance normalBalance;
     private final boolean negativeAllowed;
@@ -27,6 +28,6 @@ public enum AccountType {
     }
 
     public boolean isSystem() {
-        return this == GATEWAY_CLEARING || this == FEES;
+        return this == GATEWAY_CLEARING || this == FEES || this == PAYOUT_CLEARING;
     }
 }

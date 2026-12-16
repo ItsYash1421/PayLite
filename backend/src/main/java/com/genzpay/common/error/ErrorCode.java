@@ -21,6 +21,7 @@ public enum ErrorCode {
     INVALID_JOURNAL(HttpStatus.UNPROCESSABLE_ENTITY, "Journal is not valid"),
     INVALID_PAYMENT_STATE(HttpStatus.CONFLICT, "Payment is not in a state that allows this"),
     INVALID_MERCHANT_STATE(HttpStatus.CONFLICT, "Merchant is not in a state that allows this"),
+    INVALID_PAYOUT_STATE(HttpStatus.CONFLICT, "Payout is not in a state that allows this"),
     MERCHANT_NOT_ACTIVE(HttpStatus.CONFLICT, "This merchant is not accepting payments"),
     REFUND_EXCEEDS_PAYMENT(HttpStatus.UNPROCESSABLE_ENTITY, "Refund is larger than the refundable amount"),
     INVALID_GATEWAY_SIGNATURE(HttpStatus.BAD_REQUEST, "Gateway signature is not valid"),

@@ -61,6 +61,9 @@ genzpay:
     max-overview-days: 90
     stream-timeout: 30m
     heartbeat-interval: 20s
+  payouts:
+    settle-after: ${PAYOUT_SETTLE_AFTER:PT30S}
+    settle-interval: PT10S
   admin:
     email: ${GENZPAY_ADMIN_EMAIL:}
     password: ${GENZPAY_ADMIN_PASSWORD:}
