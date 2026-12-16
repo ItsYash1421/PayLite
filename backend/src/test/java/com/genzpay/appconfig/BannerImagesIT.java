@@ -64,8 +64,7 @@ class BannerImagesIT {
         JsonNode banners = api.json(api.get("/api/v1/app/config", customer)).get("banners");
 
         List<String> heroes = titlesFor(banners, "HERO");
-        assertThat(heroes).containsExactly("Coins on every payment", "Pay any shop in one scan",
-                "Top up your wallet in seconds");
+        assertThat(heroes).containsExactly("Pay any shop in one scan");
         assertThat(titlesFor(banners, "STRIP")).contains("Pay your first shop", "Coins become cash");
         banners.forEach(banner -> assertThat(banner.get("imageUrl").asText()).startsWith("/api/v1/banner-images/"));
     }
