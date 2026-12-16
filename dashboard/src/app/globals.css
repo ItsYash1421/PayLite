@@ -12,7 +12,7 @@
     @apply bg-bg font-sans text-fg antialiased;
   }
   ::selection {
-    @apply bg-accent text-on-accent;
+    @apply bg-accent-soft text-fg;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
@@ -21,10 +21,6 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
-}
-
-@utility glow {
-  background-image: var(--gp-glow);
 }
 
 @media (prefers-reduced-motion: reduce) {
