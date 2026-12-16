@@ -1,6 +1,9 @@
 import { api } from '../../lib/api-client';
-import { SpendPeriod, Spends } from './types';
+import { SpendChoice } from './present';
+import { Spends } from './types';
 
-export function getSpends(period: SpendPeriod): Promise<Spends> {
-  return api.get(`/api/v1/spends?period=${period}`);
+export function getSpends(choice: SpendChoice): Promise<Spends> {
+  const query =
+    choice.kind === 'custom' ? `from=${choice.range.from}&to=${choice.range.to}` : `period=${choice.period}`;
+  return api.get(`/api/v1/spends?${query}`);
 }

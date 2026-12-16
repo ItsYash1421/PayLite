@@ -1,7 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useMainNavigation } from '../../../app/navigation/use-main-navigation';
-import { AppText, Card, PageTitle, QueryView, Reveal, Screen, Segmented, Skeleton } from '../../../components/ui';
+import {
+  AppText,
+  Card,
+  DateRangeSheet,
+  PageTitle,
+  PeriodChips,
+  QueryView,
+  Reveal,
+  Screen,
+  Skeleton,
+} from '../../../components/ui';
+import { describeRange } from '../../../lib/calendar';
 import { formatPaise } from '../../../lib/format';
 import { space } from '../../../theme';
 import { useFlags } from '../../app-config/hooks';
@@ -11,28 +22,41 @@ import { ShareList } from '../components/ShareList';
 import { SpendChart } from '../components/SpendChart';
 import { SpendTotal } from '../components/SpendTotal';
 import { useSpends } from '../hooks';
-import { bucketTitle, categoryLabel, PERIOD_OPTIONS } from '../present';
-import { SpendBucket, SpendPeriod, Spends } from '../types';
+import {
+  BucketScale,
+  bucketTitle,
+  categoryLabel,
+  choiceKey,
+  LAST_7_DAYS,
+  scaleOf,
+  SpendChoice,
+  spendOptions,
+} from '../present';
+import { SpendBucket, Spends } from '../types';
 
 function plural(count: number, word: string): string {
   return count === 1 ? `1 ${word}` : `${count} ${word}s`;
 }
 
-function SpendsBody({ spends, period }: { spends: Spends; period: SpendPeriod }) {
+function SpendsBody({ spends, scale }: { spends: Spends; scale: BucketScale }) {
   const navigation = useMainNavigation();
   const flags = useFlags();
   const [selected, setSelected] = useState(spends.buckets.length - 1);
-  useEffect(() => setSelected(spends.buckets.length - 1), [spends.period, spends.buckets.length]);
+  useEffect(() => setSelected(spends.buckets.length - 1), [spends.from, spends.to, spends.buckets.length]);
   const bucket = spends.buckets[selected] ?? spends.buckets[spends.buckets.length - 1];
-  const describe = (item: SpendBucket) => `${bucketTitle(item, period)}: ${formatPaise(item.totalPaise)}`;
+  const describe = (item: SpendBucket) => `${bucketTitle(item, scale)}: ${formatPaise(item.totalPaise)}`;
 
   if (spends.totalPaise === 0) {
     return (
       <Reveal index={1}>
         <PromoBanner
           testID="spends-empty"
-          title="Nothing spent here yet"
-          body="Pay a shop with GenzPay and your spends show up here by day and month."
+          title={spends.period === 'CUSTOM' ? 'Nothing spent on these dates' : 'Nothing spent here yet'}
+          body={
+            spends.period === 'CUSTOM'
+              ? 'Try other dates, or pay a shop with GenzPay to see it here.'
+              : 'Pay a shop with GenzPay and your spends show up here by day and month.'
+          }
           art="CHART"
           tone="GREEN"
           ctaLabel={flags.SCAN_PAY ? 'Scan & pay' : undefined}
@@ -49,13 +73,13 @@ function SpendsBody({ spends, period }: { spends: Spends; period: SpendPeriod })
           <SpendTotal spends={spends} />
           <View style={styles.selection}>
             <AppText variant="captionStrong" tone="fgMuted">
-              {bucketTitle(bucket, period)}
+              {bucketTitle(bucket, scale)}
             </AppText>
             <AppText variant="label">
               {formatPaise(bucket.totalPaise)} · {plural(bucket.count, 'payment')}
             </AppText>
           </View>
-          <SpendChart buckets={spends.buckets} period={period} selected={selected} onSelect={setSelected} describe={describe} />
+          <SpendChart buckets={spends.buckets} scale={scale} selected={selected} onSelect={setSelected} describe={describe} />
         </Card>
       </Reveal>
       {spends.categories.length > 0 ? (
@@ -99,8 +123,9 @@ function SpendsBody({ spends, period }: { spends: Spends; period: SpendPeriod })
 }
 
 export function SpendsScreen() {
-  const [period, setPeriod] = useState<SpendPeriod>('WEEK');
-  const spends = useSpends(period);
+  const [choice, setChoice] = useState<SpendChoice>(LAST_7_DAYS);
+  const [pickingDates, setPickingDates] = useState(false);
+  const spends = useSpends(choice);
   const refreshMoney = useRefreshMoney();
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
@@ -110,10 +135,20 @@ export function SpendsScreen() {
   return (
     <Screen scroll edges={['top']} padded={false} refreshing={refreshing} onRefresh={refresh}>
       <PageTitle>Spends</PageTitle>
+      <Reveal index={0}>
+        <PeriodChips
+          options={spendOptions(choice)}
+          value={choiceKey(choice)}
+          onChange={key => (key === 'CUSTOM' ? setPickingDates(true) : setChoice({ kind: 'preset', period: key }))}
+          inset={space.lg}
+        />
+      </Reveal>
       <View style={styles.body}>
-        <Reveal index={0}>
-          <Segmented options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
-        </Reveal>
+        {spends.data ? (
+          <AppText testID="spends-range" variant="caption" tone="fgMuted" style={styles.range}>
+            {describeRange({ from: spends.data.from, to: spends.data.to })}
+          </AppText>
+        ) : null}
         <QueryView
           query={spends}
           loading={
@@ -122,9 +157,20 @@ export function SpendsScreen() {
               <Skeleton height={180} />
             </Card>
           }>
-          {data => <SpendsBody spends={data} period={data.period} />}
+          {data => <SpendsBody spends={data} scale={scaleOf(data)} />}
         </QueryView>
       </View>
+      {pickingDates ? (
+        <DateRangeSheet
+          initial={choice.kind === 'custom' ? choice.range : undefined}
+          onClose={picked => {
+            setPickingDates(false);
+            if (picked) {
+              setChoice({ kind: 'custom', range: picked });
+            }
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -134,4 +180,5 @@ const styles = StyleSheet.create({
   card: { gap: space.lg },
   selection: { gap: space.xxs },
   heading: { fontSize: 15 },
+  range: { marginTop: -space.sm },
 });

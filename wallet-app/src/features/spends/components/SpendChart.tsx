@@ -4,8 +4,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay
 import { AppText, Pressable } from '../../../components/ui';
 import { haptics } from '../../../lib/haptics';
 import { motion, radius, space, useTheme } from '../../../theme';
-import { bucketLabel, showLabel } from '../present';
-import { SpendBucket, SpendPeriod } from '../types';
+import { BucketScale, bucketLabel, showLabel } from '../present';
+import { SpendBucket } from '../types';
 
 const CHART_HEIGHT = 150;
 const MIN_BAR = 4;
@@ -49,13 +49,13 @@ function Bar({ ratio, index, selected, empty, label, accessibilityLabel, onPress
 
 type Props = {
   buckets: SpendBucket[];
-  period: SpendPeriod;
+  scale: BucketScale;
   selected: number;
   onSelect: (index: number) => void;
   describe: (bucket: SpendBucket) => string;
 };
 
-export function SpendChart({ buckets, period, selected, onSelect, describe }: Props) {
+export function SpendChart({ buckets, scale, selected, onSelect, describe }: Props) {
   const max = Math.max(...buckets.map(bucket => bucket.totalPaise), 1);
   return (
     <View style={styles.chart} accessibilityLabel="Spends chart">
@@ -66,7 +66,7 @@ export function SpendChart({ buckets, period, selected, onSelect, describe }: Pr
           ratio={bucket.totalPaise / max}
           empty={bucket.totalPaise === 0}
           selected={index === selected}
-          label={showLabel(index, buckets.length, period) ? bucketLabel(bucket, period) : null}
+          label={showLabel(index, buckets.length, scale) ? bucketLabel(bucket, scale) : null}
           accessibilityLabel={describe(bucket)}
           onPress={() => {
             haptics.select();

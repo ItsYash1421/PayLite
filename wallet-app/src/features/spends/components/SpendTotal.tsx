@@ -4,7 +4,7 @@ import { AppText, Icon } from '../../../components/ui';
 import { formatPaise } from '../../../lib/format';
 import { useCountUp } from '../../../lib/use-count-up';
 import { radius, space, useTheme } from '../../../theme';
-import { changeFrom, PERIOD_PHRASE } from '../present';
+import { changeFrom, comparedWith } from '../present';
 import { Spends } from '../types';
 
 export function SpendTotal({ spends }: { spends: Spends }) {
@@ -26,10 +26,10 @@ export function SpendTotal({ spends }: { spends: Spends }) {
           <View
             style={[styles.pill, { backgroundColor: up ? colors.warningSoft : colors.successSoft }]}
             accessible
-            accessibilityLabel={`${change.percent} percent ${up ? 'more' : 'less'} than ${PERIOD_PHRASE[spends.period]}`}>
+            accessibilityLabel={`${change.percent} percent ${up ? 'more' : 'less'} than ${comparedWith(spends)}`}>
             <Icon name={up ? 'arrowUp' : 'arrowDown'} tone={up ? 'warning' : 'success'} size={12} strokeWidth={2.6} />
             <AppText variant="micro" tone={up ? 'warning' : 'success'}>
-              {change.percent}% vs {PERIOD_PHRASE[spends.period]}
+              {change.percent}% vs {comparedWith(spends)}
             </AppText>
           </View>
         ) : null}

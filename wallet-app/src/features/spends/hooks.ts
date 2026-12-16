@@ -1,16 +1,19 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getSpends } from './api';
-import { SpendPeriod } from './types';
+import { SpendChoice } from './present';
 
 export const spendKeys = {
   all: ['spends'] as const,
-  period: (period: SpendPeriod) => ['spends', period] as const,
+  choice: (choice: SpendChoice) =>
+    choice.kind === 'custom'
+      ? (['spends', 'custom', choice.range.from, choice.range.to] as const)
+      : (['spends', choice.period] as const),
 };
 
-export function useSpends(period: SpendPeriod) {
+export function useSpends(choice: SpendChoice) {
   return useQuery({
-    queryKey: spendKeys.period(period),
-    queryFn: () => getSpends(period),
+    queryKey: spendKeys.choice(choice),
+    queryFn: () => getSpends(choice),
     placeholderData: keepPreviousData,
   });
 }
