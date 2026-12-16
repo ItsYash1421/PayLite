@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../components/ui';
+import { UpdateReadySheet } from '../features/app-update/components/UpdateReadySheet';
 import { SessionProvider } from '../features/auth/SessionProvider';
 import { createQueryClient } from '../lib/query-client';
 import { fontFamily, ThemeProvider, useTheme } from '../theme';
@@ -36,6 +37,7 @@ function ThemedNavigation() {
     <NavigationContainer theme={theme} linking={linking}>
       <ToastProvider>
         <RootNavigator />
+        <UpdateReadySheet />
       </ToastProvider>
     </NavigationContainer>
   );

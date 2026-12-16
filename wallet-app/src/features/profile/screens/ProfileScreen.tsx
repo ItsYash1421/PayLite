@@ -6,6 +6,8 @@ import { useMainNavigation } from '../../../app/navigation/use-main-navigation';
 import { AppText, Avatar, Card, Icon, ListItem, PageTitle } from '../../../components/ui';
 import { space, useTheme } from '../../../theme';
 import { useFlags } from '../../app-config/hooks';
+import { useLaunchInfo } from '../../app-update/hooks';
+import { versionLabel } from '../../app-update/state';
 import { useSession, useSignedInUser } from '../../auth/SessionProvider';
 
 export function ProfileScreen() {
@@ -14,6 +16,7 @@ export function ProfileScreen() {
   const user = useSignedInUser();
   const { signOut } = useSession();
   const flags = useFlags();
+  const launch = useLaunchInfo();
   const confirmSignOut = () =>
     Alert.alert('Sign out?', 'You will need your email and password to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
@@ -69,7 +72,7 @@ export function ProfileScreen() {
         </Card>
         <View style={styles.spacer} />
         <AppText variant="caption" tone="fgMuted" align="center">
-          GenzPay 0.1 · test mode
+          {versionLabel(launch.data)} · test mode
         </AppText>
       </View>
     </SafeAreaView>
