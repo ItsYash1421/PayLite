@@ -9,6 +9,9 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/paylite}
     username: ${POSTGRES_USER:paylite}
     password: ${POSTGRES_PASSWORD:paylite}
+    hikari:
+      data-source-properties:
+        reWriteBatchedInserts: true
   jpa:
     open-in-view: false
     hibernate:
@@ -17,6 +20,7 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+          batch_size: 50
   flyway:
     enabled: true
   data:
