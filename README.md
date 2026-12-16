@@ -14,7 +14,7 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 ## Architecture
 
 ```
-wallet-app (Expo RN) ─┐
+wallet-app (RN CLI) ──┐
                       ├──► backend (Spring Boot) ──► PostgreSQL (ledger, payments)
 dashboard (Next.js) ──┘            │            └──► Redis (rate limits, idempotency, live events)
                                    └──► Razorpay / Stripe (test mode)
@@ -28,7 +28,7 @@ Full diagrams: [system design](docs/architecture/system-design.md), [end-to-end 
 | --- | --- |
 | `backend/` | Spring Boot payments service |
 | `dashboard/` | Next.js merchant dashboard |
-| `wallet-app/` | Expo React Native wallet app |
+| `wallet-app/` | React Native CLI wallet app (iOS and Android) |
 | `infra/` | Docker Compose for local Postgres and Redis |
 | `loadtest/` | k6 load tests |
 | `docs/` | [Architecture diagrams](docs/architecture/README.md): system design, data model, ledger, state machines and every flow |

@@ -9,7 +9,7 @@ flowchart LR
     admin(["Platform admin"])
 
     subgraph genzpay["GenzPay"]
-        wallet["Wallet app<br/>Expo React Native<br/>(step 5)"]
+        wallet["Wallet app<br/>React Native CLI<br/>(step 5)"]
         dashboard["Dashboard and admin console<br/>Next.js"]
         backend["Payments service<br/>Spring Boot"]
     end

@@ -24,7 +24,7 @@ GenzPay is the owner's personal resume project: a full-stack payments platform (
 | --- | --- |
 | `backend/` | Java 17, Spring Boot 3, Maven, Spring Data JPA, Flyway, PostgreSQL 16, Redis 7, Spring Security with JWT, Testcontainers, JUnit 5 |
 | `dashboard/` | Next.js (App Router), TypeScript, Tailwind CSS, TanStack Query, Recharts |
-| `wallet-app/` | Expo (React Native), TypeScript, Expo Router, TanStack Query, Reanimated |
+| `wallet-app/` | React Native CLI (bare, no Expo), TypeScript, React Navigation, TanStack Query, Reanimated, react-native-razorpay |
 | `loadtest/` | k6 |
 
 Local services: `docker compose --env-file .env -f infra/docker-compose.yml up -d` gives Postgres on 5433 and Redis on 6380.
