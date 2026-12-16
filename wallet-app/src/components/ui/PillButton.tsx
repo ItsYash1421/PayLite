@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Palette, radius, space, useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { Pressable } from './Pressable';
@@ -31,9 +31,9 @@ export function PillButton({ label, onPress, tone = 'accent', block, accessibili
   );
   if (!onPress) {
     return (
-      <Pressable disabled style={style} accessibilityElementsHidden importantForAccessibility="no">
+      <View style={style} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {text}
-      </Pressable>
+      </View>
     );
   }
   return (

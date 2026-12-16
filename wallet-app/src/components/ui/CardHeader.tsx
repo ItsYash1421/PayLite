@@ -8,11 +8,12 @@ type Props = {
   title: string;
   count?: number;
   actionLabel?: string;
+  note?: string;
   onAction?: () => void;
   inset?: boolean;
 };
 
-export function CardHeader({ title, count, actionLabel, onAction, inset = true }: Props) {
+export function CardHeader({ title, count, actionLabel, note, onAction, inset = true }: Props) {
   const { colors } = useTheme();
   return (
     <View style={[styles.header, inset && styles.inset]}>
@@ -34,6 +35,10 @@ export function CardHeader({ title, count, actionLabel, onAction, inset = true }
             {actionLabel}
           </AppText>
         </Pressable>
+      ) : note ? (
+        <AppText variant="label" tone="accentStrong">
+          {note}
+        </AppText>
       ) : null}
     </View>
   );
