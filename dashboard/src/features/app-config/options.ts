@@ -1,4 +1,12 @@
-import type { BannerArt, BannerAudience, BannerPlacement, BannerTarget, BannerTone, FeatureFlagKey } from "./types";
+import type {
+  BannerArt,
+  BannerAudience,
+  BannerLayout,
+  BannerPlacement,
+  BannerTarget,
+  BannerTone,
+  FeatureFlagKey,
+} from "./types";
 
 export const FLAG_LABELS: Record<FeatureFlagKey, string> = {
   SCAN_PAY: "Scan & pay",
@@ -52,3 +60,23 @@ export const TARGET_OPTIONS: { value: BannerTarget | ""; label: string }[] = [
 export function labelOf<T extends string>(options: { value: T | ""; label: string }[], value: T): string {
   return options.find((option) => option.value === value)?.label ?? value;
 }
+
+export const SLOT_COPY: Record<BannerPlacement, { title: string; description: string }> = {
+  HERO: { title: "Cover at the top", description: "Full width behind the greeting and balance" },
+  STRIP: { title: "Strip below the actions", description: "Wide image cards under the quick actions" },
+};
+
+export const LAYOUT_OPTIONS: { value: BannerLayout; label: string }[] = [
+  { value: "SINGLE", label: "One banner" },
+  { value: "CAROUSEL", label: "Carousel" },
+];
+
+export const AUTO_ADVANCE_OPTIONS = [0, 3, 4, 5, 6, 8, 10, 15].map((seconds) => ({
+  value: String(seconds),
+  label: seconds === 0 ? "Off, swipe only" : `Every ${seconds} s`,
+}));
+
+export const MAX_BANNER_OPTIONS = Array.from({ length: 10 }, (_, index) => ({
+  value: String(index + 1),
+  label: `Up to ${index + 1}`,
+}));

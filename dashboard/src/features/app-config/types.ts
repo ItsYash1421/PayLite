@@ -46,3 +46,16 @@ export type BannerImage = {
   url: string;
   createdAt: string;
 };
+
+export type BannerLayout = "CAROUSEL" | "SINGLE";
+
+export type BannerSlotInput = {
+  layout: BannerLayout;
+  autoAdvanceSeconds: number;
+  maxBanners: number;
+};
+
+export type BannerSlot = BannerSlotInput & {
+  placement: BannerPlacement;
+  updatedAt: string;
+};
