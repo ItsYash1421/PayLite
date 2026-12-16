@@ -18,4 +18,17 @@ buildscript {
     }
 }
 
+subprojects { subproject ->
+    def alignCompileSdk = {
+        if (subproject.plugins.hasPlugin("com.android.library")) {
+            subproject.android.compileSdkVersion rootProject.ext.compileSdkVersion
+        }
+    }
+    if (subproject.state.executed) {
+        alignCompileSdk()
+    } else {
+        subproject.afterEvaluate { alignCompileSdk() }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"
