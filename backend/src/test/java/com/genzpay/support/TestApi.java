@@ -30,6 +30,18 @@ public class TestApi {
                 .content(objectMapper.writeValueAsString(body)));
     }
 
+    public ResultActions put(String path, String token, Object body) throws Exception {
+        return mvc.perform(authorised(MockMvcRequestBuilders.put(path), token)
+                .header(IdempotencyFilter.KEY_HEADER, UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)));
+    }
+
+    public ResultActions delete(String path, String token) throws Exception {
+        return mvc.perform(authorised(MockMvcRequestBuilders.delete(path), token)
+                .header(IdempotencyFilter.KEY_HEADER, UUID.randomUUID().toString()));
+    }
+
     public ResultActions get(String path, String token) throws Exception {
         return mvc.perform(authorised(MockMvcRequestBuilders.get(path), token));
     }
