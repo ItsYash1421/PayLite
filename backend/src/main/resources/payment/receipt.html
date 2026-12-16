@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>GenzPay payment receipt</title>
+<style>
+@page {
+  size: A5;
+  margin: 14mm 12mm 16mm 12mm;
+  @bottom-center { content: "GenzPay payment receipt · generated {{generated}}"; font-family: Inter; font-size: 7pt; color: #8492a6; }
+}
+* { box-sizing: border-box; }
+body { font-family: Inter; font-size: 9pt; color: #0b1b33; margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 0; vertical-align: top; }
+.brand td { vertical-align: middle; }
+.logo { width: 26px; height: 26px; vertical-align: middle; }
+.word { font-size: 14pt; font-weight: 700; color: #002e6e; vertical-align: middle; padding-left: 7px; }
+.word span { color: #00b9f1; }
+.title { text-align: right; }
+.doc { font-size: 11pt; font-weight: 700; }
+.test { display: inline-block; white-space: nowrap; font-size: 6pt; font-weight: 600; letter-spacing: 0.6px; color: #9a5b00; background: #fff4e0; border-radius: 8px; padding: 2px 6px; margin-left: 5px; vertical-align: middle; }
+.rule { height: 3px; background: #002e6e; margin: 10px 0 0 0; border-radius: 2px; }
+.rule div { width: 56px; height: 3px; background: #00b9f1; border-radius: 2px; }
+.hero { margin-top: 16px; border: 1px solid #e3e8ef; border-radius: 12px; background: #f6f8fb; padding: 18px 16px; text-align: center; }
+.pill { display: inline-block; font-size: 7.5pt; font-weight: 600; border-radius: 10px; padding: 3px 10px; }
+.pill.ok { color: #138a4a; background: #e3f5ea; }
+.pill.bad { color: #c0362c; background: #fde8e6; }
+.pill.info { color: #00649a; background: #e2f4fc; }
+.pill.wait { color: #9a5b00; background: #fff4e0; }
+.amount { font-size: 24pt; font-weight: 700; margin-top: 8px; }
+.headline { font-size: 10pt; color: #5b6b82; margin-top: 3px; }
+.section { margin-top: 16px; font-size: 9.5pt; font-weight: 700; }
+.details { margin-top: 6px; }
+.details td { padding: 8px 0; border-bottom: 1px solid #eef1f5; }
+.key { width: 38%; color: #5b6b82; }
+.val { text-align: right; font-weight: 600; word-wrap: break-word; }
+.in { color: #138a4a; }
+.hint { font-size: 7.5pt; font-weight: 400; color: #8492a6; margin-top: 1px; }
+.note { margin-top: 16px; font-size: 7pt; color: #8492a6; line-height: 1.5; }
+</style>
+</head>
+<body>
+<table class="brand">
+  <tr>
+    <td><img class="logo" src="{{logo}}"/><span class="word">Genz<span>Pay</span></span></td>
+    <td class="title"><div class="doc">Payment receipt<span class="test">TEST MODE</span></div></td>
+  </tr>
+</table>
+<div class="rule"><div></div></div>
+<div class="hero">
+  <span class="pill {{statusClass}}">{{status}}</span>
+  <div class="amount">{{amount}}</div>
+  <div class="headline">{{headline}}</div>
+</div>
+<div class="section">Details</div>
+<table class="details">{{rows}}</table>
+{{refunds}}
+<div class="note">Amounts are in Indian rupees. GenzPay runs on gateway test mode, so this receipt is for demonstration and is not a tax invoice or bank document.</div>
+</body>
+</html>
