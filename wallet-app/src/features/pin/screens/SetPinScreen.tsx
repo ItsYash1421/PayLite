@@ -13,6 +13,8 @@ const COPY: Record<PinStep, { title: string; subtitle: string }> = {
   confirm: { title: 'Confirm your PIN', subtitle: 'Enter the same 4 digits again.' },
 };
 
+const WEAK_PIN_MESSAGE = "Pick a PIN that isn't repeated or sequential digits";
+
 type Props = { changing?: boolean; onDone?: () => void; onBack?: () => void };
 
 export function SetPinScreen({ changing = false, onDone, onBack }: Props) {
@@ -27,6 +29,11 @@ export function SetPinScreen({ changing = false, onDone, onBack }: Props) {
     setFlow(result.state);
     if (result.kind === 'next') {
       setError(null);
+      return;
+    }
+    if (result.kind === 'weak') {
+      setError(WEAK_PIN_MESSAGE);
+      setShake(value => value + 1);
       return;
     }
     if (result.kind === 'mismatch') {

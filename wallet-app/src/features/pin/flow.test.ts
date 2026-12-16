@@ -1,4 +1,4 @@
-import { advancePinFlow, startPinFlow } from './flow';
+import { advancePinFlow, isWeakPin, startPinFlow } from './flow';
 
 describe('pin flow', () => {
   it('asks for a new PIN twice when creating', () => {
@@ -18,5 +18,15 @@ describe('pin flow', () => {
     const afterCurrent = advancePinFlow(start, '2580').state;
     const afterNew = advancePinFlow(afterCurrent, '7391').state;
     expect(advancePinFlow(afterNew, '7391')).toMatchObject({ kind: 'submit', pin: '7391', currentPin: '2580' });
+  });
+
+  it('turns down a weak PIN before asking to confirm it', () => {
+    const start = startPinFlow(false);
+    expect(advancePinFlow(start, '1234')).toMatchObject({ kind: 'weak', state: { step: 'new', chosen: '' } });
+  });
+
+  it('spots repeated and sequential PINs like the server does', () => {
+    expect(['0000', '1234', '6789', '9876', '3210'].every(isWeakPin)).toBe(true);
+    expect(['2468', '2580', '1235', '9870'].some(isWeakPin)).toBe(false);
   });
 });
