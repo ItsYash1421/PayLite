@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable as RNPressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { motion } from '../../theme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(RNPressable);
 
@@ -9,18 +10,18 @@ type Props = Omit<PressableProps, 'style'> & {
   pressedScale?: number;
 };
 
-export function Pressable({ style, pressedScale = 0.97, onPressIn, onPressOut, ...rest }: Props) {
+export function Pressable({ style, pressedScale = 0.96, onPressIn, onPressOut, ...rest }: Props) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <AnimatedPressable
       {...rest}
       onPressIn={event => {
-        scale.value = withTiming(pressedScale, { duration: 90 });
+        scale.value = withSpring(pressedScale, motion.press);
         onPressIn?.(event);
       }}
       onPressOut={event => {
-        scale.value = withTiming(1, { duration: 140 });
+        scale.value = withSpring(1, motion.press);
         onPressOut?.(event);
       }}
       style={[style, animated]}

@@ -2,7 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '../../theme';
+import { haptics } from '../../lib/haptics';
+import { motion, radius, space, useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 
@@ -39,12 +40,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 function ToastView({ toast }: { toast: ToastMessage }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  useEffect(() => {
+    if (toast.tone === 'success') {
+      haptics.success();
+    } else if (toast.tone === 'danger') {
+      haptics.error();
+    }
+  }, [toast.tone]);
   const icon = toast.tone === 'success' ? 'check' : toast.tone === 'danger' ? 'alert' : 'bell';
   const tone = toast.tone === 'success' ? 'success' : toast.tone === 'danger' ? 'danger' : 'accentStrong';
   return (
     <View pointerEvents="none" style={[styles.host, { top: insets.top + space.sm }]}>
       <Animated.View
-        entering={FadeInUp.duration(220)}
+        entering={FadeInUp.springify().damping(motion.settle.damping).stiffness(motion.settle.stiffness)}
         exiting={FadeOutUp.duration(180)}
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"

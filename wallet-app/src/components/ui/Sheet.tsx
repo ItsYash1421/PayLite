@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable as RNPressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '../../theme';
+import { motion, radius, space, useTheme } from '../../theme';
 
 type Props = {
   visible: boolean;
@@ -26,7 +26,7 @@ export function Sheet({ visible, onClose, children, dismissable = true }: Props)
           />
         </Animated.View>
         <Animated.View
-          entering={SlideInDown.duration(260)}
+          entering={SlideInDown.springify().damping(motion.settle.damping).stiffness(motion.settle.stiffness).mass(motion.settle.mass)}
           exiting={SlideOutDown.duration(200)}
           accessibilityViewIsModal
           style={[styles.panel, { backgroundColor: colors.surface, paddingBottom: insets.bottom + space.lg }]}>

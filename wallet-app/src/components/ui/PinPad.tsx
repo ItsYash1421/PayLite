@@ -1,19 +1,40 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { haptics } from '../../lib/haptics';
 import { PIN_LENGTH } from '../../lib/config';
-import { radius, size, space, useTheme } from '../../theme';
+import { motion, radius, size, space, useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 import { Pressable } from './Pressable';
 
 type DotsProps = { filled: number; shakeKey?: number };
 
-export function PinDots({ filled, shakeKey = 0 }: DotsProps) {
+function Dot({ filled }: { filled: boolean }) {
   const { colors } = useTheme();
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (filled) {
+      scale.value = withSequence(withSpring(1.35, motion.pop), withSpring(1, motion.pop));
+    }
+  }, [filled, scale]);
+  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View
+      style={[
+        styles.dot,
+        filled ? { borderColor: colors.fg, backgroundColor: colors.fg } : { borderColor: colors.line },
+        pop,
+      ]}
+    />
+  );
+}
+
+export function PinDots({ filled, shakeKey = 0 }: DotsProps) {
   const offset = useSharedValue(0);
   useEffect(() => {
     if (shakeKey > 0) {
+      haptics.error();
       offset.value = withSequence(
         withTiming(-10, { duration: 50 }),
         withTiming(10, { duration: 50 }),
@@ -29,13 +50,7 @@ export function PinDots({ filled, shakeKey = 0 }: DotsProps) {
       accessible
       accessibilityLabel={`${filled} of ${PIN_LENGTH} digits entered`}>
       {Array.from({ length: PIN_LENGTH }, (_, index) => (
-        <View
-          key={index}
-          style={[
-            styles.dot,
-            index < filled ? { borderColor: colors.fg, backgroundColor: colors.fg } : { borderColor: colors.line },
-          ]}
-        />
+        <Dot key={index} filled={index < filled} />
       ))}
     </Animated.View>
   );
@@ -71,7 +86,10 @@ export function Keypad({ onDigit, onDelete, disabled }: KeypadProps) {
                 accessibilityRole="button"
                 accessibilityLabel={isDelete ? 'Delete' : key}
                 disabled={disabled}
-                onPressIn={() => (isDelete ? onDelete() : onDigit(key))}
+                onPressIn={() => {
+                  haptics.tap();
+                  return isDelete ? onDelete() : onDigit(key);
+                }}
                 pressedScale={0.92}
                 style={styles.key}>
                 {isDelete ? <Icon name="delete" /> : <AppText variant="key">{key}</AppText>}
