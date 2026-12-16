@@ -206,8 +206,13 @@ class RewardsIT {
             assertThat(api.json(api.get("/api/v1/app/config", customer)).get("banners").toString())
                     .doesNotContain("Spend your coins");
             revealAll(List.of(api.json(pay(2_500)).get("rewardCardId").asText()));
-            assertThat(api.json(api.get("/api/v1/app/config", customer)).get("banners").get(0)
-                    .get("title").asText()).isEqualTo("Spend your coins");
+            List<String> strip = new ArrayList<>();
+            api.json(api.get("/api/v1/app/config", customer)).get("banners").forEach(item -> {
+                if (item.get("placement").asText().equals("STRIP")) {
+                    strip.add(item.get("title").asText());
+                }
+            });
+            assertThat(strip.get(0)).isEqualTo("Spend your coins");
         } finally {
             api.delete("/api/v1/admin/banners/" + bannerId, admin);
         }
