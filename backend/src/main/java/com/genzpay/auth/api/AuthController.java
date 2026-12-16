@@ -2,10 +2,12 @@ package com.genzpay.auth.api;
 
 import com.genzpay.auth.service.AuthService;
 import com.genzpay.common.security.AuthenticatedUser;
+import com.genzpay.merchant.api.InvitePreviewResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,6 +33,17 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @GetMapping("/invites/{token}")
+    public InvitePreviewResponse invite(@PathVariable String token) {
+        return authService.previewInvite(token);
+    }
+
+    @PostMapping("/invites/{token}/accept")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthResponse acceptInvite(@PathVariable String token, @Valid @RequestBody AcceptInviteRequest request) {
+        return authService.acceptInvite(token, request);
     }
 
     @GetMapping("/me")

@@ -1,6 +1,7 @@
 package com.genzpay.auth.service;
 
 import com.genzpay.account.service.AccountService;
+import com.genzpay.auth.api.AcceptInviteRequest;
 import com.genzpay.auth.api.AuthResponse;
 import com.genzpay.auth.api.LoginRequest;
 import com.genzpay.auth.api.SignupRequest;
@@ -12,10 +13,13 @@ import com.genzpay.common.error.ApiException;
 import com.genzpay.common.error.ErrorCode;
 import com.genzpay.common.security.IssuedToken;
 import com.genzpay.common.security.JwtService;
+import com.genzpay.merchant.api.InvitePreviewResponse;
 import com.genzpay.merchant.domain.Merchant;
 import com.genzpay.merchant.domain.MerchantEventType;
+import com.genzpay.merchant.domain.TeamInvite;
 import com.genzpay.merchant.service.MerchantAuditLog;
 import com.genzpay.merchant.service.MerchantService;
+import com.genzpay.merchant.service.TeamService;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -32,15 +36,18 @@ public class AuthService {
     private final AccountService accountService;
     private final MerchantService merchantService;
     private final MerchantAuditLog auditLog;
+    private final TeamService teamService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
     public AuthService(UserRepository userRepository, AccountService accountService, MerchantService merchantService,
-            MerchantAuditLog auditLog, PasswordEncoder passwordEncoder, JwtService jwtService) {
+            MerchantAuditLog auditLog, TeamService teamService, PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.accountService = accountService;
         this.merchantService = merchantService;
         this.auditLog = auditLog;
+        this.teamService = teamService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -65,6 +72,21 @@ public class AuthService {
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS));
         return authenticated(user);
+    }
+
+    @Transactional(readOnly = true)
+    public InvitePreviewResponse previewInvite(String token) {
+        return teamService.preview(token);
+    }
+
+    @Transactional
+    public AuthResponse acceptInvite(String token, AcceptInviteRequest request) {
+        TeamInvite invite = teamService.consume(token);
+        if (userRepository.existsByEmail(invite.getEmail())) {
+            throw new ApiException(ErrorCode.EMAIL_TAKEN);
+        }
+        return authenticated(persist(User.merchantViewer(invite.getEmail(), passwordEncoder.encode(request.password()),
+                request.fullName().trim(), invite.getMerchantId())));
     }
 
     @Transactional(readOnly = true)
