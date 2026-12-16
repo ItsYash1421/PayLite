@@ -72,6 +72,15 @@ genzpay:
     base-coins-max: 25
     paise-per-bonus-coin: 5000
     max-coins-per-card: 100
+  webhooks:
+    dispatch-interval: PT2S
+    batch-size: 20
+    lease: PT1M
+    connect-timeout: 3s
+    request-timeout: 10s
+    retry-delays: PT1M, PT5M, PT30M, PT2H, PT12H
+    max-endpoints: 5
+    allow-private-urls: ${WEBHOOKS_ALLOW_PRIVATE_URLS:false}
   pin:
     max-attempts: 5
     lock-duration: PT15M

@@ -4,6 +4,11 @@ genzpay:
   payouts:
     settle-after: PT0S
     settle-interval: PT1H
+  webhooks:
+    dispatch-interval: PT1H
+    retry-delays: PT1M, PT5M
+    request-timeout: 2s
+    allow-private-urls: true
   admin:
     email: admin@genzpay.test
     password: admin-password-1
