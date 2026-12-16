@@ -25,6 +25,7 @@ flowchart LR
     dashboard -->|"REST + JWT, SSE"| backend
     backend -->|"orders, capture"| razorpay
     razorpay -->|"webhooks"| backend
+    backend -->|"signed webhooks"| shop["Merchant server"]
     backend -->|"payouts"| bank
 ```
 
@@ -51,9 +52,9 @@ flowchart TB
 
     subgraph spring["Spring Boot (backend)"]
         filters["Security filter: JWT<br/>Idempotency filter"]
-        modules["Feature modules<br/>auth · account · ledger · payment ·<br/>merchant · payout · admin · webhook"]
+        modules["Feature modules<br/>auth · account · ledger · payment ·<br/>merchant · payout · admin · webhook ·<br/>reconciliation"]
         hub["MerchantEventHub<br/>SSE emitters per merchant"]
-        settler["PayoutSettler<br/>scheduled job"]
+        settler["Scheduled jobs<br/>PayoutSettler · WebhookDispatcher ·<br/>ReconciliationScheduler"]
     end
 
     subgraph data["Data stores"]
@@ -140,13 +141,14 @@ flowchart LR
     ledger["ledger<br/>journals, postings,<br/>balances, locks"]
     payment["payment<br/>top-ups, wallet payments,<br/>refunds, receipts, gateway, live"]
     payout["payout<br/>withdrawals, settler"]
-    webhook["webhook<br/>Razorpay events"]
+    webhook["webhook<br/>Razorpay events in,<br/>merchant webhooks out"]
     admin["admin<br/>platform overview"]
     appconfig["appconfig<br/>feature flags, banners, banner slots,<br/>banner images, audience facts"]
     reward["reward<br/>cards, coins,<br/>redemptions"]
     spend["spend<br/>spends by period or<br/>custom dates, pay again"]
     statement["statement<br/>wallet statement,<br/>CSV and PDF"]
-    common["common<br/>errors, idempotency, security,<br/>money, paging, dates, PDF"]
+    reconciliation["reconciliation<br/>nightly and manual runs,<br/>mismatches"]
+    common["common<br/>errors, idempotency, security,<br/>money, paging, dates, PDF, events"]
 
     auth --> merchant
     auth --> account
@@ -173,11 +175,18 @@ flowchart LR
     statement --> account
     statement --> payment
     statement --> auth
+    payment -.->|"WebhookEvent"| webhook
+    payout -.->|"WebhookEvent"| webhook
+    reconciliation --> ledger
+    reconciliation --> payment
+    reconciliation --> payout
 ```
 
 Statements are read from the ledger and drawn as PDF by openhtmltopdf from an XHTML template with the Inter fonts embedded, so the file looks the same on every device. Payment receipts go through the same `HtmlPdfRenderer` in `common/pdf`.
 
 The app shares a downloaded file through the system share sheet: on Android a small `FileShare` native module hands a `FileProvider` uri to an `ACTION_SEND` chooser, on iOS the React Native share sheet takes the file url. Saving puts the file in Downloads/GenzPay on Android (MediaStore) and in the app's Documents folder on iOS, which the Files app shows under GenzPay.
+
+Payment and payout services publish a `WebhookEvent` (in `common/events`) inside the transaction that moves the money; the `webhook` module's outbox listener stores it with that transaction, and `WebhookDispatcher` sends it later. The publishers never depend on the webhook module, only on the event record.
 
 Every module depends on `common`. Each one has the same layers: `api` (controllers and DTOs), `service`, `domain` (entities and enums) and `repository`.
 
@@ -187,9 +196,9 @@ Every module depends on `common`. Each one has the same layers: `api` (controlle
 flowchart LR
     C["CUSTOMER"] --> W["/wallet/**, /payments/**,<br/>/merchants/{address}, /app/config,<br/>/rewards/**, /spends, /payees"]
     MA["MERCHANT_ADMIN"] --> M["/merchant/** read"]
-    MA --> MW["refunds, KYC, payouts,<br/>team invites"]
+    MA --> MW["refunds, KYC, payouts,<br/>team invites, webhook endpoints"]
     MV["MERCHANT_VIEWER"] --> M
-    PA["PLATFORM_ADMIN"] --> A["/admin/**<br/>including flags and banners"]
+    PA["PLATFORM_ADMIN"] --> A["/admin/**<br/>including flags, banners<br/>and reconciliation"]
     ANY["anyone"] --> P["signup, login,<br/>invite preview and accept,<br/>gateway webhook"]
 ```
 
