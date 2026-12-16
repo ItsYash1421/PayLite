@@ -24,13 +24,16 @@ GATEWAY_PROVIDER=simulated ./mvnw spring-boot:run
 
 ## Results
 
-Run on 16 December 2026 on an Apple M-series laptop (4 performance and 6 efficiency cores) that was also running Postgres, Redis, k6, an Android emulator and an iOS simulator.
+Run on 16 December 2026 on an Apple M-series laptop (4 performance and 6 efficiency cores) that was also running Postgres, Redis, k6, an Android emulator and an iOS simulator. 50 virtual users, 100 customers, one merchant.
 
-| Measure | Result |
-| --- | --- |
-| Payments | 10,000 of 10,000 succeeded, 0 failed |
-| Money check | Customers spent 15,424,363 paise, the merchant received 15,424,363 paise |
-| Throughput | 92 payments a second with 50 virtual users |
-| Latency of a payment | median 420 ms, p95 950 ms, p99 1.24 s |
+| Measure | First run (BCrypt PINs) | Final run (peppered HMAC PINs) |
+| --- | --- | --- |
+| Payments succeeded | 10,000 of 10,000 | 10,000 of 10,000 |
+| Money check | 15,424,363 paise spent and received | 15,477,914 paise spent and received |
+| Throughput | 92 payments a second | 362 payments a second |
+| Median | 420 ms | 87 ms |
+| p95 | 950 ms | 168 ms |
+| p99 | 1.24 s | 224 ms |
+| Thresholds | latency missed | all passed |
 
-The ledger stayed exact under load, but the latency thresholds were missed. Every payment checks the customer's PIN with BCrypt, which costs about 70 ms of CPU. At 92 payments a second that alone keeps about six cores busy, so the CPU, not the database or the row locks, sets the ceiling here. A 200-payment run with 10 virtual users had a p95 of 295 ms.
+The first run kept the ledger exact but missed the latency targets. Every payment checked the customer's PIN with BCrypt, about 70 ms of CPU each, so at 92 payments a second the PIN checks alone kept about six cores busy. A slow hash also protects a 4-digit PIN poorly: a stolen database lets anyone try all 10,000 values. PINs are now an HMAC-SHA256 keyed with a server-side pepper, which is useless without the pepper and takes microseconds ([how PINs are stored](../docs/architecture/flows/wallet-payment.md#how-the-pin-is-stored)). The same test then ran four times faster with every threshold met.
