@@ -42,6 +42,19 @@ Banners are covers (`HERO`) or strips (`STRIP`). Each carries a title, body, an 
 
 The console's Layout on Home card sets each place to one banner or a carousel, how often a carousel moves (or swipe only) and how many banners it holds. With one banner the app shows it without dots and never moves it.
 
+## Over-the-air updates
+
+Release builds can switch to new JavaScript and images downloaded from GenzPay, without a store release. Debug builds always load from Metro.
+
+```bash
+npm run publish-update -- --platform android --message "What changed"
+npm run publish-update -- --platform ios --message "What changed" --mandatory
+```
+
+The script reads `GENZPAY_ADMIN_EMAIL` and `GENZPAY_ADMIN_PASSWORD` from the repo's `.env`, and `GENZPAY_API_URL` from the shell (default `http://localhost:8080`). An update only reaches phones on the same app version (`versionName` on Android, `MARKETING_VERSION` on iOS); a new store build ignores older downloads.
+
+On the phone, `features/app-update` checks on open and on return to the foreground, downloads into `Documents/ota/releases/{id}`, checks every file's SHA-256 and stages the release. The native loader (`android/.../update/UpdatableBundleLoader.kt`, `ios/GenzPay/Update/UpdateBoot.swift`) loads it on the next launch, or at once after **Restart now** for a mandatory update, and drops it if it crashes before the first screen. Profile shows the running update, for example `GenzPay 1.0 · update 3`. Roll an update back in the admin console under App updates.
+
 ## Look and motion
 
 Minimal and light-first, with one navy card for the balance and cyan used only for the main action. The banner creatives are the one place for rich illustration. The logo and its files are in [docs/brand](../docs/brand).
