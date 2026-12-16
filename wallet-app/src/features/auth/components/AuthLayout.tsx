@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Pressable, Screen } from '../../../components/ui';
-import { radius, space, useTheme } from '../../../theme';
+import { AppText, Logo, Pressable, Screen } from '../../../components/ui';
+import { space } from '../../../theme';
 
 type Props = {
   title: string;
@@ -14,7 +14,6 @@ type Props = {
 };
 
 export function AuthLayout({ title, message, children, footer, switchPrompt, switchLabel, onSwitch }: Props) {
-  const { colors } = useTheme();
   return (
     <Screen
       scroll
@@ -34,16 +33,7 @@ export function AuthLayout({ title, message, children, footer, switchPrompt, swi
         </>
       }>
       <View style={styles.body}>
-        <View style={styles.brand}>
-          <View style={[styles.mark, { backgroundColor: colors.mark }]}>
-            <AppText variant="heading" tone="onMark">
-              G
-            </AppText>
-          </View>
-          <AppText variant="heading" tone="brand">
-            GenzPay
-          </AppText>
-        </View>
+        <Logo />
         <View style={styles.intro}>
           <AppText variant="title" accessibilityRole="header">
             {title}
@@ -60,8 +50,6 @@ export function AuthLayout({ title, message, children, footer, switchPrompt, swi
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.sm, paddingTop: space.xxxl, gap: space.xxl },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: space.md - 2 },
-  mark: { width: 40, height: 40, borderRadius: radius.md - 2, alignItems: 'center', justifyContent: 'center' },
   intro: { gap: space.sm },
   fields: { gap: space.lg },
   switchRow: { flexDirection: 'row', justifyContent: 'center', gap: space.xs },

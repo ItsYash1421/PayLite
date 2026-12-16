@@ -12,6 +12,7 @@ export { Icon } from './Icon';
 export type { IconName } from './Icon';
 export { Input } from './Input';
 export { ListItem } from './ListItem';
+export { Logo, LogoMark } from './Logo';
 export { PageTitle } from './PageTitle';
 export { Keypad, PinDots, usePinEntry } from './PinPad';
 export { Pressable } from './Pressable';
