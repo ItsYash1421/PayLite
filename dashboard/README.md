@@ -40,6 +40,14 @@ Minimal, light-first look in the spirit of Paytm for Business: white cards with 
 | --- |
 | ![Editing a cover with the image library](../docs/screenshots/admin-cover-editor.jpg) |
 
+| Webhooks | Webhook delivery |
+| --- | --- |
+| ![Endpoints and the delivery log](../docs/screenshots/dashboard-webhooks.jpg) | ![A delivery with its attempts and payload](../docs/screenshots/dashboard-webhook-delivery.jpg) |
+
+| Reconciliation | Reconciliation run |
+| --- | --- |
+| ![Runs and the summary](../docs/screenshots/admin-reconciliation.jpg) | ![Mismatches of one run, open and resolved](../docs/screenshots/admin-reconciliation-run.jpg) |
+
 ## Run
 
 The backend must be running on port 8080 (see [backend/README.md](../backend/README.md)).
