@@ -1,0 +1,21 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/Inter-Bold.ttf",
+      "sha1": "4348db9e503c4fa9cd1edc6229feadff2c91d21f"
+    },
+    {
+      "path": "src/assets/fonts/Inter-Medium.ttf",
+      "sha1": "9fed5be22b08441df8652038e523bd4a7607e248"
+    },
+    {
+      "path": "src/assets/fonts/Inter-Regular.ttf",
+      "sha1": "9ec979ab39fde532acaf2094d61810103453bcce"
+    },
+    {
+      "path": "src/assets/fonts/Inter-SemiBold.ttf",
+      "sha1": "b2c2191ea6db58843216bbdd778b904fe1b5caa2"
+    }
+  ]
+}
