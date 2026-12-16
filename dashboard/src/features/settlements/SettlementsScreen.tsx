@@ -2,14 +2,12 @@
 
 import { Landmark } from "lucide-react";
 import { useState } from "react";
-import { AmountText, Button, Card, CardHeader, EmptyState, Notice, Pagination, QueryView, Skeleton } from "@/components/ui";
+import { AmountText, Button, Card, CardHeader, EmptyState, Notice, PagedCard, Skeleton } from "@/components/ui";
 import { useMe } from "@/features/auth/hooks";
 import { isMerchantAdmin } from "@/features/auth/types";
 import { useMerchantProfile } from "@/features/business/hooks";
 import { maskedAccount } from "@/features/business/labels";
 import { useBalance } from "@/features/overview/hooks";
-import { cn } from "@/lib/cn";
-import { isEmptyPage } from "@/lib/page";
 import { PAYOUT_PAGE_SIZE } from "./api";
 import { PayoutsTable } from "./components/PayoutsTable";
 import { WithdrawSheet } from "./components/WithdrawSheet";
@@ -70,33 +68,22 @@ export function SettlementsScreen() {
         </Notice>
       )}
       <BalanceCard />
-      <Card padded={false} className="overflow-hidden" role="region" aria-label="Payouts">
-        <CardHeader title="Payouts" className="mb-0 border-b border-line px-5 py-4" />
-        <QueryView
-          query={payouts}
-          isEmpty={isEmptyPage}
-          empty={
-            <EmptyState
-              icon={<Landmark className="size-5" />}
-              title="No payouts yet"
-              description="Withdraw your balance and each transfer to your bank shows up here with its bank reference."
-            />
-          }
-        >
-          {(data) => (
-            <div className={cn("transition-opacity", payouts.isPlaceholderData && "opacity-60")}>
-              <PayoutsTable payouts={data.items} />
-              <Pagination
-                page={data.page}
-                pageSize={PAYOUT_PAGE_SIZE}
-                totalPages={data.totalPages}
-                totalItems={data.totalItems}
-                onPageChange={setPage}
-              />
-            </div>
-          )}
-        </QueryView>
-      </Card>
+      <PagedCard
+        label="Payouts"
+        query={payouts}
+        pageSize={PAYOUT_PAGE_SIZE}
+        onPageChange={setPage}
+        header={<CardHeader title="Payouts" className="mb-0 border-b border-line px-5 py-4" />}
+        empty={
+          <EmptyState
+            icon={<Landmark className="size-5" />}
+            title="No payouts yet"
+            description="Withdraw your balance and each transfer to your bank shows up here with its bank reference."
+          />
+        }
+      >
+        {(items) => <PayoutsTable payouts={items} />}
+      </PagedCard>
     </div>
   );
 }

@@ -11,6 +11,7 @@ export { ErrorState } from "./ErrorState";
 export { Input } from "./Input";
 export { ListItem } from "./ListItem";
 export { Notice } from "./Notice";
+export { PagedCard } from "./PagedCard";
 export { Pagination } from "./Pagination";
 export { QueryView, SkeletonRows } from "./QueryView";
 export { SegmentedControl } from "./SegmentedControl";
