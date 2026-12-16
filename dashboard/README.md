@@ -32,6 +32,10 @@ Minimal, light-first look in the spirit of Paytm for Business: white cards with 
 | --- | --- |
 | ![Payouts across the platform](../docs/screenshots/admin-payouts.jpg) | ![Team members and invites](../docs/screenshots/dashboard-team.jpg) |
 
+| Home banners | Feature flags |
+| --- | --- |
+| ![Home banners with a live preview](../docs/screenshots/admin-home-banners.jpg) | ![Feature flags for the wallet app](../docs/screenshots/admin-feature-flags.jpg) |
+
 ## Run
 
 The backend must be running on port 8080 (see [backend/README.md](../backend/README.md)).
@@ -77,6 +81,8 @@ The platform admin signs in with `GENZPAY_ADMIN_EMAIL` and `GENZPAY_ADMIN_PASSWO
 | `/admin` | Platform admin: applications waiting, active merchants, platform fees, payouts in flight, review queue |
 | `/admin/merchants`, `/admin/merchants/[id]` | Merchants by status; the review page shows KYC, automatic checks, balance, history, and approve, reject, suspend or reinstate |
 | `/admin/payouts` | Every merchant payout, filtered by status |
+| `/admin/banners` | Banners on the wallet app's Home: create, edit, pause or delete, with a live preview drawn like the app |
+| `/admin/flags` | Switch wallet app features on and off; phones pick it up within a minute |
 
 Every screen has loading skeletons, an empty state and an error state with retry. Light mode is the default; the dark mode toggle is remembered.
 

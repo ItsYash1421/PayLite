@@ -4,16 +4,16 @@ A full-stack payments platform: a wallet app for customers, a dashboard for merc
 
 ## What it does
 
-- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, payment PIN with lockout, history with timelines, springy motion and haptics, light and dark.
+- **Wallet app** (React Native CLI): add money through Razorpay's native checkout, pay a shop by QR, deep link or handle, pay again in one tap, reward cards that flip to reveal coins, spends by week, month and year as charts, home banners and feature flags served by the backend, payment PIN with lockout, history with timelines, springy motion and haptics, light and dark.
 - **Merchant dashboard** (Next.js): KYC onboarding, live payments, refunds, payment timelines, QR code, bank settlements, team invites, webhook delivery log, reconciliation.
-- **Admin console** (Next.js): the platform admin reviews KYC, approves, rejects or suspends merchants, and watches fees and payouts.
+- **Admin console** (Next.js): the platform admin reviews KYC, approves, rejects or suspends merchants, watches fees and payouts, publishes home banners to the app and switches features on and off.
 - **Payments service** (Spring Boot): double-entry ledger, idempotent APIs, payment state machine, gateway webhooks, outgoing webhooks with retries, nightly reconciliation.
 
 ![Merchant dashboard](docs/screenshots/dashboard-overview-light.jpg)
 
-| Launch | Wallet home | Pay | PIN | Receipt |
+| Wallet home | Spends | Reward won | Rewards | Pay |
 | --- | --- | --- | --- | --- |
-| ![Launch](docs/screenshots/wallet-launch.jpg) | ![Wallet home](docs/screenshots/wallet-home.jpg) | ![Pay](docs/screenshots/wallet-pay.jpg) | ![PIN sheet](docs/screenshots/wallet-pin-sheet.jpg) | ![Receipt](docs/screenshots/wallet-payment-success.jpg) |
+| ![Wallet home](docs/screenshots/wallet-home.jpg) | ![Spends](docs/screenshots/wallet-spends.jpg) | ![Reward won](docs/screenshots/wallet-reward-won.jpg) | ![Rewards](docs/screenshots/wallet-rewards.jpg) | ![Pay](docs/screenshots/wallet-pay.jpg) |
 
 ## Architecture
 
@@ -55,8 +55,9 @@ To fill the dashboard with demo data, start the backend with `GATEWAY_PROVIDER=s
 3. Merchant dashboard (done)
 4. Merchant onboarding, KYC review, QR, team and payouts (done)
 5. Wallet app (done)
-6. Outgoing webhooks and reconciliation
-7. Load test, deploy and demo
+6. Feature flags, home banners, rewards and spends (done)
+7. Outgoing webhooks and reconciliation
+8. Load test, deploy and demo
 
 Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 
