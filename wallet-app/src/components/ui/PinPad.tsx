@@ -71,7 +71,7 @@ export function Keypad({ onDigit, onDelete, disabled }: KeypadProps) {
                 accessibilityRole="button"
                 accessibilityLabel={isDelete ? 'Delete' : key}
                 disabled={disabled}
-                onPress={() => (isDelete ? onDelete() : onDigit(key))}
+                onPressIn={() => (isDelete ? onDelete() : onDigit(key))}
                 pressedScale={0.92}
                 style={styles.key}>
                 {isDelete ? <Icon name="delete" /> : <AppText variant="key">{key}</AppText>}
