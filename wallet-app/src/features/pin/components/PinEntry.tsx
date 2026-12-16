@@ -33,7 +33,7 @@ export function PinEntry({ title, subtitle, filled, error, shakeKey, busy, locke
           {error ? (
             <View style={styles.error} accessibilityRole="alert">
               <Icon name="alert" tone="danger" size={16} />
-              <AppText variant="captionStrong" tone="danger">
+              <AppText variant="captionStrong" tone="danger" style={styles.errorText}>
                 {error}
               </AppText>
             </View>
@@ -51,5 +51,6 @@ const styles = StyleSheet.create({
   top: { gap: space.md, alignItems: 'center' },
   subtitle: { maxWidth: 300 },
   message: { minHeight: 20, justifyContent: 'center' },
-  error: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  error: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, maxWidth: 320 },
+  errorText: { flexShrink: 1 },
 });
