@@ -7,7 +7,7 @@ import { useBalance } from "../hooks";
 export function BalanceHero() {
   const balance = useBalance();
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-4 px-6">
+    <Card role="region" aria-label="Settlement balance" className="flex flex-wrap items-center justify-between gap-4 px-6">
       <div>
         <p className="text-[13px] font-medium text-fg-muted">Settlement balance</p>
         <div className="mt-1 flex min-h-10 items-center">

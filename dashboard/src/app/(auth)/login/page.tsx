@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to your merchant dashboard."
+      title="Sign in"
+      subtitle="Use your GenzPay merchant account."
       footer={
         <>
           New to GenzPay?{" "}

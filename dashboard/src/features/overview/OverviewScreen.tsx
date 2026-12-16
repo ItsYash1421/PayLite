@@ -60,7 +60,7 @@ export function OverviewScreen() {
             />
           )}
         </Card>
-        <Card padded={false} className="overflow-hidden">
+        <Card role="region" aria-label="Recent payments" padded={false} className="overflow-hidden">
           <CardHeader
             title="Recent payments"
             className="mb-0 border-b border-line px-5 py-4"
