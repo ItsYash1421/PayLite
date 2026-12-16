@@ -22,17 +22,21 @@ export function PayScreen({ navigation, route }: MainScreenProps<'Pay'>) {
     <Screen background="surface" padded={false}>
       <Header title="Pay" onBack={navigation.goBack} />
       {address === null ? (
-        <EmptyState
-          icon="alert"
-          tone="danger"
+        <ScanAgain
           title="This isn't a GenzPay QR"
           message="Ask the shop for their GenzPay QR or handle."
-          actionLabel="Scan again"
-          onAction={() => navigation.replace('Scan')}
+          onScan={() => navigation.replace('Scan')}
         />
       ) : (
         <QueryView
           query={merchant}
+          notFound={
+            <ScanAgain
+              title="Shop not found"
+              message={`No active shop uses ${address}. Check the handle or scan their QR.`}
+              onScan={() => navigation.replace('Scan')}
+            />
+          }
           loading={
             <View style={styles.loading}>
               <Skeleton width={48} height={48} round />
@@ -44,6 +48,10 @@ export function PayScreen({ navigation, route }: MainScreenProps<'Pay'>) {
       )}
     </Screen>
   );
+}
+
+function ScanAgain({ title, message, onScan }: { title: string; message: string; onScan: () => void }) {
+  return <EmptyState icon="alert" tone="danger" title={title} message={message} actionLabel="Scan again" onAction={onScan} />;
 }
 
 function PayForm({ merchant }: { merchant: Merchant }) {
