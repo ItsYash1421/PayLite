@@ -153,7 +153,7 @@ export async function refund(request: APIRequestContext, merchant: Account, paym
   });
 }
 
-export type HomeBanner = { id: string; title: string };
+export type HomeBanner = { id: string; title: string; placement: "HERO" | "STRIP"; imageUrl?: string };
 export type AppConfig = { flags: Record<string, boolean>; banners: HomeBanner[] };
 
 export function createCustomer(request: APIRequestContext): Promise<Account> {
@@ -162,4 +162,12 @@ export function createCustomer(request: APIRequestContext): Promise<Account> {
 
 export function appConfig(request: APIRequestContext, customer: Account): Promise<AppConfig> {
   return call<AppConfig>(request, "GET", "/app/config", { token: customer.token });
+}
+
+export function stripTitles(config: AppConfig): string[] {
+  return config.banners.filter((banner) => banner.placement === "STRIP").map((banner) => banner.title);
+}
+
+export function backendUrl(path: string): string {
+  return API_URL + path;
 }
