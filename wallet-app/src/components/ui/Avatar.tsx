@@ -14,7 +14,7 @@ type Props = {
 
 const LOOK: Record<NonNullable<Props['tone']>, { fill: keyof Palette; ink: keyof Palette }> = {
   accent: { fill: 'accentSoft', ink: 'accentStrong' },
-  brand: { fill: 'mark', ink: 'onAccent' },
+  brand: { fill: 'mark', ink: 'onMark' },
   success: { fill: 'successSoft', ink: 'success' },
   muted: { fill: 'surface2', ink: 'fgMuted' },
 };

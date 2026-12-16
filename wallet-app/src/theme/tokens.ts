@@ -7,6 +7,7 @@ export type Palette = {
   fgMuted: string;
   brand: string;
   mark: string;
+  onMark: string;
   accent: string;
   accentStrong: string;
   accentSoft: string;
@@ -31,6 +32,7 @@ export const lightPalette: Palette = {
   fgMuted: '#5b6b7f',
   brand: '#002e6e',
   mark: '#002e6e',
+  onMark: '#ffffff',
   accent: '#00b9f1',
   accentStrong: '#0099cc',
   accentSoft: '#e6f8fe',
@@ -55,6 +57,7 @@ export const darkPalette: Palette = {
   fgMuted: '#8a97a8',
   brand: '#e8edf4',
   mark: '#0b4aa2',
+  onMark: '#ffffff',
   accent: '#22c3f5',
   accentStrong: '#5ad3f8',
   accentSoft: '#0d2a38',

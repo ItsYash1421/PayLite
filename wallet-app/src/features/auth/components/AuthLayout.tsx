@@ -36,7 +36,7 @@ export function AuthLayout({ title, message, children, footer, switchPrompt, swi
       <View style={styles.body}>
         <View style={styles.brand}>
           <View style={[styles.mark, { backgroundColor: colors.mark }]}>
-            <AppText variant="heading" tone="onAccent">
+            <AppText variant="heading" tone="onMark">
               G
             </AppText>
           </View>
