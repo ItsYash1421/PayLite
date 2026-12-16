@@ -6,6 +6,7 @@ import com.genzpay.appconfig.api.HomeBannerResponse;
 import com.genzpay.appconfig.domain.Banner;
 import com.genzpay.appconfig.domain.BannerContent;
 import com.genzpay.appconfig.domain.BannerPlacement;
+import com.genzpay.appconfig.domain.BannerSlot;
 import com.genzpay.appconfig.domain.FeatureFlagKey;
 import com.genzpay.appconfig.repository.BannerRepository;
 import com.genzpay.common.error.ApiException;
@@ -14,15 +15,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BannerService {
-
-    public static final int MAX_STRIP_BANNERS = 6;
-    public static final int MAX_HERO_BANNERS = 4;
 
     private final BannerRepository repository;
     private final FeatureFlagService flags;
@@ -40,7 +39,7 @@ public class BannerService {
     }
 
     @Transactional(readOnly = true)
-    public List<HomeBannerResponse> forCustomer(UUID userId) {
+    public List<HomeBannerResponse> forCustomer(UUID userId, Map<BannerPlacement, BannerSlot> slots) {
         boolean showHero = flags.isEnabled(FeatureFlagKey.HOME_HERO);
         boolean showStrip = flags.isEnabled(FeatureFlagKey.HOME_BANNERS);
         if (!showHero && !showStrip) {
@@ -54,12 +53,17 @@ public class BannerService {
                 .toList();
         List<HomeBannerResponse> chosen = new ArrayList<>();
         if (showHero) {
-            pick(live, BannerPlacement.HERO, MAX_HERO_BANNERS, chosen);
+            pick(live, BannerPlacement.HERO, limitOf(slots, BannerPlacement.HERO), chosen);
         }
         if (showStrip) {
-            pick(live, BannerPlacement.STRIP, MAX_STRIP_BANNERS, chosen);
+            pick(live, BannerPlacement.STRIP, limitOf(slots, BannerPlacement.STRIP), chosen);
         }
         return chosen;
+    }
+
+    private static int limitOf(Map<BannerPlacement, BannerSlot> slots, BannerPlacement placement) {
+        BannerSlot slot = slots.get(placement);
+        return slot == null ? 1 : slot.shownAtMost();
     }
 
     private static void pick(List<Banner> live, BannerPlacement placement, int limit, List<HomeBannerResponse> into) {
