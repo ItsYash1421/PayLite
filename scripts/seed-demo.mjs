@@ -10,6 +10,34 @@ const MERCHANT = {
   fullName: "Aarav Mehta",
   businessName: "Brew & Bytes Cafe",
 };
+const MERCHANT_KYC = {
+  legalName: "Brew & Bytes Cafe",
+  businessType: "PROPRIETORSHIP",
+  category: "FOOD_AND_BEVERAGES",
+  city: "Bengaluru",
+  pan: "ABCPM1234K",
+  gstin: "29ABCPM1234K1Z5",
+  accountHolder: "Aarav Mehta",
+  accountNumber: "50100234814821",
+  ifsc: "HDFC0001234",
+};
+const APPLICANTS = [
+  {
+    user: { email: "demo-chaipoint@genzpay.test", fullName: "Rohit Verma", businessName: "Chai Point Koramangala" },
+    kyc: { businessType: "PROPRIETORSHIP", category: "FOOD_AND_BEVERAGES", city: "Bengaluru", pan: "ABCPV5678L",
+      gstin: "29ABCPV5678L1Z2", accountHolder: "Rohit Verma", accountNumber: "002301559034", ifsc: "ICIC0004321" },
+  },
+  {
+    user: { email: "demo-freshbasket@genzpay.test", fullName: "Sana Qureshi", businessName: "Fresh Basket Mart" },
+    kyc: { businessType: "PRIVATE_LIMITED", category: "RETAIL", city: "Pune", pan: "AAFCF4321Q",
+      accountHolder: "Fresh Basket Mart", accountNumber: "917020045512", ifsc: "UTIB0000123" },
+  },
+  {
+    user: { email: "demo-pixelprint@genzpay.test", fullName: "Kunal Joshi", businessName: "Pixel Print Studio" },
+    kyc: { businessType: "PARTNERSHIP", category: "SERVICES", city: "Mumbai", pan: "AAPPJ7788M",
+      accountHolder: "Kunal Joshi", accountNumber: "38110022776", ifsc: "SBIN0001122" },
+  },
+];
 const CUSTOMER_NAMES = ["Isha Rao", "Kabir Shah", "Meera Iyer", "Rohan Das", "Zoya Khan", "Dev Patel"];
 const MENU = [
   ["Cold coffee", 18_000],
@@ -81,6 +109,50 @@ function pick(items) {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+function psql(sql) {
+  execFileSync("docker", ["exec", "-i", DB_CONTAINER, "psql", "-U", "paylite", "-d", "paylite", "-v", "ON_ERROR_STOP=1"], {
+    input: sql,
+    stdio: ["pipe", "ignore", "inherit"],
+  });
+}
+
+async function adminSession({ GENZPAY_ADMIN_EMAIL: email, GENZPAY_ADMIN_PASSWORD: password }) {
+  if (!email || !password) throw new Error("Set GENZPAY_ADMIN_EMAIL and GENZPAY_ADMIN_PASSWORD in .env first");
+  const login = await call("POST", "/api/v1/auth/login", { body: { email, password } });
+  if (login.status !== 200) throw new Error("Could not sign in the platform admin; restart the backend after editing .env");
+  return login.json.accessToken;
+}
+
+async function submitKyc(token, kyc) {
+  const profile = (await call("GET", "/api/v1/merchant/profile", { token })).json;
+  if (profile.status !== "PENDING_KYC" && profile.status !== "REJECTED") return profile;
+  const submitted = await call("POST", "/api/v1/merchant/kyc", { token, body: kyc });
+  if (submitted.status !== 200) throw new Error(`KYC was rejected: ${JSON.stringify(submitted.json)}`);
+  return submitted.json;
+}
+
+async function ensureActive(merchant, adminToken) {
+  const profile = await submitKyc(merchant.accessToken, MERCHANT_KYC);
+  if (profile.status === "UNDER_REVIEW") {
+    await call("POST", `/api/v1/admin/merchants/${profile.id}/approve`, { token: adminToken });
+  }
+  if (profile.status === "ACTIVE" && !profile.kyc) {
+    const k = MERCHANT_KYC;
+    psql(`insert into merchant_kyc (merchant_id, legal_name, business_type, category, city, pan, gstin,
+            account_holder, account_last4, ifsc)
+          values ('${profile.id}', '${k.legalName}', '${k.businessType}', '${k.category}', '${k.city}', '${k.pan}',
+            '${k.gstin}', '${k.accountHolder}', '${k.accountNumber.slice(-4)}', '${k.ifsc}')
+          on conflict (merchant_id) do nothing;`);
+  }
+}
+
+async function seedReviewQueue(password) {
+  for (const { user, kyc } of APPLICANTS) {
+    const auth = await signupOrLogin({ ...user, password }, "MERCHANT");
+    await submitKyc(auth.accessToken, { legalName: user.businessName, ...kyc });
+  }
+}
+
 function backdate(merchantId, ages) {
   const values = ages.map(([id, minutes]) => `('${id}'::uuid, ${minutes})`).join(",");
   const sql = `
@@ -92,15 +164,16 @@ function backdate(merchantId, ages) {
             from shift where payment_events.payment_id = shift.id returning 1)
     update refunds set created_at = refunds.created_at - make_interval(mins => shift.minutes)
     from shift where refunds.payment_id = shift.id;`;
-  execFileSync("docker", ["exec", "-i", DB_CONTAINER, "psql", "-U", "paylite", "-d", "paylite", "-v", "ON_ERROR_STOP=1"], {
-    input: sql,
-    stdio: ["pipe", "ignore", "inherit"],
-  });
+  psql(sql);
 }
 
 async function main() {
-  const { RAZORPAY_KEY_SECRET: keySecret } = env();
+  const settings = env();
+  const keySecret = settings.RAZORPAY_KEY_SECRET;
+  const adminToken = await adminSession(settings);
   const merchant = await signupOrLogin(MERCHANT, "MERCHANT");
+  await ensureActive(merchant, adminToken);
+  await seedReviewQueue(MERCHANT.password);
   const merchantId = merchant.user.merchantId;
   const alreadySeeded = (await call("GET", "/api/v1/merchant/payments?size=1", { token: merchant.accessToken })).json
     .totalItems;
@@ -136,11 +209,13 @@ async function main() {
     const failed = await pay(customers[0], merchantId, ["Office party catering", 2_500_000], false);
     ages.push([failed.id, 3 * 24 * 60]);
     backdate(merchantId, ages);
+    await call("POST", "/api/v1/merchant/payouts", { token: merchant.accessToken, body: { amountPaise: 500_000 } });
     console.log(`Seeded ${ages.length} payments over ${SPREAD_DAYS} days.`);
   } else {
     console.log(`Merchant already has ${alreadySeeded} payments; topped up demo wallets only.`);
   }
   console.log(`Sign in at http://localhost:3000 as ${MERCHANT.email} (password in scripts/seed-demo.mjs).`);
+  console.log("Sign in as the platform admin with GENZPAY_ADMIN_EMAIL from .env to review the three applications.");
 
   if (LIVE) {
     console.log("Live mode: a demo customer pays every few seconds. Ctrl+C to stop.");
