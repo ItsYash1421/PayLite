@@ -7,13 +7,13 @@ import { HomeBanner } from '../../app-config/types';
 import { ImageBannerCard } from './ImageBannerCard';
 import { PromoBanner } from './PromoBanner';
 
-const AUTO_ADVANCE_MS = 5000;
 const DOT = 6;
 const DOT_ACTIVE = 18;
 const PEEK = 28;
 
 type Props = {
   banners: HomeBanner[];
+  autoAdvanceMs: number;
   showCta: (banner: HomeBanner) => boolean;
   onOpen: (banner: HomeBanner) => void;
 };
@@ -24,7 +24,7 @@ function Dot({ active }: { active: boolean }) {
   return <Animated.View style={[styles.dot, { backgroundColor: active ? colors.accent : colors.line }, style]} />;
 }
 
-export function BannerCarousel({ banners, showCta, onOpen }: Props) {
+export function BannerCarousel({ banners, autoAdvanceMs, showCta, onOpen }: Props) {
   const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const list = useRef<FlatList<HomeBanner>>(null);
@@ -34,16 +34,16 @@ export function BannerCarousel({ banners, showCta, onOpen }: Props) {
   const step = slide + space.md;
 
   useEffect(() => {
-    if (banners.length < 2 || dragging || reducedMotion) {
+    if (banners.length < 2 || autoAdvanceMs === 0 || dragging || reducedMotion) {
       return;
     }
     const timer = setTimeout(() => {
       const next = (index + 1) % banners.length;
       list.current?.scrollToOffset({ offset: next * step, animated: true });
       setIndex(next);
-    }, AUTO_ADVANCE_MS);
+    }, autoAdvanceMs);
     return () => clearTimeout(timer);
-  }, [banners.length, dragging, index, reducedMotion, step]);
+  }, [autoAdvanceMs, banners.length, dragging, index, reducedMotion, step]);
 
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setDragging(false);

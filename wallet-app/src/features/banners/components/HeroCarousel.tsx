@@ -15,12 +15,13 @@ import { HomeBanner } from '../../app-config/types';
 import { FadeInImage } from './FadeInImage';
 
 export const HERO_RATIO = 460 / 375;
-const AUTO_ADVANCE_MS = 5500;
+const ZOOM_WITHOUT_TIMER_MS = 6000;
 const DOT = 6;
 const DOT_ACTIVE = 20;
 
 type Props = {
   banners: HomeBanner[];
+  autoAdvanceMs: number;
   canOpen: (banner: HomeBanner) => boolean;
   onOpen: (banner: HomeBanner) => void;
   dotsInset: number;
@@ -32,15 +33,22 @@ function HeroDot({ active }: { active: boolean }) {
   return <Animated.View style={[styles.dot, { backgroundColor: active ? colors.onMark : colors.onHeroFaint }, grow]} />;
 }
 
-type SlideProps = { banner: HomeBanner; width: number; height: number; active: boolean; onPress?: () => void };
+type SlideProps = {
+  banner: HomeBanner;
+  width: number;
+  height: number;
+  active: boolean;
+  zoomForMs: number;
+  onPress?: () => void;
+};
 
-function HeroSlide({ banner, width, height, active, onPress }: SlideProps) {
+function HeroSlide({ banner, width, height, active, zoomForMs, onPress }: SlideProps) {
   const { colors } = useTheme();
   const uri = resolveImageUrl(banner.imageUrl);
   const label = `${banner.title}. ${banner.body}`;
   const picture = (
     <View style={[styles.slide, { width, height, backgroundColor: colors.heroBase }]}>
-      {uri ? <FadeInImage uri={uri} style={{ width, height }} zoomed={active} zoomForMs={AUTO_ADVANCE_MS + 1500} /> : null}
+      {uri ? <FadeInImage uri={uri} style={{ width, height }} zoomed={active} zoomForMs={zoomForMs} /> : null}
     </View>
   );
   if (!onPress) {
@@ -63,7 +71,7 @@ function HeroSlide({ banner, width, height, active, onPress }: SlideProps) {
   );
 }
 
-export function HeroCarousel({ banners, canOpen, onOpen, dotsInset }: Props) {
+export function HeroCarousel({ banners, autoAdvanceMs, canOpen, onOpen, dotsInset }: Props) {
   const { width } = useWindowDimensions();
   const height = Math.round(width * HERO_RATIO);
   const reducedMotion = useReducedMotion();
@@ -72,16 +80,16 @@ export function HeroCarousel({ banners, canOpen, onOpen, dotsInset }: Props) {
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
-    if (banners.length < 2 || dragging || reducedMotion) {
+    if (banners.length < 2 || autoAdvanceMs === 0 || dragging || reducedMotion) {
       return;
     }
     const timer = setTimeout(() => {
       const next = (index + 1) % banners.length;
       list.current?.scrollToOffset({ offset: next * width, animated: true });
       setIndex(next);
-    }, AUTO_ADVANCE_MS);
+    }, autoAdvanceMs);
     return () => clearTimeout(timer);
-  }, [banners.length, dragging, index, reducedMotion, width]);
+  }, [autoAdvanceMs, banners.length, dragging, index, reducedMotion, width]);
 
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setDragging(false);
@@ -107,6 +115,7 @@ export function HeroCarousel({ banners, canOpen, onOpen, dotsInset }: Props) {
             width={width}
             height={height}
             active={position === index}
+            zoomForMs={(autoAdvanceMs || ZOOM_WITHOUT_TIMER_MS) + 1500}
             onPress={canOpen(item) ? () => onOpen(item) : undefined}
           />
         )}

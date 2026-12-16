@@ -6,7 +6,7 @@ import { useStatusBarStyle } from '../../../app/navigation/use-status-bar-style'
 import { AppText, Avatar, Reveal, Screen } from '../../../components/ui';
 import { greeting } from '../../../lib/format';
 import { space } from '../../../theme';
-import { targetAvailable } from '../../app-config/flags';
+import { autoAdvanceMs, bannersIn, slotOf, targetAvailable } from '../../app-config/flags';
 import { useAppConfig, useFlags } from '../../app-config/hooks';
 import { HomeBanner } from '../../app-config/types';
 import { useSignedInUser } from '../../auth/SessionProvider';
@@ -73,9 +73,8 @@ export function HomeScreen() {
   const rewards = useRewardSummary(flags.REWARDS);
   const lockedCards = flags.REWARDS ? rewards.data?.lockedCards ?? 0 : 0;
   const openRewards = () => navigation.navigate('Rewards', {});
-  const banners = config.data?.banners ?? [];
-  const heroes = flags.HOME_HERO ? banners.filter(banner => banner.placement === 'HERO') : [];
-  const strip = flags.HOME_BANNERS ? banners.filter(banner => banner.placement !== 'HERO') : [];
+  const heroes = flags.HOME_HERO ? bannersIn(config.data, 'HERO') : [];
+  const strip = flags.HOME_BANNERS ? bannersIn(config.data, 'STRIP') : [];
   const hasHero = heroes.length > 0;
   useStatusBarStyle(hasHero ? 'light' : 'auto');
   const canOpen = (banner: HomeBanner) => Boolean(banner.ctaTarget) && targetAvailable(banner.ctaTarget, flags);
@@ -97,7 +96,10 @@ export function HomeScreen() {
     <Screen scroll edges={[]} padded={false} refreshing={refreshing} onRefresh={refresh}>
       {hasHero ? (
         <View>
-          <HeroCarousel banners={heroes} canOpen={canOpen} onOpen={open} dotsInset={HERO_OVERLAP + space.sm + 2} />
+          <HeroCarousel
+            banners={heroes}
+            autoAdvanceMs={autoAdvanceMs(slotOf(config.data, 'HERO'))}
+            canOpen={canOpen} onOpen={open} dotsInset={HERO_OVERLAP + space.sm + 2} />
           <View pointerEvents="box-none" style={[styles.overHero, { top: insets.top + space.xs }]}>
             {header}
           </View>
@@ -121,7 +123,10 @@ export function HomeScreen() {
         ) : null}
         {strip.length > 0 ? (
           <Reveal index={4}>
-            <BannerCarousel banners={strip} showCta={canOpen} onOpen={open} />
+            <BannerCarousel
+              banners={strip}
+              autoAdvanceMs={autoAdvanceMs(slotOf(config.data, 'STRIP'))}
+              showCta={canOpen} onOpen={open} />
           </Reveal>
         ) : null}
         <Reveal index={5}>
@@ -129,6 +134,7 @@ export function HomeScreen() {
             <PayAgain
               canScan={flags.SCAN_PAY}
               onScan={() => navigation.navigate('Scan')}
+              onHistory={() => navigation.navigate('Tabs', { screen: 'History' })}
               onPay={payee => navigation.navigate('Pay', { pa: payee.handle, pn: payee.name })}
             />
           ) : (
