@@ -17,10 +17,8 @@ public class AudienceFactsReader {
             """;
 
     private static final String COINS_SQL = """
-            select coalesce(-sum(p.amount_paise), 0)
-            from postings p
-            join accounts a on a.id = p.account_id
-            where a.owner_user_id = :userId and a.type = 'CUSTOMER_COINS'
+            select coalesce((select sum(coins) from reward_cards where user_id = :userId and status = 'REVEALED'), 0)
+                 - coalesce((select sum(coins) from coin_redemptions where user_id = :userId), 0)
             """;
 
     private final NamedParameterJdbcTemplate jdbc;

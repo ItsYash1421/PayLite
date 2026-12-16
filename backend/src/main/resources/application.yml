@@ -64,6 +64,14 @@ genzpay:
   payouts:
     settle-after: ${PAYOUT_SETTLE_AFTER:PT30S}
     settle-interval: PT10S
+  rewards:
+    coin-value-paise: 10
+    min-redeem-coins: 100
+    min-payment-paise: 1000
+    base-coins-min: 5
+    base-coins-max: 25
+    paise-per-bonus-coin: 5000
+    max-coins-per-card: 100
   pin:
     max-attempts: 5
     lock-duration: PT15M
